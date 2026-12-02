@@ -1826,15 +1826,17 @@
       }
 
       natalChart.cusps.forEach((cuspLon, idx) => {
-        const a = lonToSvgAngle(cuspLon);
+        const a = lonToSvgAngle(norm360(cuspLon));
         const isAxis = idx === 0 || idx === 3 || idx === 6 || idx === 9;
         const p1 = polar(rInner, a);
         const p2 = polar(rSignInner, a);
         html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isAxis ? '#f5d061' : '#9aa3be'}" stroke-opacity="${isAxis ? '0.8' : '0.25'}" stroke-width="${isAxis ? '1.6' : '0.8'}"/>`;
 
-        const nextCusp = natalChart.cusps[(idx + 1) % 12];
-        const span = norm360(nextCusp - cuspLon);
-        const pNum = polar(rInner + 11, lonToSvgAngle(norm360(cuspLon + span / 2)));
+        const nextCusp = norm360(natalChart.cusps[(idx + 1) % 12]);
+        const span = ((nextCusp - norm360(cuspLon) + 360) % 360) || 30;
+        const safeSpan = Math.min(span, 60);
+        const midHouseLon = norm360(norm360(cuspLon) + safeSpan / 2);
+        const pNum = polar(rInner + 11, lonToSvgAngle(midHouseLon));
         html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#9aa3be" font-size="8.5" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
       });
 
