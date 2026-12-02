@@ -936,6 +936,8 @@
       NORTH_NODE: 'icons/north_node.jpg',
       SOUTH_NODE: 'icons/south_node.jpg',
       CHIRON: 'icons/chiron.jpg',
+      ASC: 'icons/asc.jpg',
+      MC: 'icons/mc.jpg',
       // 十二星座全套（12 張）
       ARIES: 'icons/aries.jpg',
       TAURUS: 'icons/taurus.jpg',
@@ -1672,7 +1674,7 @@
           <div class="big3-val">${getIconHtml(moonP.sign.key, moonP.sign.symbol, 24)} ${moonP.sign.name}</div>
         </div>
         <div class="big3-item">
-          <div class="big3-label">⬆ 上升星座</div>
+          <div class="big3-label">${getIconHtml('ASC', '⬆', 18)} 上升星座</div>
           <div class="big3-val">${getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 24)} ${natal.asc.sign.name}</div>
         </div>
       `;
