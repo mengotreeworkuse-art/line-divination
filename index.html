@@ -332,9 +332,9 @@
       margin: 10px 0 14px;
     }
 
-    #astroWheelSvg {
+   #astroWheelSvg {
       width: 100%;
-      max-width: 360px;
+      max-width: 440px;
       height: auto;
       filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5));
     }
@@ -1788,10 +1788,10 @@
     function drawAstroWheelSvg(natalChart, transitChart) {
       const svg = document.getElementById('astroWheelSvg');
       const cx = 200, cy = 200;
-      const rOuter = 190;
+      const rOuter = 192;
       const rSignInner = 160;
-      const rTransitRing = 142;
-      const rNatalRing = 114;
+      const rTransitRing = 143;
+      const rNatalRing = 116;
       const rInner = 84;
       const ascOffset = natalChart.asc.lon;
 
@@ -1807,9 +1807,9 @@
       }
 
       let html = `
-        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0f1428" stroke="#f5d061" stroke-width="1.5" stroke-opacity="0.6"/>
-        <circle cx="${cx}" cy="${cy}" r="${rSignInner}" fill="none" stroke="#f5d061" stroke-width="1" stroke-opacity="0.35"/>
-        <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#14192d" stroke="#f5d061" stroke-width="1" stroke-opacity="0.35"/>
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0f1428" stroke="#f5d061" stroke-width="1.6" stroke-opacity="0.65"/>
+        <circle cx="${cx}" cy="${cy}" r="${rSignInner}" fill="none" stroke="#f5d061" stroke-width="1.1" stroke-opacity="0.35"/>
+        <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#14192d" stroke="#f5d061" stroke-width="1.1" stroke-opacity="0.35"/>
       `;
 
       for (let i = 0; i < 12; i++) {
@@ -1822,7 +1822,7 @@
 
         const pSym = polar((rOuter + rSignInner) / 2, lonToSvgAngle(midLon));
         const sign = ZODIAC_SIGNS[i];
-        html += `<text x="${pSym.x.toFixed(1)}" y="${pSym.y.toFixed(1)}" fill="${sign.color}" font-size="13" text-anchor="middle" dominant-baseline="central">${sign.symbol}</text>`;
+        html += `<text x="${pSym.x.toFixed(1)}" y="${pSym.y.toFixed(1)}" fill="${sign.color}" font-size="15" text-anchor="middle" dominant-baseline="central">${sign.symbol}</text>`;
       }
 
       natalChart.cusps.forEach((cuspLon, idx) => {
@@ -1830,25 +1830,26 @@
         const isAxis = idx === 0 || idx === 3 || idx === 6 || idx === 9;
         const p1 = polar(rInner, a);
         const p2 = polar(rSignInner, a);
-        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isAxis ? '#f5d061' : '#9aa3be'}" stroke-opacity="${isAxis ? '0.8' : '0.25'}" stroke-width="${isAxis ? '1.6' : '0.8'}"/>`;
+        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isAxis ? '#f5d061' : '#9aa3be'}" stroke-opacity="${isAxis ? '0.85' : '0.28'}" stroke-width="${isAxis ? '1.6' : '0.9'}"/>`;
 
         const nextCusp = norm360(natalChart.cusps[(idx + 1) % 12]);
         const span = ((nextCusp - norm360(cuspLon) + 360) % 360) || 30;
         const safeSpan = Math.min(span, 60);
         const midHouseLon = norm360(norm360(cuspLon) + safeSpan / 2);
         const pNum = polar(rInner + 11, lonToSvgAngle(midHouseLon));
-        html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#9aa3be" font-size="8.5" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
+        html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#b6bfd9" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
       });
 
-      html += `<text x="14" y="${cy - 6}" fill="#f5d061" font-size="9" font-weight="bold">ASC</text>`;
-      const pMc = polar(rSignInner - 10, lonToSvgAngle(natalChart.mc.lon));
-      html += `<text x="${pMc.x.toFixed(1)}" y="${pMc.y.toFixed(1)}" fill="#f5d061" font-size="9" font-weight="bold" text-anchor="middle">MC</text>`;
+      html += `<text x="12" y="${cy - 7}" fill="#f5d061" font-size="10" font-weight="bold">ASC</text>`;
+      const pMc = polar(rSignInner - 11, lonToSvgAngle(natalChart.mc.lon));
+      html += `<text x="${pMc.x.toFixed(1)}" y="${pMc.y.toFixed(1)}" fill="#f5d061" font-size="10" font-weight="bold" text-anchor="middle">MC</text>`;
 
+      // 精簡相位線（容許度 3.5 度，避免線段過多混亂）
       const planetsForLines = natalChart.planets.slice(0, 10);
       const rAspect = rInner - 4;
       for (let i = 0; i < planetsForLines.length; i++) {
         for (let j = i + 1; j < planetsForLines.length; j++) {
-          const asp = calcAspectBetween(planetsForLines[i].lon, planetsForLines[j].lon, 5);
+          const asp = calcAspectBetween(planetsForLines[i].lon, planetsForLines[j].lon, 3.5);
           if (asp) {
             const p1 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[i].lon)));
             const p2 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[j].lon)));
@@ -1857,7 +1858,7 @@
               Number.isFinite(p2.x) && Number.isFinite(p2.y)
             ) {
               const strokeCol = asp.type === 'harmonious' ? '#34d399' : (asp.type === 'challenging' ? '#f87171' : '#f5d061');
-              html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.38" stroke-width="1"/>`;
+              html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.42" stroke-width="1.1"/>`;
             }
           }
         }
@@ -1867,8 +1868,8 @@
       spreadNatal.forEach(p => {
         const pos = polar(transitChart ? rNatalRing : 124, lonToSvgAngle(p.displayLon));
         const dot = polar(rInner + 2, lonToSvgAngle(p.lon));
-        html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2" fill="#f5d061"/>`;
-        html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#f5d061" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
+        html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2.2" fill="#f5d061"/>`;
+        html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#f5d061" font-size="15" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
       });
 
       if (transitChart) {
@@ -1876,8 +1877,8 @@
         spreadTransit.forEach(p => {
           const pos = polar(rTransitRing, lonToSvgAngle(p.displayLon));
           const dot = polar(rSignInner - 2, lonToSvgAngle(p.lon));
-          html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2" fill="#38bdf8"/>`;
-          html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
+          html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2.2" fill="#38bdf8"/>`;
+          html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#38bdf8" font-size="13.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
         });
       }
 
