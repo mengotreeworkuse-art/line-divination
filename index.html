@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・線上塔羅</title>
+  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・線上塔羅・戀愛合盤</title>
   <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -19,6 +19,8 @@
       --gold-dim: #b8983b;
       --cyan: #38bdf8;
       --cyan-dim: rgba(56, 189, 248, 0.16);
+      --pink: #f472b6;
+      --pink-dim: rgba(244, 114, 182, 0.14);
       --purple: #7c5dfa;
       --text-main: #f0f2f8;
       --text-muted: #9aa3be;
@@ -120,23 +122,23 @@
       border: 1px solid rgba(6, 199, 85, 0.35);
     }
 
-    /* Navigation Tabs */
+    /* Navigation Tabs (4 Tabs) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 14px 14px 4px;
-      max-width: 680px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 14px 12px 4px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
     .tab-btn {
-      padding: 11px 6px;
+      padding: 10px 4px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--bg-card);
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -152,7 +154,7 @@
 
     /* Main Container */
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 12px 14px;
     }
@@ -288,7 +290,7 @@
       gap: 4px;
     }
 
-    /* Sub-mode toggle (Natal vs Transit) */
+    /* Sub-mode toggle */
     .sub-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -392,11 +394,22 @@
       gap: 5px;
     }
 
-    /* Planet Table */
+    /* Planet Table + 12 House Field Drawer */
     .planet-list {
       display: grid;
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+
+    .planet-item-wrap {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border-left: 3px solid var(--gold-dim);
+      overflow: hidden;
+    }
+
+    .planet-item-wrap.transit-row {
+      border-left-color: var(--cyan);
     }
 
     .planet-row {
@@ -404,15 +417,13 @@
       justify-content: space-between;
       align-items: center;
       padding: 8px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 10px;
-      border-left: 3px solid var(--gold-dim);
       font-size: 0.88rem;
       gap: 6px;
+      cursor: pointer;
     }
 
-    .planet-row.transit-row {
-      border-left-color: var(--cyan);
+    .planet-row:hover {
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .planet-name {
@@ -432,7 +443,7 @@
       gap: 6px;
     }
 
-    .planet-row.transit-row .planet-pos {
+    .planet-item-wrap.transit-row .planet-pos {
       color: var(--cyan);
     }
 
@@ -440,9 +451,35 @@
       font-size: 0.76rem;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-muted);
+      background: rgba(245, 208, 97, 0.14);
+      color: var(--gold);
       white-space: nowrap;
+    }
+
+    .planet-item-wrap.transit-row .planet-house {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+
+    .house-field-detail {
+      padding: 10px 14px 12px;
+      background: rgba(0, 0, 0, 0.24);
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 0.83rem;
+      color: #d6dcef;
+    }
+
+    .house-field-detail p {
+      margin-bottom: 4px;
+    }
+
+    .house-field-detail p:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-tag {
+      color: var(--gold);
+      font-weight: 700;
     }
 
     /* Transit Quick Date Bar */
@@ -490,6 +527,10 @@
       border-left-color: var(--cyan);
     }
 
+    .reading-card.love-card {
+      border-left-color: var(--pink);
+    }
+
     .reading-card h4 {
       color: var(--gold);
       font-size: 0.94rem;
@@ -504,9 +545,55 @@
       color: var(--cyan);
     }
 
+    .reading-card.love-card h4 {
+      color: var(--pink);
+    }
+
     .reading-card p {
       font-size: 0.88rem;
       color: #dce1f0;
+    }
+
+    /* Astro Lover Score Grid */
+    .lover-score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .lover-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .lover-box.top-lover {
+      border-color: var(--pink);
+      background: var(--pink-dim);
+    }
+
+    .lover-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+
+    .lover-pts {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--pink);
+      margin-top: 2px;
+    }
+
+    .lover-reasons {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
     }
 
     /* Astro Dice Styles */
@@ -681,7 +768,8 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tab-astro" onclick="switchTab('astro')">🌟 星盤與流年</button>
+    <button class="tab-btn active" id="tab-astro" onclick="switchTab('astro')">🌟 星盤流年</button>
+    <button class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 戀愛合盤</button>
     <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
     <button class="tab-btn" id="tab-tarot" onclick="switchTab('tarot')">🃏 線上塔羅</button>
   </div>
@@ -810,7 +898,10 @@
 
         <!-- 本命視圖內容 -->
         <div id="natalDetailSection">
-          <div class="section-title" style="margin:12px 0 8px;">🪐 本命行星落點與宮位</div>
+          <div class="section-title" style="margin:12px 0 6px;">🪐 本命行星落點與 12 宮位場域（點擊展開詳解）</div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px;">
+            💡 點擊任一行星列，查看該宮位的講義關鍵字、象徵場域、工作／財帛／健康／戀愛提示
+          </div>
           <div class="planet-list" id="natalPlanetList"></div>
 
           <div class="section-title" style="margin:16px 0 8px;">📜 核心特質解讀</div>
@@ -822,11 +913,38 @@
           <div class="section-title" style="margin:12px 0 8px; color:var(--cyan);">⚡ 流年觸發本命重要相位</div>
           <div id="transitAspectsList"></div>
 
+          <div class="section-title" style="margin:16px 0 8px; color:var(--cyan);">🧭 五大流年推運（軟／硬相位）與生命週期提醒</div>
+          <div id="transitCycleCards"></div>
+
           <div class="section-title" style="margin:16px 0 8px; color:var(--cyan);">🔭 流年行星進入本命宮位</div>
           <div class="planet-list" id="transitPlanetList"></div>
         </div>
 
         <button class="line-share-btn" onclick="shareToLine('astro')">傳送星盤 / 流年分析至 LINE 聊天室</button>
+      </div>
+    </section>
+
+    <!-- ==================== 模組四：星際戀人與雙人合盤 ==================== -->
+    <section id="panel-love" class="panel">
+      <div class="card-box">
+        <div class="section-header">
+          <div class="section-title" style="color:var(--pink);">💞 五大星際戀人計分（木／土／天／海／冥）</div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+          目前分析對象：<strong id="lovePrimaryName" style="color:var(--gold);">—</strong>（切換上方或星盤分頁的檔案可即時重新計分）
+        </div>
+        <div class="lover-score-grid" id="loverScoreGrid"></div>
+        <div id="loverTopReadings"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-header">
+          <div class="section-title" style="color:var(--pink);">💑 雙人配對合盤（Synastry）互動檢視</div>
+        </div>
+        <label for="partnerChartSelect">選擇比對對象星盤</label>
+        <select id="partnerChartSelect" onchange="renderLoveAndSynastry()"></select>
+        <div id="synastryResults"></div>
+        <button class="line-share-btn" onclick="shareToLine('love')">傳送星際戀人與合盤分析至 LINE 聊天室</button>
       </div>
     </section>
 
@@ -901,7 +1019,7 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.3
+    Official LINE @209opdwb 專屬占卜系統 · v2.4
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -917,10 +1035,9 @@
     };
 
     // =========================================================================
-    // 【全套 26 款水彩圓形徽章圖示對照表（GitHub icons/ 資料夾）】
+    // 【全套 28 款水彩圓形徽章圖示對照表（GitHub icons/ 資料夾）】
     // =========================================================================
     const CUSTOM_ICON_MAP = {
-      // 十大行星、地球、南北交點與凱龍星（14 張）
       SUN: 'icons/sun.jpg',
       MOON: 'icons/moon.jpg',
       MERCURY: 'icons/mercury.jpg',
@@ -938,7 +1055,6 @@
       CHIRON: 'icons/chiron.jpg',
       ASC: 'icons/asc.jpg',
       MC: 'icons/mc.jpg',
-      // 十二星座全套（12 張）
       ARIES: 'icons/aries.jpg',
       TAURUS: 'icons/taurus.jpg',
       GEMINI: 'icons/gemini.jpg',
@@ -1012,14 +1128,156 @@
     }
 
     function switchTab(tab) {
-      ['astro', 'dice', 'tarot'].forEach(id => {
+      ['astro', 'love', 'dice', 'tarot'].forEach(id => {
         document.getElementById('tab-' + id).classList.toggle('active', id === tab);
         document.getElementById('panel-' + id).classList.toggle('active', id === tab);
       });
+      if (tab === 'love') {
+        renderLoveAndSynastry();
+      }
     }
 
     // =========================================================================
-    // 【核心天文星曆與宮位運算引擎（含凱龍星軌道計算）】
+    // 【講義 12 宮位完整場域庫（工作・財帛・健康・戀愛）】
+    // =========================================================================
+    const HOUSE_FIELD_LIBRARY = {
+      1: {
+        name: '第 1 宮・自我宮（命宮 / 上升起點）',
+        keywords: '人格面具、外貌氣質、身體狀況、命運模式、自由財',
+        venues: '身體、戰場、競爭場所',
+        career: '名人、自由工作者、個人工作室、舞者、身體工作者、模特兒',
+        financeAndLove: '財帛：個人自主與自由財起點；戀愛：個人魅力與對外吸引的第一印象。'
+      },
+      2: {
+        name: '第 2 宮・財帛宮（正財 / 價值觀）',
+        keywords: '正財收入、價值觀、理財與賺錢能力、個人資源、感官',
+        venues: '銀行、存放貴重物的地方、糧食儲藏處、田園自然、音樂廳',
+        career: '銀行金融、會計出納、投資理財、不動產買賣、古董珠寶（金/木/冥落入具財帛格局）',
+        financeAndLove: '財帛：核心正財與本命財來源；戀愛：重視價值觀契合與實際陪伴安全感。'
+      },
+      3: {
+        name: '第 3 宮・兄弟手足宮（溝通 / 學習）',
+        keywords: '溝通表達、中小學教育、短程輕旅行、語言文字、手足鄰居',
+        venues: '車站、停車場、機場、計程車、短程交通車、中小學學校',
+        career: '大眾傳播（廣播／電視／媒體）、老師教育、作家寫作、業務溝通',
+        financeAndLove: '財帛：靠資訊、口才、文字或短程往來累積；戀愛：互動從同學、同修或日常聊天展開。'
+      },
+      4: {
+        name: '第 4 宮・家庭宮（根基 / 天底 IC）',
+        keywords: '家庭養育、家世背景、家庭生活、不動產、內在之家、母親與根',
+        venues: '房屋、臥房／廚房／餐廳、菜園庭園、地下室、水管、房車',
+        career: '店面、餐館、民宿、房屋不動產經紀、園藝、幼兒教育',
+        financeAndLove: '財帛：居家不動產或家族資源；戀愛：渴望建立像家人般安全滋養的歸屬關係。'
+      },
+      5: {
+        name: '第 5 宮・娛樂宮（戀愛 / 創意 / 偏財）',
+        keywords: '戀愛、子女、創造力與表達力、娛樂休閒、偏財運',
+        venues: '娛樂育樂中心、主題遊樂園、撞球／賽車場、吧台、彩券行、孩童房',
+        career: '運動員、賽車手、藝術創作者、電玩競賽、政治、金飾珠寶、心臟科、棋藝',
+        financeAndLove: '財帛：樂透／偏財與才華變現；戀愛：浪漫戀愛、約會火花與內在小孩的歡愉互動。'
+      },
+      6: {
+        name: '第 6 宮・工作宮（職場 / 健康 / 服務）',
+        keywords: '身心健康、部屬與日常工作運、飲食作息、勞動服務、寵物、疾病',
+        venues: '寵物店、雜貨／便利商店、衣櫃、工作場所、藥房、日常服務現場',
+        career: '寫作編輯、教育培訓、另類療法、草藥醫事、寵物業、職場上班族（替人打工模式）',
+        financeAndLove: '財帛：穩定薪資與勞務付出所得；戀愛：在職場共事或日常互助照顧中培養默契。'
+      },
+      7: {
+        name: '第 7 宮・伴侶宮（婚姻 / 合夥 / 下降 DC）',
+        keywords: '婚姻關係、合夥人與股東、人際社交、公開對手、合約與訴訟',
+        venues: '伴侶或合夥人辦公室、仲介所、代書處、律師樓、公開協商場所',
+        career: '仲介、諮詢師、代理商、經紀人、律師、美容師',
+        financeAndLove: '財帛：合夥契約與合作利益；戀愛：一對一伴侶、婚姻承諾與「我們」的關係互動。'
+      },
+      8: {
+        name: '第 8 宮・慾望宮（他人財 / 深層轉化）',
+        keywords: '他人財、共有資源、配偶或合夥人財務、性與深層情慾、保險、遺產、稅務、潛能',
+        venues: '貸款機構、手術室、浴室、地下室、保險公司、墓地／殯儀館、視線隱密處',
+        career: '占星學、心靈心理學、神秘學、生死學、股票投資、保險、直銷、繼承、偵探情報、軍警、外科',
+        financeAndLove: '財帛：他人財、投資共資、保險稅務與資源整合；戀愛：深層情慾、信任考驗與靈魂蛻變。'
+      },
+      9: {
+        name: '第 9 宮・遷移宮（遠行 / 高等教育 / 哲學）',
+        keywords: '高等教育、宗教道德、長途旅行、國外與異文化、大智慧、出版、社會福利',
+        venues: '法院、大學／研究所、國外異地、寺廟道場、長程飛機／巴士、圖書館',
+        career: '出版、宗教信仰、外貿進出口、高等教育教授、法律司法、跨國旅遊',
+        financeAndLove: '財帛：海外、外貿、進修或出版智慧累積；戀愛：容易在異地、旅行、進修或理念交流中結緣。'
+      },
+      10: {
+        name: '第 10 宮・事業宮（官祿 / 天頂 MC）',
+        keywords: '外在形象、社會地位、名聲、事業、政治野心、老闆、父母與人生頂點',
+        venues: '禮堂、會堂、百貨公司、事業舞台、建築樑柱／屋頂、父母房間',
+        career: '政治公職、藝人明星、名人、企業主／創業（若無財帛支援可走名人路線或尋求長輩協助）',
+        financeAndLove: '財帛：名人財、事業成就與社會地位帶來的資源；戀愛：伴侶常與事業舞台、社會形象或長輩期待相關。'
+      },
+      11: {
+        name: '第 11 宮・朋友宮（社群 / 志業 / 願景）',
+        keywords: '社群與網路社群、朋友人脈、社團道友、群體志業、社會意識、俱樂部',
+        venues: '組織協會、社群平台、社團俱樂部、文康室、團體聚會場所',
+        career: '社群組織、協會俱樂部、管理委員會、非營利事業、公益利他團體',
+        financeAndLove: '財帛：社群人脈、團隊合作與群體願景帶來的機會；戀愛：從朋友、社團或志同道合的圈子發展。'
+      },
+      12: {
+        name: '第 12 宮・精神宮（幕後 / 潛意識 / 前世）',
+        keywords: '精神健康、夢想、幕後工作、隱藏敵人與秘密、集體潛意識、地下情、前世記憶',
+        venues: '隱密場所、夢境、醫院／診所、監獄、安養院、錄音間、幕後工作室、道場靈修中心',
+        career: '醫院安養／隱密場所從業、秘密服務、幕後工作者、靈修療癒、藝術創作',
+        financeAndLove: '財帛：幕後籌備、療癒藝術或隱性資源；戀愛：緣分常帶前世宿命感、低調或不易公開的地下情緣。'
+      }
+    };
+
+    // =========================================================================
+    // 【五大流年推運對照表與關鍵生命週期】
+    // =========================================================================
+    const TRANSIT_FIVE_GUIDES = [
+      {
+        key: 'JUPITER',
+        name: '流木（約 1 年周期）',
+        symbol: '♃',
+        soft: '擴張、好運、旅行、豐盛、獲得成果',
+        hard: '先經過時間拖延或精力調整，之後獲得成果（留意過度膨脹或樂極生悲）'
+      },
+      {
+        key: 'SATURN',
+        name: '流土（約 2.5 年周期）',
+        symbol: '♄',
+        soft: '責任、節制、抗壓、經過時間獲得成熟、大器晚成',
+        hard: '壓力、磨難、制約、收縮，易有卑微、憂慮或匱乏感，需以時間與自律熬出成果'
+      },
+      {
+        key: 'URANUS',
+        name: '流天（約 7 年周期）',
+        symbol: '♅',
+        soft: '冒險／大膽、創新、改革、獨特、自主自由、創造力',
+        hard: '叛逆、革命、乖張任性、我行我素、突發事件或冒險受災，需順勢調整而非硬拗'
+      },
+      {
+        key: 'NEPTUNE',
+        name: '流海（約 14 年周期）',
+        symbol: '♆',
+        soft: '發揮夢想、彰顯想像力、靈性昇華、慈悲、透過藝術／療癒提升感性與直覺',
+        hard: '不切實際、自欺欺人、迷惑、上癮、墮落或受害妄想，需保持界線與清醒覺察'
+      },
+      {
+        key: 'PLUTO',
+        name: '流冥（約 16–18 年周期）',
+        symbol: '♇',
+        soft: '毀滅重生、蛻變轉化、專業掌權、危機與轉機',
+        hard: '執著、被摧毀、掠奪、侵害、黑暗面或遭權威壓迫，是深層重整與重生的考驗'
+      }
+    ];
+
+    const LIFE_CYCLE_MILESTONES = [
+      { minAge: 29, maxAge: 31, title: '土星回歸（約 29–30 歲）', desc: '土星繞行黃道一圈回到本命位置，象徵性格趨於成熟、開始承擔真實生命責任與人生定位轉折。' },
+      { minAge: 36, maxAge: 41, title: '前中年危機・冥冥尅（約 36–41 歲）', desc: '流年冥王星與本命冥王星形成刑剋，容易觸及權威對抗、職涯轉跑道、關係重整或價值觀洗牌，是深層蛻變期。' },
+      { minAge: 40, maxAge: 43, title: '海海尅（約 40–43 歲）', desc: '流年海王星與本命海王星形成刑剋，影響長達 3–4 年，容易在定位、夢想與現實之間感到迷惑或疲憊，宜靜心覺察並避免逃避上癮。' },
+      { minAge: 42, maxAge: 44, title: '中年轉機・天天衝（約 42–44 歲）', desc: '流年天王星與本命天王星對衝，對一成不變的生活與束縛感到不耐，渴望自由、創新與突破，適合順勢做出有意識的改變。' },
+      { minAge: 43, maxAge: 46, title: '土土衝（約 43–45 歲）', desc: '流年土星與本命土星對衝，往往伴隨責任加重、職務提升或現實承擔，需適時放緩腳步、設定犒賞並照顧身心健康。' }
+    ];
+
+    // =========================================================================
+    // 【核心天文星曆與宮位運算引擎（含凱龍星）】
     // =========================================================================
     const ZODIAC_SIGNS = [
       { key: 'ARIES', name: '牡羊座', symbol: '♈', element: 'fire', color: '#f87171', trait: '開創、直覺行動、勇於突破與自我主導' },
@@ -1266,12 +1524,14 @@
           lon: ascLon,
           signIdx: ascSignIdx,
           sign: ZODIAC_SIGNS[ascSignIdx],
+          house: 1,
           degText: `${Math.floor(ascLon % 30)}°${String(Math.floor(((ascLon % 30) % 1) * 60)).padStart(2, '0')}'`
         },
         mc: {
           lon: mcLon,
           signIdx: mcSignIdx,
           sign: ZODIAC_SIGNS[mcSignIdx],
+          house: 10,
           degText: `${Math.floor(mcLon % 30)}°${String(Math.floor(((mcLon % 30) % 1) * 60)).padStart(2, '0')}'`
         },
         cusps,
@@ -1356,6 +1616,7 @@
 
       currentChart = savedCharts[0];
       renderCurrentAstroView();
+      renderLoveAndSynastry();
     }
 
     function renderChartSelectOptions() {
@@ -1370,6 +1631,7 @@
       const idx = parseInt(document.getElementById('chartProfileSelect').value, 10);
       currentChart = savedCharts[idx];
       renderCurrentAstroView();
+      renderLoveAndSynastry();
     }
 
     async function saveNewChartProfile() {
@@ -1438,6 +1700,7 @@
 
       showToast(`已建立「${name}」的星盤`);
       renderCurrentAstroView();
+      renderLoveAndSynastry();
     }
 
     async function deleteCurrentChart() {
@@ -1482,7 +1745,7 @@
     }
 
     // =========================================================================
-    // 【星盤 SVG 繪製與相位/知識庫分析】
+    // 【星盤 SVG 繪製、12 宮位場域展開、流年推運與生命週期】
     // =========================================================================
     let lastAstroShareSummary = '';
 
@@ -1555,7 +1818,7 @@
         const a1 = lonToSvgAngle(startLon);
         const pOut = polar(rOuter, a1);
         const pIn = polar(rSignInner, a1);
-        html += `<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.y.toFixed(1)}" stroke="#f5d061" stroke-opacity="0.28" stroke-width="1"/>`;
+        html += `<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.x.toFixed(1)}" stroke="#f5d061" stroke-opacity="0.28" stroke-width="1"/>`;
 
         const pSym = polar((rOuter + rSignInner) / 2, lonToSvgAngle(midLon));
         const sign = ZODIAC_SIGNS[i];
@@ -1613,6 +1876,44 @@
       svg.innerHTML = html;
     }
 
+    function toggleHouseFieldDetail(domId) {
+      const el = document.getElementById(domId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function buildPlanetRowWithHouseDrawer(p, isTransit, natalHouseNum) {
+      const hInfo = HOUSE_FIELD_LIBRARY[natalHouseNum] || HOUSE_FIELD_LIBRARY[1];
+      const detailId = `hf-${isTransit ? 't' : 'n'}-${p.key}`;
+      const houseTagText = isTransit ? `進本命第 ${natalHouseNum} 宮 ▾` : `第 ${natalHouseNum} 宮 ▾`;
+
+      return `
+        <div class="planet-item-wrap ${isTransit ? 'transit-row' : ''}">
+          <div class="planet-row" onclick="toggleHouseFieldDetail('${detailId}')">
+            <span class="planet-name">${getIconHtml(p.key, p.symbol, 26)}<span>${isTransit ? '流年' : ''}${p.name}</span></span>
+            <span class="planet-pos">${getIconHtml(p.sign.key, p.sign.symbol, 22)}<span>${p.sign.name} ${p.degText}</span></span>
+            <span class="planet-house">${houseTagText}</span>
+          </div>
+          <div class="house-field-detail hidden" id="${detailId}">
+            <p><span class="field-tag">${hInfo.name}</span></p>
+            <p><span class="field-tag">關鍵字：</span>${hInfo.keywords}</p>
+            <p><span class="field-tag">象徵場域：</span>${hInfo.venues}</p>
+            <p><span class="field-tag">工作／職業：</span>${hInfo.career}</p>
+            <p><span class="field-tag">財帛與戀愛：</span>${hInfo.financeAndLove}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function calcAgeBetweenDates(birthDateStr, refDateStr) {
+      const b = new Date(birthDateStr + 'T12:00:00');
+      const r = new Date((refDateStr || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+      if (isNaN(b.getTime()) || isNaN(r.getTime())) return null;
+      let age = r.getFullYear() - b.getFullYear();
+      const mDiff = r.getMonth() - b.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && r.getDate() < b.getDate())) age--;
+      return age;
+    }
+
     async function fetchAstroKbNote(lookupKey, fallbackTitle, fallbackText) {
       if (supabaseClient) {
         try {
@@ -1659,7 +1960,6 @@
 
       drawAstroWheelSvg(natal, transit);
 
-      // 核心三巨頭（整合水彩徽章）
       const sunP = natal.planets[0];
       const moonP = natal.planets[1];
       const chironP = natal.planets[11];
@@ -1680,24 +1980,10 @@
       `;
 
       if (astroSubMode === 'natal') {
-        document.getElementById('natalPlanetList').innerHTML = natal.planets.map(p => `
-          <div class="planet-row">
-            <span class="planet-name">${getIconHtml(p.key, p.symbol, 26)}<span>${p.name}</span></span>
-            <span class="planet-pos">${getIconHtml(p.sign.key, p.sign.symbol, 22)}<span>${p.sign.name} ${p.degText}</span></span>
-            <span class="planet-house">第 ${p.house} 宮</span>
-          </div>
-        `).join('') + `
-          <div class="planet-row">
-            <span class="planet-name">${getIconHtml('ASC', '⬆', 26)}<span>上升 (ASC)</span></span>
-            <span class="planet-pos">${getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 22)}<span>${natal.asc.sign.name} ${natal.asc.degText}</span></span>
-            <span class="planet-house">第 1 宮起點</span>
-          </div>
-          <div class="planet-row">
-            <span class="planet-name">${getIconHtml('MC', '★', 26)}<span>天頂 (MC)</span></span>
-            <span class="planet-pos">${getIconHtml(natal.mc.sign.key, natal.mc.sign.symbol, 22)}<span>${natal.mc.sign.name} ${natal.mc.degText}</span></span>
-            <span class="planet-house">第 10 宮起點</span>
-          </div>
-        `;
+        document.getElementById('natalPlanetList').innerHTML =
+          natal.planets.map(p => buildPlanetRowWithHouseDrawer(p, false, p.house)).join('') +
+          buildPlanetRowWithHouseDrawer({ key: 'ASC', name: '上升 (ASC)', symbol: '⬆', sign: natal.asc.sign, degText: natal.asc.degText }, false, 1) +
+          buildPlanetRowWithHouseDrawer({ key: 'MC', name: '天頂 (MC)', symbol: '★', sign: natal.mc.sign, degText: natal.mc.degText }, false, 10);
 
         const sunNote = await fetchAstroKbNote(
           `SUN_${sunP.sign.key}`,
@@ -1723,7 +2009,7 @@
         const readingItems = [
           { iconHtml: getIconHtml('SUN', '☉', 24), ...sunNote },
           { iconHtml: getIconHtml('MOON', '☽', 24), ...moonNote },
-          { iconHtml: getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 24), ...ascNote },
+          { iconHtml: getIconHtml('ASC', '⬆', 24), ...ascNote },
           { iconHtml: getIconHtml('CHIRON', '⚷', 24), ...chironNote }
         ];
 
@@ -1740,7 +2026,6 @@
           `☉ 太陽：${sunP.sign.name}（第${sunP.house}宮）\n` +
           `☽ 月亮：${moonP.sign.name}（第${moonP.house}宮）\n` +
           `⬆ 上升：${natal.asc.sign.name}\n` +
-          `☿ 水星：${natal.planets[2].sign.name}｜♀ 金星：${natal.planets[3].sign.name}｜♂ 火星：${natal.planets[4].sign.name}\n` +
           `⚷ 凱龍：${chironP.sign.name}（第${chironP.house}宮）\n` +
           `核心特質：${sunNote.text}`;
 
@@ -1768,7 +2053,7 @@
           aspectContainer.innerHTML = `
             <div class="reading-card transit-card">
               <h4>此時段無精準大相位觸發</h4>
-              <p>目前星象處於平穩過渡期，建議參考下方流年行星落入的本命宮位作為日常重心。</p>
+              <p>目前星象處於平穩過渡期，建議參考下方五大推運軟／硬相位與流年行星進宮位置。</p>
             </div>
           `;
         } else {
@@ -1784,35 +2069,255 @@
           `).join('');
         }
 
+        // 五大推運軟/硬相位對照 + 關鍵生命週期提醒
+        const ageAtTransit = calcAgeBetweenDates(currentChart.birth_date, transitDate);
+        const activeMilestones = (typeof ageAtTransit === 'number')
+          ? LIFE_CYCLE_MILESTONES.filter(m => ageAtTransit >= m.minAge - 1 && ageAtTransit <= m.maxAge + 1)
+          : [];
+
+        const cycleHtml = `
+          <div class="reading-card transit-card">
+            <h4>⏳ 生命週期檢視（${currentChart.profile_name} 於 ${transitDate} 約 ${ageAtTransit ?? '—'} 歲）</h4>
+            ${activeMilestones.length > 0
+              ? activeMilestones.map(m => `<p style="margin-bottom:6px;"><strong style="color:var(--gold);">【${m.title}】</strong>${m.desc}</p>`).join('')
+              : `<p>目前年齡未落在 29–30 土星回歸、36–41 冥冥尅、40–43 海海尅、42–44 天天衝或 43–45 土土衝等主要關鍵週期區間內，可聚焦當下流年推運與日常節奏校準。</p>`
+            }
+          </div>
+          ${TRANSIT_FIVE_GUIDES.map(g => {
+            const tpObj = transit.planets.find(p => p.key === g.key);
+            const hNum = tpObj ? natal.getHouseForLongitude(tpObj.lon) : 1;
+            const posText = tpObj ? `${tpObj.sign.name} ${tpObj.degText}・進本命第 ${hNum} 宮` : '';
+            return `
+              <div class="reading-card transit-card">
+                <h4>${getIconHtml(g.key, g.symbol, 22)}<span>${g.name}（${posText}）</span></h4>
+                <p><span class="aspect-badge aspect-harmonious">軟相位</span>${g.soft}</p>
+                <p style="margin-top:4px;"><span class="aspect-badge aspect-challenging">硬相位</span>${g.hard}</p>
+              </div>
+            `;
+          }).join('')}
+        `;
+        document.getElementById('transitCycleCards').innerHTML = cycleHtml;
+
         document.getElementById('transitPlanetList').innerHTML = transitAllPlanets.map(tp => {
           const natalHouse = natal.getHouseForLongitude(tp.lon);
-          return `
-            <div class="planet-row transit-row">
-              <span class="planet-name">${getIconHtml(tp.key, tp.symbol, 26)}<span>流年${tp.name}</span></span>
-              <span class="planet-pos">${getIconHtml(tp.sign.key, tp.sign.symbol, 22)}<span>${tp.sign.name} ${tp.degText}</span></span>
-              <span class="planet-house">進本命第 ${natalHouse} 宮</span>
-            </div>
-          `;
+          return buildPlanetRowWithHouseDrawer(tp, true, natalHouse);
         }).join('');
 
         const topHitLines = aspectHits.slice(0, 3).map(h =>
           `• 流年${h.tp.name} ${h.asp.name} 本命${h.np.name}（${h.asp.vibe}）`
         ).join('\n') || '• 整體星象平穩過渡，適合穩步推進既有計畫';
 
-        const jupiterHouse = natal.getHouseForLongitude(transit.planets[5].lon);
-        const saturnHouse = natal.getHouseForLongitude(transit.planets[6].lon);
+        const milestoneLine = activeMilestones.length > 0
+          ? `生命週期提醒：${activeMilestones.map(m => m.title).join('、')}\n`
+          : '';
 
         lastAstroShareSummary =
           `【✦ 星語占卜 ✦ 流年運勢報告】\n` +
-          `對象：${currentChart.profile_name}｜查詢日期：${transitDate}\n` +
-          `♃ 流年木星進本命第 ${jupiterHouse} 宮（幸運擴張領域）\n` +
-          `♄ 流年土星進本命第 ${saturnHouse} 宮（務實深耕領域）\n` +
+          `對象：${currentChart.profile_name}（${ageAtTransit ?? '—'}歲）｜日期：${transitDate}\n` +
+          milestoneLine +
+          `♃ 流木進第 ${natal.getHouseForLongitude(transit.planets[5].lon)} 宮｜♄ 流土進第 ${natal.getHouseForLongitude(transit.planets[6].lon)} 宮\n` +
           `重點流年相位：\n${topHitLines}`;
       }
     }
 
     // =========================================================================
-    // 【模組二：占星骰子資料與邏輯（含凱龍星）】
+    // 【模組四：星際戀人計分（木／土／天／海／冥）與雙人配對合盤】
+    // =========================================================================
+    let lastLoveShareSummary = '';
+
+    function getChartTz(chart) {
+      return (chart && chart.chart_data && typeof chart.chart_data.tz === 'number') ? chart.chart_data.tz : 8;
+    }
+
+    function scoreAstroLovers(chartObj) {
+      const pByKey = Object.fromEntries(chartObj.planets.map(p => [p.key, p]));
+      const h5Sign = chartObj.cusps[4] !== undefined ? ZODIAC_SIGNS[Math.floor(chartObj.cusps[4] / 30)] : null;
+      const h7Sign = chartObj.cusps[6] !== undefined ? ZODIAC_SIGNS[Math.floor(chartObj.cusps[6] / 30)] : null;
+      const ascSign = chartObj.asc.sign;
+      const dscSign = ZODIAC_SIGNS[Math.floor(norm360(chartObj.asc.lon + 180) / 30)];
+
+      const scores = [
+        { key: 'JUPITER', name: '木星戀人', symbol: '♃', pts: 0, reasons: [], summary: '視愛情為探索、旅程、自由與視野擴張，重視共同成長與開放空間。' },
+        { key: 'SATURN',  name: '土星戀人', symbol: '♄', pts: 0, reasons: [], summary: '重視責任、承諾、基礎與現實界線，情感偏向深厚與長遠承擔。' },
+        { key: 'URANUS',  name: '天王星戀人', symbol: '♅', pts: 0, reasons: [], summary: '感情不走傳統框架，渴望獨立、新鮮感與打破世俗界線的連結。' },
+        { key: 'NEPTUNE', name: '海王星戀人', symbol: '♆', pts: 0, reasons: [], summary: '浪漫理想化、靈魂共鳴與慈悲付出，需留意現實落差與界線模糊。' },
+        { key: 'PLUTO',   name: '冥王星戀人', symbol: '♇', pts: 0, reasons: [], summary: '情感濃烈深沉、追求靈魂轉化與深度信任，需留意佔有與掌控張力。' }
+      ];
+      const map = Object.fromEntries(scores.map(s => [s.key, s]));
+
+      function addScore(loverKey, val, label) {
+        map[loverKey].pts += val;
+        map[loverKey].reasons.push(`${label}(+${val})`);
+      }
+
+      // 1. 宮位與上升／下降點檢視
+      if (ascSign.key === 'SAGITTARIUS' || h5Sign?.key === 'SAGITTARIUS' || pByKey.VENUS.sign.key === 'SAGITTARIUS' || pByKey.VENUS.house === 9) {
+        addScore('JUPITER', 1, '木星/射手/九宮特質');
+      }
+      if (dscSign.key === 'LEO' && calcAspectBetween(norm360(chartObj.asc.lon + 180), pByKey.JUPITER.lon, 6)) {
+        addScore('JUPITER', 0.5, '下降六合木星');
+      }
+      if (calcAspectBetween(chartObj.asc.lon, pByKey.JUPITER.lon, 6)) {
+        addScore('JUPITER', 1, '上升木星相位');
+      }
+
+      if (pByKey.SATURN.house === 7 || pByKey.MOON.sign.key === 'CAPRICORN' || pByKey.SATURN.sign.key === 'CAPRICORN') {
+        addScore('SATURN', 1, '土星/摩羯/七宮連結');
+      }
+      if ([1, 4, 7, 10].includes(pByKey.SATURN.house)) {
+        addScore('SATURN', 0.5, `土星落${pByKey.SATURN.house}宮`);
+      }
+
+      if (ascSign.key === 'AQUARIUS' || pByKey.VENUS.sign.key === 'AQUARIUS' || [5, 7, 8].includes(pByKey.URANUS.house)) {
+        addScore('URANUS', 1, '天王/水瓶/戀愛宮位');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.URANUS.lon, 7)) {
+        addScore('URANUS', 1, '金星天王星相位');
+      }
+      if (calcAspectBetween(chartObj.asc.lon, pByKey.URANUS.lon, 6)) {
+        addScore('URANUS', 0.5, '上升天王星相位');
+      }
+
+      if ([12, 5, 7].includes(pByKey.NEPTUNE.house) || pByKey.VENUS.sign.key === 'PISCES' || pByKey.MOON.sign.key === 'PISCES') {
+        addScore('NEPTUNE', 1, '海王/雙魚/十二宮連結');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.NEPTUNE.lon, 7) || calcAspectBetween(pByKey.SUN.lon, pByKey.NEPTUNE.lon, 6)) {
+        addScore('NEPTUNE', 1, '金星/太陽海王相位');
+      }
+
+      if (pByKey.VENUS.sign.key === 'SCORPIO' || [5, 7, 8].includes(pByKey.PLUTO.house)) {
+        addScore('PLUTO', 1, '冥王/天蠍/慾望宮位');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.PLUTO.lon, 7)) {
+        addScore('PLUTO', 1, '金星冥王星相位');
+      }
+      if (calcAspectBetween(pByKey.MARS.lon, pByKey.PLUTO.lon, 7)) {
+        addScore('PLUTO', 1, '火星冥王星相位');
+      }
+
+      scores.forEach(s => {
+        if (s.pts === 0) {
+          s.pts = 0.5;
+          s.reasons.push('基礎背景能量(+0.5)');
+        }
+      });
+
+      return scores.sort((a, b) => b.pts - a.pts);
+    }
+
+    function renderLoveAndSynastry() {
+      if (!currentChart) return;
+      document.getElementById('lovePrimaryName').textContent = `${currentChart.profile_name}（${currentChart.birth_date}）`;
+
+      const chartA = computeAstrologyChart(
+        currentChart.birth_date,
+        String(currentChart.birth_time).slice(0, 5),
+        Number(currentChart.latitude),
+        Number(currentChart.longitude),
+        getChartTz(currentChart)
+      );
+
+      const scored = scoreAstroLovers(chartA);
+      const topScore = scored[0].pts;
+
+      document.getElementById('loverScoreGrid').innerHTML = scored.map(item => `
+        <div class="lover-box ${item.pts === topScore ? 'top-lover' : ''}">
+          <div>${getIconHtml(item.key, item.symbol, 28)}</div>
+          <div class="lover-name">${item.name}</div>
+          <div class="lover-pts">${item.pts} 分</div>
+          <div class="lover-reasons">${item.reasons.slice(0, 2).join('、')}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('loverTopReadings').innerHTML = scored.slice(0, 2).map(item => `
+        <div class="reading-card love-card">
+          <h4>${getIconHtml(item.key, item.symbol, 22)}<span>主導傾向：${item.name}（${item.pts} 分）</span></h4>
+          <p>${item.summary}</p>
+        </div>
+      `).join('');
+
+      // 填充伴侶/比對對象下拉選單
+      const partnerSel = document.getElementById('partnerChartSelect');
+      const prevVal = partnerSel.value;
+      partnerSel.innerHTML = savedCharts.map((c, idx) =>
+        `<option value="${idx}" ${savedCharts[idx]?.id === currentChart.id && savedCharts.length > 1 ? '' : ''}>${c.profile_name}（${c.birth_date}）</option>`
+      ).join('');
+      if (prevVal && savedCharts[parseInt(prevVal, 10)]) {
+        partnerSel.value = prevVal;
+      } else if (savedCharts.length > 1) {
+        const otherIdx = savedCharts.findIndex(c => c.id !== currentChart.id);
+        if (otherIdx >= 0) partnerSel.value = otherIdx;
+      }
+
+      const partnerObj = savedCharts[parseInt(partnerSel.value, 10)] || currentChart;
+      const chartB = computeAstrologyChart(
+        partnerObj.birth_date,
+        String(partnerObj.birth_time).slice(0, 5),
+        Number(partnerObj.latitude),
+        Number(partnerObj.longitude),
+        getChartTz(partnerObj)
+      );
+
+      // 配對合盤（Synastry）互動相位（嚴格 3.5 度容許度）
+      const keyPlanetsA = chartA.planets.slice(0, 11);
+      const keyPlanetsB = chartB.planets.slice(0, 11);
+      const synastryHits = [];
+
+      keyPlanetsA.forEach(pa => {
+        keyPlanetsB.forEach(pb => {
+          const asp = calcAspectBetween(pa.lon, pb.lon, 3.5);
+          if (asp) {
+            synastryHits.push({ pa, pb, asp });
+          }
+        });
+      });
+      synastryHits.sort((a, b) => parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
+
+      // 前世因緣與宮位飛入檢視
+      const nodeHits = [];
+      const nodeA = chartA.planets.find(p => p.key === 'NODE');
+      const nodeB = chartB.planets.find(p => p.key === 'NODE');
+      if (nodeA && calcAspectBetween(nodeA.lon, chartB.asc.lon, 4)) {
+        nodeHits.push(`${currentChart.profile_name} 北交點壓近 ${partnerObj.profile_name} 上升／下降軸線，互動容易有強烈的宿命感與成長功課。`);
+      }
+      if (nodeB && calcAspectBetween(nodeB.lon, chartA.asc.lon, 4)) {
+        nodeHits.push(`${partnerObj.profile_name} 北交點壓近 ${currentChart.profile_name} 上升／下降軸線，雙方在彼此生命方向上具有牽引作用。`);
+      }
+
+      const venusInBHouse = chartB.getHouseForLongitude(chartA.planets[3].lon);
+      const marsInBHouse = chartB.getHouseForLongitude(chartA.planets[4].lon);
+      const sunInBHouse = chartB.getHouseForLongitude(chartA.planets[0].lon);
+
+      const synastryHtml = `
+        <div class="reading-card love-card">
+          <h4>🔮 飛入宮位與前世因緣線索（${currentChart.profile_name} → ${partnerObj.profile_name}）</h4>
+          <p>• 金星飛入對方第 ${venusInBHouse} 宮、火星飛入第 ${marsInBHouse} 宮、太陽飛入第 ${sunInBHouse} 宮（1/5/7/8 宮強化吸引力與關係投入，12 宮則帶隱密或前世連結感）。</p>
+          ${nodeHits.length > 0 ? nodeHits.map(t => `<p style="margin-top:4px;">• ${t}</p>`).join('') : '<p style="margin-top:4px;">• 交點與軸線無精準重疊，重點看雙方日、月、金、火、土、冥的互動角度。</p>'}
+        </div>
+        ${synastryHits.slice(0, 6).map(h => `
+          <div class="reading-card love-card">
+            <h4>
+              <span class="aspect-badge aspect-${h.asp.type}">${h.asp.name}</span>
+              ${currentChart.profile_name} ${h.pa.name} × ${partnerObj.profile_name} ${h.pb.name}（誤差 ${h.asp.orb}°）
+            </h4>
+            <p>${h.asp.vibe}；合盤中 120°／60° 帶來順暢共鳴，90°／180° 則凸顯需要磨合與學習的差異點。</p>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('synastryResults').innerHTML = synastryHtml;
+
+      const topTwoText = scored.slice(0, 2).map(s => `${s.name}(${s.pts}分)`).join('、');
+      const topSynText = synastryHits.slice(0, 3).map(h => `• ${h.pa.name} ${h.asp.name} ${h.pb.name}`).join('\n') || '• 互動相位平穩，重在日常溝通與宮位落點';
+
+      lastLoveShareSummary =
+        `【✦ 星語占卜 ✦ 星際戀人與雙人合盤】\n` +
+        `分析對象：${currentChart.profile_name}｜前二傾向：${topTwoText}\n` +
+        `配對對象：${partnerObj.profile_name}（金入${venusInBHouse}宮／火入${marsInBHouse}宮）\n` +
+        `重點互動相位：\n${topSynText}`;
+    }
+
+    // =========================================================================
+    // 【模組二：占星骰子資料與邏輯】
     // =========================================================================
     const DICE_PLANETS = [
       { key: 'SUN', name: '太陽', symbol: '☉', desc: '核心目標、自我意志、顯化與舞台焦點。' },
@@ -2024,6 +2529,8 @@
       let text = '';
       if (type === 'astro') {
         text = lastAstroShareSummary;
+      } else if (type === 'love') {
+        text = lastLoveShareSummary;
       } else if (type === 'dice' && lastDiceResult) {
         const qLine = lastDiceResult.question ? `問題：${lastDiceResult.question}\n` : '';
         text =
