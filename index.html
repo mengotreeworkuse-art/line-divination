@@ -1845,14 +1845,20 @@
       html += `<text x="${pMc.x.toFixed(1)}" y="${pMc.y.toFixed(1)}" fill="#f5d061" font-size="9" font-weight="bold" text-anchor="middle">MC</text>`;
 
       const planetsForLines = natalChart.planets.slice(0, 10);
+      const rAspect = rInner - 4;
       for (let i = 0; i < planetsForLines.length; i++) {
         for (let j = i + 1; j < planetsForLines.length; j++) {
           const asp = calcAspectBetween(planetsForLines[i].lon, planetsForLines[j].lon, 5);
           if (asp) {
-            const p1 = polar(rInner - 2, lonToSvgAngle(planetsForLines[i].lon));
-            const p2 = polar(rInner - 2, lonToSvgAngle(planetsForLines[j].lon));
-            const strokeCol = asp.type === 'harmonious' ? '#34d399' : (asp.type === 'challenging' ? '#f87171' : '#f5d061');
-            html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.38" stroke-width="1"/>`;
+            const p1 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[i].lon)));
+            const p2 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[j].lon)));
+            if (
+              Number.isFinite(p1.x) && Number.isFinite(p1.y) &&
+              Number.isFinite(p2.x) && Number.isFinite(p2.y)
+            ) {
+              const strokeCol = asp.type === 'harmonious' ? '#34d399' : (asp.type === 'challenging' ? '#f87171' : '#f5d061');
+              html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.38" stroke-width="1"/>`;
+            }
           }
         }
       }
