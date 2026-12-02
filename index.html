@@ -901,7 +901,7 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.2
+    Official LINE @209opdwb 專屬占卜系統 · v2.3
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -917,10 +917,10 @@
     };
 
     // =========================================================================
-    // 【全套 23 款水彩圓形徽章圖示對照表（GitHub icons/ 資料夾）】
+    // 【全套 26 款水彩圓形徽章圖示對照表（GitHub icons/ 資料夾）】
     // =========================================================================
     const CUSTOM_ICON_MAP = {
-      // 十大行星與地球（11 張）
+      // 十大行星、地球、南北交點與凱龍星（14 張）
       SUN: 'icons/sun.jpg',
       MOON: 'icons/moon.jpg',
       MERCURY: 'icons/mercury.jpg',
@@ -1017,7 +1017,7 @@
     }
 
     // =========================================================================
-    // 【核心天文星曆與宮位運算引擎】
+    // 【核心天文星曆與宮位運算引擎（含凱龍星軌道計算）】
     // =========================================================================
     const ZODIAC_SIGNS = [
       { key: 'ARIES', name: '牡羊座', symbol: '♈', element: 'fire', color: '#f87171', trait: '開創、直覺行動、勇於突破與自我主導' },
@@ -1061,7 +1061,8 @@
       { key: 'URANUS', name: '天王星', symbol: '♅' },
       { key: 'NEPTUNE', name: '海王星', symbol: '♆' },
       { key: 'PLUTO', name: '冥王星', symbol: '♇' },
-      { key: 'NODE', name: '北交點', symbol: '☊' }
+      { key: 'NODE', name: '北交點', symbol: '☊' },
+      { key: 'CHIRON', name: '凱龍星', symbol: '⚷' }
     ];
 
     function norm360(deg) {
@@ -1188,7 +1189,8 @@
         SATURN:  { a: 9.53707032, e: 0.05415060, i: 2.48446, O: 113.71504, w: 92.43194, L: 49.94432, dL: 1222.11384885 },
         URANUS:  { a: 19.19126393, e: 0.04716771, i: 0.76986, O: 74.22988, w: 170.96424, L: 313.23218, dL: 428.46699831 },
         NEPTUNE: { a: 30.06896348, e: 0.00858587, i: 1.76917, O: 131.72169, w: 44.97135, L: 304.88003, dL: 218.48620021 },
-        PLUTO:   { a: 39.48168677, e: 0.24880766, i: 17.14175, O: 110.30347, w: 224.06676, L: 238.92881, dL: 145.20780515 }
+        PLUTO:   { a: 39.48168677, e: 0.24880766, i: 17.14175, O: 110.30347, w: 224.06676, L: 238.92881, dL: 145.20780515 },
+        CHIRON:  { a: 13.69800000, e: 0.37910000, i: 6.93500, O: 209.33000, w: 188.76000, L: 216.31000, dL: 709.78000000 }
       };
 
       function calcPlanetGeocentricLon(key) {
@@ -1234,7 +1236,8 @@
         URANUS: calcPlanetGeocentricLon('URANUS'),
         NEPTUNE: calcPlanetGeocentricLon('NEPTUNE'),
         PLUTO: calcPlanetGeocentricLon('PLUTO'),
-        NODE: nodeLon
+        NODE: nodeLon,
+        CHIRON: calcPlanetGeocentricLon('CHIRON')
       };
 
       const planets = PLANET_META.map(meta => {
@@ -1657,6 +1660,8 @@
       // 核心三巨頭（整合水彩徽章）
       const sunP = natal.planets[0];
       const moonP = natal.planets[1];
+      const chironP = natal.planets[11];
+
       document.getElementById('big3Container').innerHTML = `
         <div class="big3-item">
           <div class="big3-label">${getIconHtml('SUN', '☉', 18)} 太陽星座</div>
@@ -1707,11 +1712,17 @@
           `上升${natal.asc.sign.name}（人生面具與起點）`,
           `面對外界與新環境時，你自然展現出${natal.asc.sign.trait}的第一印象與處事節奏。`
         );
+        const chironNote = await fetchAstroKbNote(
+          `CHIRON_${chironP.sign.key}`,
+          `凱龍星${chironP.sign.name}（落入第 ${chironP.house} 宮）`,
+          `你在「${HOUSE_THEMES[chironP.house].split('：')[0]}」領域特別容易覺察到需要自我接納與療癒的課題，透過轉化${chironP.sign.trait}的能量，能成為幫助他人的智慧鑰匙。`
+        );
 
         const readingItems = [
           { iconHtml: getIconHtml('SUN', '☉', 24), ...sunNote },
           { iconHtml: getIconHtml('MOON', '☽', 24), ...moonNote },
-          { iconHtml: getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 24), ...ascNote }
+          { iconHtml: getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 24), ...ascNote },
+          { iconHtml: getIconHtml('CHIRON', '⚷', 24), ...chironNote }
         ];
 
         document.getElementById('natalReadings').innerHTML = readingItems.map(n => `
@@ -1728,17 +1739,18 @@
           `☽ 月亮：${moonP.sign.name}（第${moonP.house}宮）\n` +
           `⬆ 上升：${natal.asc.sign.name}\n` +
           `☿ 水星：${natal.planets[2].sign.name}｜♀ 金星：${natal.planets[3].sign.name}｜♂ 火星：${natal.planets[4].sign.name}\n` +
+          `⚷ 凱龍：${chironP.sign.name}（第${chironP.house}宮）\n` +
           `核心特質：${sunNote.text}`;
 
       } else if (transit) {
-        const transitActivePlanets = transit.planets.slice(0, 10);
+        const transitAllPlanets = transit.planets;
         const natalTargets = [
           ...natal.planets.slice(0, 8),
           { key: 'ASC', name: '上升點', symbol: '⬆', lon: natal.asc.lon }
         ];
 
         const aspectHits = [];
-        transitActivePlanets.forEach(tp => {
+        transitAllPlanets.slice(0, 10).forEach(tp => {
           natalTargets.forEach(np => {
             const asp = calcAspectBetween(tp.lon, np.lon, 2.8);
             if (asp) {
@@ -1770,7 +1782,7 @@
           `).join('');
         }
 
-        document.getElementById('transitPlanetList').innerHTML = transitActivePlanets.map(tp => {
+        document.getElementById('transitPlanetList').innerHTML = transitAllPlanets.map(tp => {
           const natalHouse = natal.getHouseForLongitude(tp.lon);
           return `
             <div class="planet-row transit-row">
@@ -1798,7 +1810,7 @@
     }
 
     // =========================================================================
-    // 【模組二：占星骰子資料與邏輯】
+    // 【模組二：占星骰子資料與邏輯（含凱龍星）】
     // =========================================================================
     const DICE_PLANETS = [
       { key: 'SUN', name: '太陽', symbol: '☉', desc: '核心目標、自我意志、顯化與舞台焦點。' },
@@ -1813,7 +1825,8 @@
       { key: 'PLUTO', name: '冥王星', symbol: '♇', desc: '深度轉化、徹底重塑、執著洞察與核心權力。' },
       { key: 'NORTH_NODE', name: '北交點', symbol: '☊', desc: '未來成長方向、靈魂課題與值得跨出的新領域。' },
       { key: 'SOUTH_NODE', name: '南交點', symbol: '☋', desc: '過往慣性模式、熟悉舒適圈與需要釋放的包袱。' },
-      { key: 'CHIRON', name: '凱龍星', symbol: '⚷', desc: '內在敏感痛點的覺察、自我療癒與轉化為助人智慧的契機。' } ];
+      { key: 'CHIRON', name: '凱龍星', symbol: '⚷', desc: '內在敏感痛點的覺察、自我療癒與轉化為助人智慧的契機。' }
+    ];
 
     const DICE_HOUSES = [
       { num: 'Ⅰ', name: '第 1 宮（命宮）', desc: '事件直接取決於你自身的態度、行動力與第一線表現。' },
