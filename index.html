@@ -1847,11 +1847,28 @@
         html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#c5cee6" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
       }
 
-      // ASC / MC 軸線標示
-      html += `<text x="10" y="${cy - 8}" fill="#f5d061" font-size="10" font-weight="bold">ASC</text>`;
-      const pMc = polar(rSignInner - 11, lonToSvgAngle(natalChart.mc.lon));
-      html += `<text x="${pMc.x.toFixed(1)}" y="${pMc.y.toFixed(1)}" fill="#f5d061" font-size="10" font-weight="bold" text-anchor="middle">MC</text>`;
-
+      // 內圈相位連線（嚴格鎖定在 rInner 內，只保留 3° 內主要相位）
+      const planetsForLines = natalChart.planets.slice(0, 10);
+      const rAspect = rInner - 4;
+      for (let i = 0; i < planetsForLines.length; i++) {
+        for (let j = i + 1; j < planetsForLines.length; j++) {
+          const asp = calcAspectBetween(planetsForLines[i].lon, planetsForLines[j].lon, 3.0);
+          if (asp) {
+            const p1 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[i].lon)));
+            const p2 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[j].lon)));
+            const isValid =
+              Number.isFinite(p1.x) && Number.isFinite(p1.y) &&
+              Number.isFinite(p2.x) && Number.isFinite(p2.y) &&
+              Math.hypot(p1.x - cx, p1.y - cy) <= rInner &&
+              Math.hypot(p2.x - cx, p2.y - cy) <= rInner;
+            if (isValid) {
+              const strokeCol = asp.type === 'harmonious' ? '#34d399' : (asp.type === 'challenging' ? '#f87171' : '#f5d061');
+              html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.48" stroke-width="1.2"/>`;
+            }
+          }
+        }
+      }
+      
       // 本命行星位置點與放大符號
       const spreadNatal = spreadPlanetAngles(natalChart.planets);
       spreadNatal.forEach(p => {
