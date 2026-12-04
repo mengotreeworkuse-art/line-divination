@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・線上塔羅・戀愛合盤</title>
+  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・線上塔羅・戀愛合盤・占星百科</title>
   <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -122,23 +122,23 @@
       border: 1px solid rgba(6, 199, 85, 0.35);
     }
 
-    /* Navigation Tabs (4 Tabs) */
+    /* Navigation Tabs (5 Tabs) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 14px 12px 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      padding: 14px 10px 4px;
       max-width: 720px;
       margin: 0 auto;
     }
 
     .tab-btn {
-      padding: 10px 4px;
+      padding: 10px 2px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--bg-card);
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -332,7 +332,7 @@
       margin: 10px 0 14px;
     }
 
-   #astroWheelSvg {
+    #astroWheelSvg {
       width: 100%;
       max-width: 480px;
       height: auto;
@@ -705,6 +705,137 @@
       color: #fca5a5;
     }
 
+    /* Astro Wiki Styles */
+    .wiki-cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .wiki-cat-btn {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wiki-cat-btn.active {
+      background: rgba(245, 208, 97, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .wiki-group-label {
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin: 14px 0 8px 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .wiki-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .wiki-card-header {
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .wiki-card-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .wiki-card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .wiki-card-summary {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .wiki-card-arrow {
+      color: var(--gold);
+      font-size: 0.75rem;
+      margin-top: 4px;
+      transition: transform 0.2s ease;
+    }
+
+    .wiki-card.open .wiki-card-arrow {
+      transform: rotate(180deg);
+    }
+
+    .wiki-card-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 0.84rem;
+      color: #dce1f0;
+    }
+
+    .wiki-card.open .wiki-card-body {
+      display: block;
+    }
+
+    .wiki-block {
+      margin-top: 10px;
+    }
+
+    .wiki-block-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .wiki-ul {
+      margin: 4px 0 0 18px;
+    }
+
+    .wiki-subbox {
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 0.81rem;
+    }
+
+    .wiki-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .wiki-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 208, 97, 0.12);
+      color: var(--gold);
+    }
+
     /* LINE Share Button */
     .line-share-btn {
       width: 100%;
@@ -774,6 +905,7 @@
     <button class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 戀愛合盤</button>
     <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
     <button class="tab-btn" id="tab-tarot" onclick="switchTab('tarot')">🃏 線上塔羅</button>
+    <button class="tab-btn" id="tab-wiki" onclick="switchTab('wiki')">📚 占星百科</button>
   </div>
 
   <div class="container">
@@ -1018,10 +1150,27 @@
         <button class="line-share-btn" onclick="shareToLine('tarot')">傳送塔羅結果至 LINE 聊天室</button>
       </div>
     </section>
+
+    <!-- ==================== 模組五：靈魂占星學知識百科 ==================== -->
+    <section id="panel-wiki" class="panel">
+      <div class="card-box">
+        <div class="section-header">
+          <div class="section-title">📚 靈魂占星學知識百科</div>
+          <span id="wikiCountBadge" style="font-size:0.76rem; color:var(--text-muted);"></span>
+        </div>
+
+        <input type="text" id="wikiSearchInput" placeholder="搜尋關鍵字、行星、宮位或標籤（例：水逆、合資、T三角）" oninput="onWikiSearchInput(this.value)" />
+
+        <div id="wikiCatTabs" class="wiki-cat-tabs"></div>
+        <div id="wikiCardList" style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.86rem;">
+          ✦ 載入占星知識百科中...
+        </div>
+      </div>
+    </section>
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.4
+    Official LINE @209opdwb 專屬占卜系統 · v2.5
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -1130,12 +1279,14 @@
     }
 
     function switchTab(tab) {
-      ['astro', 'love', 'dice', 'tarot'].forEach(id => {
+      ['astro', 'love', 'dice', 'tarot', 'wiki'].forEach(id => {
         document.getElementById('tab-' + id).classList.toggle('active', id === tab);
         document.getElementById('panel-' + id).classList.toggle('active', id === tab);
       });
       if (tab === 'love') {
         renderLoveAndSynastry();
+      } else if (tab === 'wiki') {
+        loadAstroWiki();
       }
     }
 
@@ -2256,7 +2407,7 @@
       const partnerSel = document.getElementById('partnerChartSelect');
       const prevVal = partnerSel.value;
       partnerSel.innerHTML = savedCharts.map((c, idx) =>
-        `<option value="${idx}" ${savedCharts[idx]?.id === currentChart.id && savedCharts.length > 1 ? '' : ''}>${c.profile_name}（${c.birth_date}）</option>`
+        `<option value="${idx}">${c.profile_name}（${c.birth_date}）</option>`
       ).join('');
       if (prevVal && savedCharts[parseInt(prevVal, 10)]) {
         partnerSel.value = prevVal;
@@ -2580,6 +2731,216 @@
           showToast('請在手機 LINE 中開啟以使用一鍵回傳');
         }
       }
+    }
+
+    // =========================================================================
+    // 【模組五：靈魂占星學知識百科（Supabase astro_knowledge_base）】
+    // =========================================================================
+    const WIKI_CATEGORIES = [
+      { key: 'all', label: '全部' },
+      { key: 'core_rules', label: '解盤心法' },
+      { key: 'planets', label: '行星與虛點' },
+      { key: 'zodiac_elements', label: '星座與元素' },
+      { key: 'houses', label: '十二宮位' },
+      { key: 'aspect_patterns', label: '相位與格局' },
+      { key: 'transit_crises', label: '流年與危機' },
+      { key: 'topic_guides', label: '專題諮詢' },
+      { key: 'moon_electional', label: '月亮擇日' }
+    ];
+
+    const WIKI_FIELD_LABELS = {
+      key_points: '核心重點',
+      rules: '實戰規則',
+      quadrants: '四象限分布',
+      dispositor: '定位星法則',
+      planet_states: '行星狀態',
+      keywords: '關鍵字',
+      age_period: '對應年齡／週期',
+      aspect_rule: '相位與解讀法則',
+      retrograde_effect: '逆行影響',
+      points: '虛點與小行星',
+      modalities: '三種特質',
+      elements: '四元素特質',
+      opposite_signs: '對宮法則',
+      team_synergy: '團隊互補',
+      house_a: '對宮 A',
+      house_b: '對宮 B',
+      key_rules: '關鍵論斷',
+      evolution_rule: '相位演化階梯',
+      aspects: '相位容許度與特質',
+      patterns: '格局解析',
+      three_phases: '流年三階段',
+      general_rules: '流年總則',
+      cycles: '生命週期',
+      phenomena: '常見現象',
+      solutions: '破解心法',
+      retrogrades: '逆行避雷清單',
+      planet_symptoms: '行星對應病症',
+      aspect_warning: '相位警訊',
+      synastry_rules: '合盤規則',
+      midpoint_rules: '中點論與組合盤',
+      relocation: '地運占星（移居改運）',
+      astro_dice: '占星骰子規則',
+      lunar_cycle: '月亮週期與月空亡',
+      business_by_sign: '十二星座開業對照表'
+    };
+
+    let wikiCache = [];
+    let wikiLoaded = false;
+    let wikiActiveCat = 'all';
+    let wikiKeyword = '';
+
+    async function loadAstroWiki() {
+      if (wikiLoaded) return;
+      const listEl = document.getElementById('wikiCardList');
+      if (!supabaseClient) {
+        listEl.innerHTML = 'Supabase 尚未連線，無法載入百科。';
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('astro_knowledge_base')
+          .select('*')
+          .order('sort_order', { ascending: true });
+
+        if (error) throw error;
+        wikiCache = data || [];
+        wikiLoaded = true;
+        renderWikiCatTabs();
+        renderWikiCards();
+      } catch (err) {
+        console.error('載入占星百科失敗:', err);
+        listEl.innerHTML = '載入失敗，請稍後再試。';
+      }
+    }
+
+    function selectWikiCategory(catKey) {
+      wikiActiveCat = catKey;
+      renderWikiCatTabs();
+      renderWikiCards();
+    }
+
+    function onWikiSearchInput(val) {
+      wikiKeyword = val.trim().toLowerCase();
+      renderWikiCards();
+    }
+
+    function renderWikiCatTabs() {
+      const tabsEl = document.getElementById('wikiCatTabs');
+      tabsEl.innerHTML = WIKI_CATEGORIES.map(c => `
+        <button class="wiki-cat-btn ${c.key === wikiActiveCat ? 'active' : ''}" onclick="selectWikiCategory('${c.key}')">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function renderWikiMeta(meta) {
+      if (!meta || typeof meta !== 'object') return '';
+      const lines = [];
+      if (meta.gov_metaphor) lines.push(`部會比喻：${meta.gov_metaphor}`);
+      if (meta.cycle_per_sign) lines.push(`過宮週期：${meta.cycle_per_sign}`);
+      if (meta.transit_orb) lines.push(`流年容許度：${meta.transit_orb}`);
+      if (meta.dignity) {
+        const dStr = Object.entries(meta.dignity)
+          .filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
+          .map(([k, arr]) => `${k}（${arr.join('、')}）`)
+          .join(' ｜ ');
+        if (dStr) lines.push(`廟旺落陷：${dStr}`);
+      }
+      if (lines.length === 0) return '';
+      return `<div class="wiki-subbox" style="color:var(--gold); margin-top:10px;">${lines.join('<br>')}</div>`;
+    }
+
+    function renderWikiJsonContent(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return Object.entries(obj).map(([key, val]) => {
+        const label = WIKI_FIELD_LABELS[key] || key;
+        let innerHtml = '';
+
+        if (typeof val === 'string' || typeof val === 'number') {
+          innerHtml = `<div>${val}</div>`;
+        } else if (Array.isArray(val)) {
+          if (val.every(v => typeof v === 'string')) {
+            innerHtml = `<ul class="wiki-ul">${val.map(v => `<li>${v}</li>`).join('')}</ul>`;
+          } else {
+            innerHtml = val.map(item => {
+              if (typeof item !== 'object') return `<div>${item}</div>`;
+              const rows = Object.entries(item)
+                .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+                .join('<br>');
+              return `<div class="wiki-subbox">${rows}</div>`;
+            }).join('');
+          }
+        } else if (typeof val === 'object') {
+          const rows = Object.entries(val)
+            .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+            .join('<br>');
+          innerHtml = `<div class="wiki-subbox">${rows}</div>`;
+        }
+
+        return `
+          <div class="wiki-block">
+            <div class="wiki-block-title">${label}</div>
+            ${innerHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWikiCards() {
+      const listEl = document.getElementById('wikiCardList');
+      const countEl = document.getElementById('wikiCountBadge');
+
+      const filtered = wikiCache.filter(item => {
+        if (wikiActiveCat !== 'all' && item.category !== wikiActiveCat) return false;
+        if (!wikiKeyword) return true;
+        const haystack = [
+          item.title,
+          item.summary,
+          item.sub_category,
+          ...(item.tags || []),
+          JSON.stringify(item.content || {})
+        ].join(' ').toLowerCase();
+        return haystack.includes(wikiKeyword);
+      });
+
+      countEl.textContent = `共 ${filtered.length} 條`;
+      listEl.style.textAlign = 'left';
+      listEl.style.padding = '0';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">找不到符合「${wikiKeyword}」的百科條目。</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastSub = '';
+      filtered.forEach(item => {
+        if (item.sub_category !== lastSub) {
+          html += `<div class="wiki-group-label">✦ ${item.sub_category}</div>`;
+          lastSub = item.sub_category;
+        }
+        const tagsHtml = (item.tags || []).map(t => `<span class="wiki-tag">#${t}</span>`).join('');
+        html += `
+          <div class="wiki-card" id="wiki-card-${item.slug}">
+            <div class="wiki-card-header" onclick="this.parentElement.classList.toggle('open')">
+              <div>
+                <div class="wiki-card-title">${item.title}</div>
+                <div class="wiki-card-summary">${item.summary}</div>
+              </div>
+              <div class="wiki-card-arrow">▼</div>
+            </div>
+            <div class="wiki-card-body">
+              ${renderWikiMeta(item.metadata)}
+              ${renderWikiJsonContent(item.content)}
+              <div class="wiki-tags">${tagsHtml}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
     }
 
     // 啟動初始化
