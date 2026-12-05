@@ -46,6 +46,164 @@
       line-height: 1.6;
     }
 
+    /* Fullscreen Auth & Invite Code Gate */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #1c244a 0%, #090c17 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      margin: 0 auto 10px;
+      display: block;
+      background: #1b223c;
+    }
+
+    .auth-title {
+      font-size: 1.25rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .auth-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .auth-form {
+      text-align: left;
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* Admin Review Modal Styles */
+    .admin-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    .admin-user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .admin-user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .admin-user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1b223c;
+      flex-shrink: 0;
+    }
+
+    .admin-user-info {
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .admin-user-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .admin-user-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .status-approved { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .status-blocked  { background: rgba(248, 113, 113, 0.2);  color: #fca5a5; }
+    .status-pending  { background: rgba(245, 208, 97, 0.2);   color: var(--gold); }
+
+    .btn-block {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-approve {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.15);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Custom Watercolor Badge Styles */
     .astro-badge-wrap {
       display: inline-flex;
@@ -1058,7 +1216,7 @@
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.86rem;
-      z-index: 100;
+      z-index: 1000;
       transition: transform 0.25s ease;
       white-space: nowrap;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
@@ -1075,15 +1233,64 @@
 </head>
 <body>
 
+  <!-- ==================== 模式 C：LINE 綁定與通關密語驗證門檻 ==================== -->
+  <div id="authGateOverlay" class="auth-gate">
+    <div class="auth-card">
+      <img id="authAvatar" src="icons/earth.jpg" alt="星語占卜" class="auth-avatar" onerror="this.src=''" />
+      <div class="auth-title">✦ 星語占卜 ✦</div>
+      <div id="authGateDesc" class="auth-desc">正在連線驗證 LINE 帳號權限...</div>
+
+      <!-- 未登入 LINE 狀態 -->
+      <div id="authLoginView" class="hidden">
+        <button class="line-share-btn" style="margin-top:0;" onclick="liff.login()">使用 LINE 帳號登入並綁定</button>
+      </div>
+
+      <!-- 已登入但尚未綁定：輸入稱呼 + 通關密語 -->
+      <div id="authBindView" class="auth-form hidden">
+        <label for="bindRealName">您的稱呼（讓版主知道是誰，例：小明）</label>
+        <input type="text" id="bindRealName" placeholder="請輸入您的稱呼或姓名" />
+
+        <label for="bindInviteCode">專屬通關密語</label>
+        <input type="text" id="bindInviteCode" placeholder="請輸入版主提供的通關密語" />
+
+        <div id="authErrorMsg" class="auth-error"></div>
+        <button class="primary-btn" id="bindSubmitBtn" onclick="submitLineBinding()">✦ 驗證密語並綁定開通</button>
+      </div>
+
+      <!-- 帳號被停用狀態 -->
+      <div id="authBlockedView" class="hidden">
+        <div style="color:var(--danger); font-size:0.9rem; margin-top:8px;">
+          此帳號目前為停用狀態，無法進入系統。<br />如有疑問請於官方 LINE 聯繫版主。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 版主隱藏審核介面（連點標題 5 下開啟） ==================== -->
+  <div id="adminModal" class="auth-gate hidden">
+    <div class="admin-card">
+      <div class="section-header">
+        <div class="section-title">🛡️ 版主帳號審核管理</div>
+        <button class="secondary-btn" onclick="closeAdminModal()">關閉</button>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+        點擊右側按鈕可即時切換帳號狀態（Blocked 停用／Approved 開通）
+      </div>
+      <div id="adminUserList" style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.85rem;">
+        ⏳ 載入綁定名單中...
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="brand-row">
       <span class="astro-badge-wrap" style="width:30px;height:30px;">
         <img src="icons/earth.jpg" alt="星語占卜" class="astro-badge-img" onerror="this.parentElement.style.display='none'" />
       </span>
-      <h1>✦ 星語占卜 ✦</h1>
+      <h1 onclick="onBrandTitleTap()" style="cursor:pointer; user-select:none;">✦ 星語占卜 ✦</h1>
     </div>
     <div class="header-sub-row">
-      <div id="userStatus" class="user-badge">LINE 訪客模式・點擊下方按鈕可連動帳號</div>
+      <div id="userStatus" class="user-badge">驗證 LINE 帳號中...</div>
       <button class="journal-pill-btn" id="tab-journal" onclick="switchTab('journal')">📅 占卜日誌</button>
     </div>
   </header>
@@ -1404,19 +1611,21 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.7
+    Official LINE @209opdwb 專屬占卜系統 · v2.9
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <script>
     // =========================================================================
-    // 【Supabase 與 LINE LIFF 設定】
+    // 【Supabase、LINE LIFF、通關密語與版主密碼設定】
     // =========================================================================
     const CONFIG = {
       SUPABASE_URL: 'https://mwnuqourgpgcxxwpqhxl.supabase.co',
       SUPABASE_ANON_KEY: 'sb_publishable_yMna7S8Cz2i_SJh0V9x6iQ__VIIzWcN',
-      LIFF_ID: '2012928275-hBL6MrpN'
+      LIFF_ID: '2012928275-hBL6MrpN',
+      INVITE_CODE: 'STAR2026', // ← 專屬通關密語（驗證時不分大小寫）
+      ADMIN_PIN: '8888'        // ← 連點標題 5 下開啟版主管理介面的密碼
     };
 
     // =========================================================================
@@ -1484,25 +1693,137 @@
       supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
     }
 
-    // 初始化 LINE LIFF
+    // =========================================================================
+    // 【LINE LIFF 初始化 ＋ 模式 C：通關密語綁定驗證】
+    // =========================================================================
     let lineProfile = null;
-    async function initLiff() {
+    let boundUserRecord = null;
+
+    function unlockAppForUser(displayLabel) {
+      const gate = document.getElementById('authGateOverlay');
+      if (gate) gate.classList.add('hidden');
       const statusEl = document.getElementById('userStatus');
+      statusEl.textContent = `歡迎，${displayLabel}（已綁定 @209opdwb）`;
+      statusEl.classList.add('connected');
+      loadSavedCharts();
+    }
+
+    async function initLiff() {
+      const descEl = document.getElementById('authGateDesc');
+      const loginView = document.getElementById('authLoginView');
+      const bindView = document.getElementById('authBindView');
+      const blockedView = document.getElementById('authBlockedView');
+      const avatarEl = document.getElementById('authAvatar');
+
       try {
         await liff.init({ liffId: CONFIG.LIFF_ID });
-        if (liff.isLoggedIn()) {
-          lineProfile = await liff.getProfile();
-          statusEl.textContent = `歡迎，${lineProfile.displayName}（已連動 @209opdwb）`;
-          statusEl.classList.add('connected');
-        } else {
-          statusEl.textContent = 'LINE 訪客模式（點擊此處登入同步星盤）';
-          statusEl.style.cursor = 'pointer';
-          statusEl.onclick = () => liff.login();
+
+        if (!liff.isLoggedIn()) {
+          descEl.textContent = '本系統為專屬預約／會員制，請先登入 LINE 並完成綁定。';
+          loginView.classList.remove('hidden');
+          return;
         }
+
+        lineProfile = await liff.getProfile();
+        if (lineProfile.pictureUrl) {
+          avatarEl.src = lineProfile.pictureUrl;
+        }
+
+        // 查詢 Supabase line_users 是否已綁定
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from('line_users')
+            .select('*')
+            .eq('line_user_id', lineProfile.userId)
+            .maybeSingle();
+
+          if (!error && data) {
+            boundUserRecord = data;
+            if (data.status === 'blocked') {
+              descEl.textContent = `您好，${lineProfile.displayName}`;
+              blockedView.classList.remove('hidden');
+              return;
+            }
+            if (data.status === 'approved') {
+              supabaseClient
+                .from('line_users')
+                .update({
+                  display_name: lineProfile.displayName,
+                  picture_url: lineProfile.pictureUrl || '',
+                  last_login_at: new Date().toISOString()
+                })
+                .eq('line_user_id', lineProfile.userId)
+                .then(() => {});
+              unlockAppForUser(data.real_name || lineProfile.displayName);
+              return;
+            }
+          }
+        }
+
+        descEl.textContent = `嗨 ${lineProfile.displayName}！首次使用請填寫稱呼並輸入通關密語完成綁定。`;
+        document.getElementById('bindRealName').value = lineProfile.displayName || '';
+        bindView.classList.remove('hidden');
+
       } catch (err) {
-        console.warn('LIFF 初始化略過（非 LINE 環境）:', err);
+        console.error('LIFF 初始化失敗:', err);
+        descEl.textContent = '請於手機 LINE 官方帳號 @209opdwb 內開啟本系統，或點擊下方登入。';
+        loginView.classList.remove('hidden');
       }
-      await loadSavedCharts();
+    }
+
+    async function submitLineBinding() {
+      const realName = document.getElementById('bindRealName').value.trim();
+      const inputCode = document.getElementById('bindInviteCode').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('bindSubmitBtn');
+
+      errEl.textContent = '';
+
+      if (!realName) {
+        errEl.textContent = '請填寫您的稱呼，方便版主辨識帳號。';
+        return;
+      }
+      if (!inputCode) {
+        errEl.textContent = '請輸入版主提供的專屬通關密語。';
+        return;
+      }
+      if (inputCode.toUpperCase() !== CONFIG.INVITE_CODE.trim().toUpperCase()) {
+        errEl.textContent = '通關密語不正確，請確認後再試。';
+        return;
+      }
+      if (!lineProfile || !supabaseClient) {
+        errEl.textContent = 'LINE 或資料庫連線異常，請重新整理頁面。';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '綁定中...';
+
+      try {
+        const payload = {
+          line_user_id: lineProfile.userId,
+          display_name: lineProfile.displayName || '',
+          real_name: realName,
+          picture_url: lineProfile.pictureUrl || '',
+          status: 'approved',
+          last_login_at: new Date().toISOString()
+        };
+
+        const { error } = await supabaseClient
+          .from('line_users')
+          .upsert(payload, { onConflict: 'line_user_id' });
+
+        if (error) throw error;
+
+        boundUserRecord = payload;
+        showToast('綁定成功！歡迎進入星語占卜 ✦');
+        unlockAppForUser(realName);
+      } catch (err) {
+        console.error('寫入 line_users 失敗:', err);
+        errEl.textContent = '綁定寫入失敗，請稍後再試或聯繫版主。';
+        btn.disabled = false;
+        btn.textContent = '✦ 驗證密語並綁定開通';
+      }
     }
 
     function showToast(msg) {
@@ -1980,7 +2301,7 @@
         } catch (e) {}
         syncLabel.textContent = lineProfile
           ? `☁️ 雲端已就緒（目前 ${loaded.length} 份星盤）`
-          : `📱 本機儲存模式（登入 LINE 可跨裝置雲端同步）`;
+          : `📱 本機儲存模式`;
       }
 
       if (loaded.length === 0) {
@@ -2206,7 +2527,6 @@
         <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#14192d" stroke="#f5d061" stroke-width="1.1" stroke-opacity="0.38"/>
       `;
 
-      // 12 星座分隔線與符號
       for (let i = 0; i < 12; i++) {
         const startLon = i * 30;
         const midLon = startLon + 15;
@@ -2219,7 +2539,6 @@
         html += `<text x="${pSym.x.toFixed(1)}" y="${pSym.y.toFixed(1)}" fill="${sign.color}" font-size="16" text-anchor="middle" dominant-baseline="central">${sign.symbol}</text>`;
       }
 
-      // 12 宮位線與編號（嚴格限制在 rInner 到 rSignInner 之間）
       for (let idx = 0; idx < 12; idx++) {
         const cuspLon = norm360(natalChart.cusps[idx]);
         const a = lonToSvgAngle(cuspLon);
@@ -2236,7 +2555,6 @@
         html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#c5cee6" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
       }
 
-      // 內圈相位連線（嚴格鎖定在 rInner 內，只保留 3° 內主要相位）
       const planetsForLines = natalChart.planets.slice(0, 10);
       const rAspect = rInner - 4;
       for (let i = 0; i < planetsForLines.length; i++) {
@@ -2258,7 +2576,6 @@
         }
       }
 
-      // 本命行星位置點與放大符號
       const spreadNatal = spreadPlanetAngles(natalChart.planets);
       spreadNatal.forEach(p => {
         const pos = polar(transitChart ? rNatalRing : 122, lonToSvgAngle(p.displayLon));
@@ -2267,7 +2584,6 @@
         html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#f5d061" font-size="15.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
       });
 
-      // 流年外圈行星
       if (transitChart) {
         const spreadTransit = spreadPlanetAngles(transitChart.planets.slice(0, 10));
         spreadTransit.forEach(p => {
@@ -2474,7 +2790,6 @@
           `).join('');
         }
 
-        // 五大推運軟/硬相位對照 + 關鍵生命週期提醒
         const ageAtTransit = calcAgeBetweenDates(currentChart.birth_date, transitDate);
         const activeMilestones = (typeof ageAtTransit === 'number')
           ? LIFE_CYCLE_MILESTONES.filter(m => ageAtTransit >= m.minAge - 1 && ageAtTransit <= m.maxAge + 1)
@@ -2537,7 +2852,6 @@
     function scoreAstroLovers(chartObj) {
       const pByKey = Object.fromEntries(chartObj.planets.map(p => [p.key, p]));
       const h5Sign = chartObj.cusps[4] !== undefined ? ZODIAC_SIGNS[Math.floor(chartObj.cusps[4] / 30)] : null;
-      const h7Sign = chartObj.cusps[6] !== undefined ? ZODIAC_SIGNS[Math.floor(chartObj.cusps[6] / 30)] : null;
       const ascSign = chartObj.asc.sign;
       const dscSign = ZODIAC_SIGNS[Math.floor(norm360(chartObj.asc.lon + 180) / 30)];
 
@@ -3317,7 +3631,6 @@
       }
 
       monthMoodsMap = {};
-      // 先載入雲端（或本機）分數，再合併本機私密隨筆
       moods.forEach(m => {
         const localEntry = allLocalMoods[m.log_date];
         monthMoodsMap[m.log_date] = {
@@ -3326,7 +3639,6 @@
           note: localEntry ? (localEntry.note || '') : ''
         };
       });
-      // 若本機有尚未同步到雲端的日期資料，也一併補入顯示
       Object.values(allLocalMoods).forEach(lm => {
         if (lm.log_date >= startStr && lm.log_date <= endStr && !monthMoodsMap[lm.log_date]) {
           monthMoodsMap[lm.log_date] = lm;
@@ -3427,7 +3739,6 @@
     async function saveDailyMood() {
       const note = document.getElementById('journalNoteInput').value.trim();
 
-      // 雲端只存心情分數，強制將隨筆留空，不傳送任何文字到 Supabase
       const cloudRecord = {
         line_user_id: getJournalUserId(),
         log_date: selectedDateStr,
@@ -3435,7 +3746,6 @@
         note: ''
       };
 
-      // 本機完整保存心情分數與私密隨筆
       const localRecord = {
         line_user_id: getJournalUserId(),
         log_date: selectedDateStr,
@@ -3481,6 +3791,114 @@
       }
       selectJournalDate(selectedDateStr);
       showToast('已刪除該筆占卜紀錄');
+    }
+
+    // =========================================================================
+    // 【版主手機審核介面：連點標題 5 下開啟，支援一鍵 Blocked / Approved】
+    // =========================================================================
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+
+    function onBrandTitleTap() {
+      brandTapCount += 1;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2500);
+
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        const pin = prompt('請輸入版主管理密碼：');
+        if (pin === null) return;
+        if (pin.trim() === CONFIG.ADMIN_PIN) {
+          openAdminModal();
+        } else {
+          showToast('密碼錯誤');
+        }
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      loadAdminUserList();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    async function loadAdminUserList() {
+      const listEl = document.getElementById('adminUserList');
+      if (!supabaseClient) {
+        listEl.innerHTML = 'Supabase 尚未連線。';
+        return;
+      }
+
+      listEl.innerHTML = '⏳ 載入綁定名單中...';
+      try {
+        const { data, error } = await supabaseClient
+          .from('line_users')
+          .select('*')
+          .order('last_login_at', { ascending: false });
+
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          listEl.innerHTML = '目前尚無任何 LINE 綁定帳號。';
+          return;
+        }
+
+        const statusMap = {
+          approved: { text: '已開通', cls: 'status-approved' },
+          blocked:  { text: '已停用', cls: 'status-blocked' },
+          pending:  { text: '待審核', cls: 'status-pending' }
+        };
+
+        listEl.innerHTML = data.map(u => {
+          const st = statusMap[u.status] || statusMap.pending;
+          const isBlocked = u.status === 'blocked';
+          const lastLogin = u.last_login_at ? u.last_login_at.slice(0, 10) : '—';
+          const safeId = u.line_user_id.replace(/'/g, "\\'");
+
+          return `
+            <div class="admin-user-item">
+              <div class="admin-user-left">
+                <img src="${u.picture_url || 'icons/earth.jpg'}" class="admin-user-avatar" onerror="this.src='icons/earth.jpg'" />
+                <div class="admin-user-info">
+                  <div class="admin-user-name">
+                    ${u.real_name || '未填稱呼'}
+                    <span class="status-pill ${st.cls}">${st.text}</span>
+                  </div>
+                  <div class="admin-user-sub">LINE：${u.display_name || '—'} · ${lastLogin}</div>
+                </div>
+              </div>
+              <div>
+                ${isBlocked
+                  ? `<button class="btn-approve" onclick="updateUserStatus('${safeId}', 'approved')">✅ 恢復開通</button>`
+                  : `<button class="btn-block" onclick="updateUserStatus('${safeId}', 'blocked')">🚫 停用 (Blocked)</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('載入名單失敗:', err);
+        listEl.innerHTML = '載入名單失敗，請稍後再試。';
+      }
+    }
+
+    async function updateUserStatus(lineUserId, newStatus) {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient
+          .from('line_users')
+          .update({ status: newStatus })
+          .eq('line_user_id', lineUserId);
+
+        if (error) throw error;
+        showToast(newStatus === 'blocked' ? '已停用該帳號 (Blocked)' : '已恢復開通該帳號');
+        loadAdminUserList();
+      } catch (err) {
+        console.error('更新帳號狀態失敗:', err);
+        showToast('狀態更新失敗，請稍後再試');
+      }
     }
 
     // 啟動初始化
