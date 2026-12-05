@@ -1706,6 +1706,10 @@
       statusEl.textContent = `歡迎，${displayLabel}（已綁定 @209opdwb）`;
       statusEl.classList.add('connected');
       loadSavedCharts();
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      if (['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].includes(urlTab)) {
+      switchTab(urlTab);
+    }
     }
 
     async function initLiff() {
