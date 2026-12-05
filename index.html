@@ -104,11 +104,19 @@
       font-weight: 700;
     }
 
+    .header-sub-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .user-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
       padding: 3px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -120,6 +128,27 @@
       background: rgba(6, 199, 85, 0.15);
       color: #6ee7b7;
       border: 1px solid rgba(6, 199, 85, 0.35);
+    }
+
+    .journal-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(245, 208, 97, 0.14);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .journal-pill-btn.active {
+      background: linear-gradient(135deg, #f5d061, #d4a638);
+      color: #141726;
+      box-shadow: 0 2px 12px rgba(245, 208, 97, 0.35);
     }
 
     /* Navigation Tabs (5 Tabs) */
@@ -836,6 +865,163 @@
       color: var(--gold);
     }
 
+    /* Calendar & Mood Journal Styles */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-month-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .cal-stats {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays div {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-day {
+      min-height: 52px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .cal-day.selected {
+      border-color: var(--gold);
+      background: rgba(245, 208, 97, 0.14);
+    }
+
+    .cal-day-num {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cal-day-marks {
+      font-size: 0.72rem;
+      line-height: 1.1;
+      display: flex;
+      gap: 2px;
+      align-items: center;
+      justify-content: center;
+      min-height: 16px;
+    }
+
+    .mood-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .mood-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mood-btn span.emoji {
+      font-size: 1.25rem;
+    }
+
+    .mood-btn.selected {
+      border-color: var(--gold);
+      background: rgba(245, 208, 97, 0.2);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    textarea.journal-note {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    textarea.journal-note:focus {
+      border-color: var(--gold);
+    }
+
+    .log-item-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--purple);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .log-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
     /* LINE Share Button */
     .line-share-btn {
       width: 100%;
@@ -896,8 +1082,10 @@
       </span>
       <h1>✦ 星語占卜 ✦</h1>
     </div>
-    <br />
-    <div id="userStatus" class="user-badge">LINE 訪客模式・點擊下方按鈕可連動帳號</div>
+    <div class="header-sub-row">
+      <div id="userStatus" class="user-badge">LINE 訪客模式・點擊下方按鈕可連動帳號</div>
+      <button class="journal-pill-btn" id="tab-journal" onclick="switchTab('journal')">📅 占卜日誌</button>
+    </div>
   </header>
 
   <div class="tabs">
@@ -1121,6 +1309,7 @@
           <div class="section-title">✦ 占星骰子解讀</div>
         </div>
         <div id="diceReadings"></div>
+        <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('dice')">💾 儲存至今日占卜日誌</button>
         <button class="line-share-btn" onclick="shareToLine('dice')">傳送占卜結果至 LINE 聊天室</button>
       </div>
     </section>
@@ -1147,6 +1336,7 @@
           <div class="section-title">✦ 塔羅牌陣解讀（78 張全副牌庫）</div>
         </div>
         <div id="tarotReadings"></div>
+        <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('tarot')">💾 儲存至今日占卜日誌</button>
         <button class="line-share-btn" onclick="shareToLine('tarot')">傳送塔羅結果至 LINE 聊天室</button>
       </div>
     </section>
@@ -1167,10 +1357,54 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== 模組六：每日占卜與心情月曆 ==================== -->
+    <section id="panel-journal" class="panel">
+      <div class="card-box">
+        <div class="cal-header">
+          <button class="secondary-btn" onclick="changeJournalMonth(-1)">◀ 上個月</button>
+          <div class="cal-month-title" id="calMonthTitle">2026 年 12 月</div>
+          <button class="secondary-btn" onclick="changeJournalMonth(1)">下個月 ▶</button>
+        </div>
+
+        <div class="cal-stats">
+          <span id="calSyncStatus">⏳ 載入日誌中...</span>
+          <span id="calAvgMood"></span>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- 選定日期的心情與占卜紀錄 -->
+      <div class="card-box">
+        <div class="section-header">
+          <div class="section-title" id="selectedDateTitle">📅 今日心情與占卜紀錄</div>
+        </div>
+
+        <label>今日心情分數（1–5 分）</label>
+        <div class="mood-picker" id="moodPicker">
+          <button class="mood-btn" data-score="1" onclick="pickMoodScore(1)"><span class="emoji">😫</span><span>1分</span></button>
+          <button class="mood-btn" data-score="2" onclick="pickMoodScore(2)"><span class="emoji">😕</span><span>2分</span></button>
+          <button class="mood-btn" data-score="3" onclick="pickMoodScore(3)"><span class="emoji">😐</span><span>3分</span></button>
+          <button class="mood-btn" data-score="4" onclick="pickMoodScore(4)"><span class="emoji">🙂</span><span>4分</span></button>
+          <button class="mood-btn" data-score="5" onclick="pickMoodScore(5)"><span class="emoji">🤩</span><span>5分</span></button>
+        </div>
+
+        <label for="journalNoteInput">心情隨筆 / 覺察紀錄</label>
+        <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感..."></textarea>
+        <button class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
+
+        <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／塔羅）</div>
+        <div id="dayDivinationList" style="font-size:0.84rem; color:var(--text-muted);">尚無紀錄</div>
+      </div>
+    </section>
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.5
+    Official LINE @209opdwb 專屬占卜系統 · v2.6
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -1181,7 +1415,7 @@
     // =========================================================================
     const CONFIG = {
       SUPABASE_URL: 'https://mwnuqourgpgcxxwpqhxl.supabase.co',
-      SUPABASE_ANON_KEY: 'sb_publishable_yMna7S8Cz2i_SJhOV9x6iQ__VIIzWcN',
+      SUPABASE_ANON_KEY: 'sb_publishable_yMna7S8Cz2i_SJh0V9x6iQ__VIIzWcN',
       LIFF_ID: '2012928275-hBL6MrpN'
     };
 
@@ -1279,14 +1513,18 @@
     }
 
     function switchTab(tab) {
-      ['astro', 'love', 'dice', 'tarot', 'wiki'].forEach(id => {
-        document.getElementById('tab-' + id).classList.toggle('active', id === tab);
-        document.getElementById('panel-' + id).classList.toggle('active', id === tab);
+      ['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].forEach(id => {
+        const btn = document.getElementById('tab-' + id);
+        const panel = document.getElementById('panel-' + id);
+        if (btn) btn.classList.toggle('active', id === tab);
+        if (panel) panel.classList.toggle('active', id === tab);
       });
       if (tab === 'love') {
         renderLoveAndSynastry();
       } else if (tab === 'wiki') {
         loadAstroWiki();
+      } else if (tab === 'journal') {
+        loadJournalMonth();
       }
     }
 
@@ -2019,7 +2257,7 @@
           }
         }
       }
-      
+
       // 本命行星位置點與放大符號
       const spreadNatal = spreadPlanetAngles(natalChart.planets);
       spreadNatal.forEach(p => {
@@ -2317,7 +2555,6 @@
         map[loverKey].reasons.push(`${label}(+${val})`);
       }
 
-      // 1. 宮位與上升／下降點檢視
       if (ascSign.key === 'SAGITTARIUS' || h5Sign?.key === 'SAGITTARIUS' || pByKey.VENUS.sign.key === 'SAGITTARIUS' || pByKey.VENUS.house === 9) {
         addScore('JUPITER', 1, '木星/射手/九宮特質');
       }
@@ -2403,7 +2640,6 @@
         </div>
       `).join('');
 
-      // 填充伴侶/比對對象下拉選單
       const partnerSel = document.getElementById('partnerChartSelect');
       const prevVal = partnerSel.value;
       partnerSel.innerHTML = savedCharts.map((c, idx) =>
@@ -2425,7 +2661,6 @@
         getChartTz(partnerObj)
       );
 
-      // 配對合盤（Synastry）互動相位（嚴格 3.5 度容許度）
       const keyPlanetsA = chartA.planets.slice(0, 11);
       const keyPlanetsB = chartB.planets.slice(0, 11);
       const synastryHits = [];
@@ -2440,7 +2675,6 @@
       });
       synastryHits.sort((a, b) => parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
 
-      // 前世因緣與宮位飛入檢視
       const nodeHits = [];
       const nodeA = chartA.planets.find(p => p.key === 'NODE');
       const nodeB = chartB.planets.find(p => p.key === 'NODE');
@@ -2941,6 +3175,288 @@
       });
 
       listEl.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 【模組六：每日占卜與心情月曆（Supabase daily_moods + divination_logs）】
+    // =========================================================================
+    const LOCAL_MOODS_KEY = 'star_divination_moods_v1';
+    const LOCAL_LOGS_KEY = 'star_divination_logs_v1';
+    const MOOD_EMOJIS = { 1: '😫', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
+
+    let journalYear = new Date().getFullYear();
+    let journalMonth = new Date().getMonth(); // 0-11
+    let selectedDateStr = getLocalDateStr(new Date());
+    let selectedMoodScore = 3;
+    let monthMoodsMap = {};
+    let monthLogsMap = {};
+
+    function getLocalDateStr(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getJournalUserId() {
+      return (lineProfile && lineProfile.userId) ? lineProfile.userId : 'guest_local';
+    }
+
+    function canUseCloudJournal() {
+      return Boolean(supabaseClient && lineProfile && lineProfile.userId);
+    }
+
+    async function saveDivinationLog(type) {
+      const todayStr = getLocalDateStr(new Date());
+      let record = null;
+
+      if (type === 'dice' && lastDiceResult) {
+        record = {
+          line_user_id: getJournalUserId(),
+          log_date: todayStr,
+          type: 'dice',
+          question: lastDiceResult.question || '',
+          summary: `${lastDiceResult.planet.symbol}${lastDiceResult.planet.name} ＋ ${lastDiceResult.sign.symbol}${lastDiceResult.sign.name} ＋ ${lastDiceResult.house.name}`,
+          result_data: lastDiceResult
+        };
+      } else if (type === 'tarot' && lastTarotResult) {
+        const cardsText = lastTarotResult.drawn
+          .map(d => `${d.position}：${d.card.name}(${d.isReversed ? '逆' : '正'})`)
+          .join('｜');
+        record = {
+          line_user_id: getJournalUserId(),
+          log_date: todayStr,
+          type: 'tarot',
+          question: lastTarotResult.question || '',
+          summary: cardsText,
+          result_data: lastTarotResult
+        };
+      }
+
+      if (!record) {
+        showToast('請先完成占卜再儲存');
+        return;
+      }
+
+      let savedItem = { ...record, id: 'local-' + Date.now(), created_at: new Date().toISOString() };
+
+      if (canUseCloudJournal()) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('divination_logs')
+            .insert([record])
+            .select()
+            .single();
+          if (error) throw error;
+          if (data) savedItem = data;
+        } catch (err) {
+          console.warn('雲端寫入占卜日誌失敗，改存本機:', err);
+        }
+      }
+
+      const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+      localLogs.unshift(savedItem);
+      localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+
+      showToast('已儲存至今日占卜日誌 📅');
+    }
+
+    function changeJournalMonth(delta) {
+      journalMonth += delta;
+      if (journalMonth < 0) {
+        journalMonth = 11;
+        journalYear -= 1;
+      } else if (journalMonth > 11) {
+        journalMonth = 0;
+        journalYear += 1;
+      }
+      loadJournalMonth();
+    }
+
+    async function loadJournalMonth() {
+      const startStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-01`;
+      const lastDay = new Date(journalYear, journalMonth + 1, 0).getDate();
+      const endStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+
+      document.getElementById('calMonthTitle').textContent = `${journalYear} 年 ${journalMonth + 1} 月`;
+      const syncEl = document.getElementById('calSyncStatus');
+
+      let moods = [];
+      let logs = [];
+
+      if (canUseCloudJournal()) {
+        try {
+          const [mRes, lRes] = await Promise.all([
+            supabaseClient
+              .from('daily_moods')
+              .select('*')
+              .eq('line_user_id', getJournalUserId())
+              .gte('log_date', startStr)
+              .lte('log_date', endStr),
+            supabaseClient
+              .from('divination_logs')
+              .select('*')
+              .eq('line_user_id', getJournalUserId())
+              .gte('log_date', startStr)
+              .lte('log_date', endStr)
+              .order('created_at', { ascending: false })
+          ]);
+          if (!mRes.error && mRes.data) moods = mRes.data;
+          if (!lRes.error && lRes.data) logs = lRes.data;
+          syncEl.textContent = '☁️ LINE 雲端同步中';
+        } catch (err) {
+          console.warn('載入雲端日誌失敗:', err);
+          syncEl.textContent = '📱 本機暫存模式';
+        }
+      } else {
+        const allLocalMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
+        moods = Object.values(allLocalMoods).filter(m => m.log_date >= startStr && m.log_date <= endStr);
+        const allLocalLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+        logs = allLocalLogs.filter(l => l.log_date >= startStr && l.log_date <= endStr);
+        syncEl.textContent = '📱 本機模式（登入 LINE 可雲端同步）';
+      }
+
+      monthMoodsMap = {};
+      moods.forEach(m => { monthMoodsMap[m.log_date] = m; });
+
+      monthLogsMap = {};
+      logs.forEach(l => {
+        if (!monthLogsMap[l.log_date]) monthLogsMap[l.log_date] = [];
+        monthLogsMap[l.log_date].push(l);
+      });
+
+      renderJournalCalendar();
+      selectJournalDate(selectedDateStr);
+    }
+
+    function renderJournalCalendar() {
+      const grid = document.getElementById('calGrid');
+      const firstWeekday = new Date(journalYear, journalMonth, 1).getDay();
+      const daysInMonth = new Date(journalYear, journalMonth + 1, 0).getDate();
+      const todayStr = getLocalDateStr(new Date());
+
+      const moodScores = Object.values(monthMoodsMap).map(m => Number(m.mood_score)).filter(Boolean);
+      const avgEl = document.getElementById('calAvgMood');
+      avgEl.textContent = moodScores.length > 0
+        ? `本月平均心情：${(moodScores.reduce((a, b) => a + b, 0) / moodScores.length).toFixed(1)} 分`
+        : '本月尚無心情評分';
+
+      let html = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const mood = monthMoodsMap[dateStr];
+        const logs = monthLogsMap[dateStr] || [];
+        const hasDice = logs.some(l => l.type === 'dice');
+        const hasTarot = logs.some(l => l.type === 'tarot');
+
+        const marks = [
+          mood ? MOOD_EMOJIS[mood.mood_score] : '',
+          hasDice ? '🎲' : '',
+          hasTarot ? '🃏' : ''
+        ].filter(Boolean).join('');
+
+        const classes = [
+          'cal-day',
+          dateStr === todayStr ? 'today' : '',
+          dateStr === selectedDateStr ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `
+          <div class="${classes}" onclick="selectJournalDate('${dateStr}')">
+            <div class="cal-day-num">${d}</div>
+            <div class="cal-day-marks">${marks}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function selectJournalDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderJournalCalendar();
+
+      document.getElementById('selectedDateTitle').textContent = `📅 ${dateStr} 心情與占卜紀錄`;
+      const mood = monthMoodsMap[dateStr];
+      pickMoodScore(mood ? Number(mood.mood_score) : 3);
+      document.getElementById('journalNoteInput').value = mood ? (mood.note || '') : '';
+
+      const logs = monthLogsMap[dateStr] || [];
+      const listEl = document.getElementById('dayDivinationList');
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占星骰子或塔羅紀錄。</div>`;
+      } else {
+        listEl.innerHTML = logs.map(l => `
+          <div class="log-item-card">
+            <div class="log-item-head">
+              <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : '🃏 線上塔羅'}</strong>
+              <button class="log-del-btn" onclick="deleteDivinationLog('${l.id}')">刪除</button>
+            </div>
+            ${l.question ? `<div style="color:var(--text-muted); margin-bottom:3px;">問題：${l.question}</div>` : ''}
+            <div>${l.summary}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function pickMoodScore(score) {
+      selectedMoodScore = score;
+      document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.score) === score);
+      });
+    }
+
+    async function saveDailyMood() {
+      const note = document.getElementById('journalNoteInput').value.trim();
+      const record = {
+        line_user_id: getJournalUserId(),
+        log_date: selectedDateStr,
+        mood_score: selectedMoodScore,
+        note
+      };
+
+      if (canUseCloudJournal()) {
+        try {
+          const { error } = await supabaseClient
+            .from('daily_moods')
+            .upsert(record, { onConflict: 'line_user_id,log_date' });
+          if (error) throw error;
+        } catch (err) {
+          console.warn('雲端儲存心情失敗，改存本機:', err);
+        }
+      }
+
+      const localMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
+      localMoods[selectedDateStr] = record;
+      localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(localMoods));
+
+      monthMoodsMap[selectedDateStr] = record;
+      renderJournalCalendar();
+      showToast(`已儲存 ${selectedDateStr} 的心情紀錄`);
+    }
+
+    async function deleteDivinationLog(id) {
+      if (canUseCloudJournal() && !String(id).startsWith('local-')) {
+        try {
+          await supabaseClient.from('divination_logs').delete().eq('id', id);
+        } catch (err) {
+          console.warn('刪除雲端紀錄失敗:', err);
+        }
+      }
+
+      const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]')
+        .filter(l => String(l.id) !== String(id));
+      localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+
+      if (monthLogsMap[selectedDateStr]) {
+        monthLogsMap[selectedDateStr] = monthLogsMap[selectedDateStr].filter(l => String(l.id) !== String(id));
+      }
+      selectJournalDate(selectedDateStr);
+      showToast('已刪除該筆占卜紀錄');
     }
 
     // 啟動初始化
