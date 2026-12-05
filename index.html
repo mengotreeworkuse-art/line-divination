@@ -1393,8 +1393,8 @@
           <button class="mood-btn" data-score="5" onclick="pickMoodScore(5)"><span class="emoji">🤩</span><span>5分</span></button>
         </div>
 
-        <label for="journalNoteInput">心情隨筆 / 覺察紀錄</label>
-        <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感..."></textarea>
+        <label for="journalNoteInput">心情隨筆 / 覺察紀錄 <span style="color:var(--success); font-size:0.75rem;">（🔒 僅存手機本機，不上傳雲端）</span></label>
+        <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）..."></textarea>
         <button class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
 
         <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／塔羅）</div>
@@ -1404,7 +1404,7 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.6
+    Official LINE @209opdwb 專屬占卜系統 · v2.7
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -3178,7 +3178,7 @@
     }
 
     // =========================================================================
-    // 【模組六：每日占卜與心情月曆（Supabase daily_moods + divination_logs）】
+    // 【模組六：每日占卜與心情月曆（分數與占卜雲端同步｜隨筆僅存手機本機）】
     // =========================================================================
     const LOCAL_MOODS_KEY = 'star_divination_moods_v1';
     const LOCAL_LOGS_KEY = 'star_divination_logs_v1';
@@ -3281,6 +3281,7 @@
       document.getElementById('calMonthTitle').textContent = `${journalYear} 年 ${journalMonth + 1} 月`;
       const syncEl = document.getElementById('calSyncStatus');
 
+      const allLocalMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
       let moods = [];
       let logs = [];
 
@@ -3289,7 +3290,7 @@
           const [mRes, lRes] = await Promise.all([
             supabaseClient
               .from('daily_moods')
-              .select('*')
+              .select('log_date, mood_score')
               .eq('line_user_id', getJournalUserId())
               .gte('log_date', startStr)
               .lte('log_date', endStr),
@@ -3303,21 +3304,34 @@
           ]);
           if (!mRes.error && mRes.data) moods = mRes.data;
           if (!lRes.error && lRes.data) logs = lRes.data;
-          syncEl.textContent = '☁️ LINE 雲端同步中';
+          syncEl.textContent = '☁️ 占卜與分數雲端同步｜🔒 隨筆僅存本機';
         } catch (err) {
           console.warn('載入雲端日誌失敗:', err);
           syncEl.textContent = '📱 本機暫存模式';
         }
       } else {
-        const allLocalMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
         moods = Object.values(allLocalMoods).filter(m => m.log_date >= startStr && m.log_date <= endStr);
         const allLocalLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
         logs = allLocalLogs.filter(l => l.log_date >= startStr && l.log_date <= endStr);
-        syncEl.textContent = '📱 本機模式（登入 LINE 可雲端同步）';
+        syncEl.textContent = '📱 本機模式（隨筆僅存本機 🔒）';
       }
 
       monthMoodsMap = {};
-      moods.forEach(m => { monthMoodsMap[m.log_date] = m; });
+      // 先載入雲端（或本機）分數，再合併本機私密隨筆
+      moods.forEach(m => {
+        const localEntry = allLocalMoods[m.log_date];
+        monthMoodsMap[m.log_date] = {
+          log_date: m.log_date,
+          mood_score: m.mood_score,
+          note: localEntry ? (localEntry.note || '') : ''
+        };
+      });
+      // 若本機有尚未同步到雲端的日期資料，也一併補入顯示
+      Object.values(allLocalMoods).forEach(lm => {
+        if (lm.log_date >= startStr && lm.log_date <= endStr && !monthMoodsMap[lm.log_date]) {
+          monthMoodsMap[lm.log_date] = lm;
+        }
+      });
 
       monthLogsMap = {};
       logs.forEach(l => {
@@ -3412,7 +3426,17 @@
 
     async function saveDailyMood() {
       const note = document.getElementById('journalNoteInput').value.trim();
-      const record = {
+
+      // 雲端只存心情分數，強制將隨筆留空，不傳送任何文字到 Supabase
+      const cloudRecord = {
+        line_user_id: getJournalUserId(),
+        log_date: selectedDateStr,
+        mood_score: selectedMoodScore,
+        note: ''
+      };
+
+      // 本機完整保存心情分數與私密隨筆
+      const localRecord = {
         line_user_id: getJournalUserId(),
         log_date: selectedDateStr,
         mood_score: selectedMoodScore,
@@ -3423,20 +3447,20 @@
         try {
           const { error } = await supabaseClient
             .from('daily_moods')
-            .upsert(record, { onConflict: 'line_user_id,log_date' });
+            .upsert(cloudRecord, { onConflict: 'line_user_id,log_date' });
           if (error) throw error;
         } catch (err) {
-          console.warn('雲端儲存心情失敗，改存本機:', err);
+          console.warn('雲端儲存心情分數失敗，改存本機:', err);
         }
       }
 
       const localMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
-      localMoods[selectedDateStr] = record;
+      localMoods[selectedDateStr] = localRecord;
       localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(localMoods));
 
-      monthMoodsMap[selectedDateStr] = record;
+      monthMoodsMap[selectedDateStr] = localRecord;
       renderJournalCalendar();
-      showToast(`已儲存 ${selectedDateStr} 的心情紀錄`);
+      showToast(`已儲存 ${selectedDateStr} 紀錄（隨筆僅存本機 🔒）`);
     }
 
     async function deleteDivinationLog(id) {
