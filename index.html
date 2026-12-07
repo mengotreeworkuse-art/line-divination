@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・線上塔羅・戀愛合盤・占星百科</title>
+  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・戀愛合盤・占星百科</title>
   <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -437,6 +437,11 @@
       transform: scale(0.98);
     }
 
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .secondary-btn {
       padding: 8px 12px;
       border-radius: 10px;
@@ -831,10 +836,63 @@
       to { transform: scale(1.12) rotate(8deg); opacity: 1; }
     }
 
-    /* Tarot Styles */
+    /* Multi-Deck Tarot Room Styles (v3.0) */
+    .deck-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .deck-btn {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .deck-btn.active {
+      background: linear-gradient(135deg, rgba(245, 208, 97, 0.22), rgba(124, 93, 250, 0.28));
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 3px 12px rgba(245, 208, 97, 0.16);
+    }
+
+    .deck-btn.coming-soon {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .deck-meta-bar {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .tarot-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
       gap: 12px;
       margin: 16px 0;
     }
@@ -843,10 +901,12 @@
       background: linear-gradient(160deg, #1e2647, #12172b);
       border: 1px solid var(--gold-dim);
       border-radius: 14px;
-      padding: 14px 10px;
+      padding: 12px 10px;
       text-align: center;
-      cursor: pointer;
       transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .tarot-card.revealed {
@@ -854,16 +914,47 @@
       box-shadow: 0 4px 16px rgba(245, 208, 97, 0.16);
     }
 
+    .tarot-card.is-major-card {
+      border-color: #f5d061;
+      box-shadow: 0 4px 18px rgba(245, 208, 97, 0.28);
+    }
+
     .tarot-pos {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--gold);
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .tarot-card-img-wrap {
+      width: 100%;
+      max-width: 128px;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 208, 97, 0.35);
+      background: #0d1224;
+      margin: 4px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tarot-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .tarot-card.reversed .tarot-card-img {
+      transform: rotate(180deg);
     }
 
     .tarot-art {
-      font-size: 2.1rem;
-      margin: 8px 0;
+      font-size: 2.2rem;
+      margin: 10px 0;
       display: inline-block;
       transition: transform 0.4s ease;
     }
@@ -873,23 +964,67 @@
     }
 
     .tarot-title {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .tarot-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .tarot-orient {
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 5px;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
+      font-weight: 700;
       background: rgba(245, 208, 97, 0.16);
       color: var(--gold);
+    }
+
+    .tarot-orient.major-pill {
+      background: rgba(124, 93, 250, 0.28);
+      color: #d8b4fe;
+      border: 1px solid rgba(192, 132, 252, 0.4);
     }
 
     .tarot-card.reversed .tarot-orient {
       background: rgba(248, 113, 113, 0.18);
       color: #fca5a5;
+    }
+
+    .major-ratio-banner {
+      background: linear-gradient(135deg, rgba(124, 93, 250, 0.2), rgba(245, 208, 97, 0.14));
+      border: 1px solid rgba(245, 208, 97, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    .major-ratio-title {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .osho-dim-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      display: grid;
+      gap: 5px;
+      font-size: 0.83rem;
+      color: #cfd6eb;
+    }
+
+    .osho-dim-row strong {
+      color: var(--gold);
     }
 
     /* Astro Wiki Styles */
@@ -1521,30 +1656,37 @@
       </div>
     </section>
 
-    <!-- ==================== 模組三：線上塔羅 ==================== -->
+    <!-- ==================== 模組三：多牌卡占卜室 (v3.0) ==================== -->
     <section id="panel-tarot" class="panel">
       <div class="card-box">
+        <div class="section-header" style="margin-bottom:8px;">
+          <div class="section-title">🃏 多牌卡占卜室</div>
+        </div>
+
+        <!-- 牌卡切換列 -->
+        <div class="deck-switcher" id="deckSwitcher"></div>
+
+        <!-- 當前牌卡資訊提示 -->
+        <div class="deck-meta-bar" id="deckMetaBar"></div>
+
         <label for="tarotSpread">選擇牌陣</label>
-        <select id="tarotSpread">
-          <option value="1">單張指引（今日運勢 / 是非抉擇）</option>
-          <option value="3" selected>時間之流（過去・現在・未來）</option>
-          <option value="4">四元素陣（現況・行動・阻力・結果）</option>
-        </select>
+        <select id="tarotSpread"></select>
 
         <label for="tarotQuestion">心中默念你想詢問的事項（選填）</label>
-        <input type="text" id="tarotQuestion" placeholder="例如：這段關係接下來的互動建議？" />
-        <button class="primary-btn" onclick="drawTarotCards()">洗牌並抽出塔羅牌</button>
+        <input type="text" id="tarotQuestion" placeholder="例如：近期工作或關係的內在指引？" />
+        <button class="primary-btn" id="drawTarotBtn" onclick="drawTarotCards()">洗牌並抽出牌卡</button>
 
         <div id="tarotGrid" class="tarot-grid"></div>
       </div>
 
       <div id="tarotResultBox" class="card-box hidden">
         <div class="section-header">
-          <div class="section-title">✦ 塔羅牌陣解讀（78 張全副牌庫）</div>
+          <div class="section-title" id="tarotResultTitle">✦ 牌陣解讀</div>
         </div>
+        <div id="tarotMajorRatioBox"></div>
         <div id="tarotReadings"></div>
         <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('tarot')">💾 儲存至今日占卜日誌</button>
-        <button class="line-share-btn" onclick="shareToLine('tarot')">傳送塔羅結果至 LINE 聊天室</button>
+        <button class="line-share-btn" onclick="shareToLine('tarot')">傳送占卜結果至 LINE 聊天室</button>
       </div>
     </section>
 
@@ -1604,14 +1746,14 @@
         <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）..."></textarea>
         <button class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
 
-        <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／塔羅）</div>
+        <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／牌卡）</div>
         <div id="dayDivinationList" style="font-size:0.84rem; color:var(--text-muted);">尚無紀錄</div>
       </div>
     </section>
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v2.9
+    Official LINE @209opdwb 專屬占卜系統 · v3.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -1708,8 +1850,8 @@
       loadSavedCharts();
       const urlTab = new URLSearchParams(window.location.search).get('tab');
       if (['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].includes(urlTab)) {
-      switchTab(urlTab);
-    }
+        switchTab(urlTab);
+      }
     }
 
     async function initLiff() {
@@ -3114,31 +3256,31 @@
     }
 
     // =========================================================================
-    // 【模組三：78 張完整塔羅牌庫與牌陣邏輯】
+    // 【模組三：多牌卡占卜室 (v3.0) — 串接 Supabase divination_cards】
     // =========================================================================
     const MAJOR_ARCANA = [
-      { id: 0, name: '愚者', icon: '🃏', up: '純真起點、勇敢冒險、無畏探索新旅程', rev: '盲目衝動、缺乏規劃、過度天真' },
-      { id: 1, name: '魔術師', icon: '🪄', up: '資源齊備、主動創造、掌握溝通與行動主動權', rev: '能力分散、猶豫未決、溝通誤導' },
-      { id: 2, name: '女祭司', icon: '🌙', up: '靜心直覺、內在智慧、觀察局勢而不急於表態', rev: '情緒壓抑、過度多疑、忽略內心聲音' },
-      { id: 3, name: '皇后', icon: '👑', up: '豐盛滋養、創造力綻放、關係和諧與享受成果', rev: '過度依賴、停滯怠惰、感情索求無度' },
-      { id: 4, name: '皇帝', icon: '🏛️', up: '建立秩序、理性決策、穩定掌控與責任擔當', rev: '過度控制、固執己見、缺乏彈性' },
-      { id: 5, name: '教皇', icon: '🔑', up: '遵循正統、貴人指點、制度規範與精神傳承', rev: '打破傳統、思想受限、盲從教條' },
-      { id: 6, name: '戀人', icon: '💞', up: '真誠契合、重要選擇、價值觀一致的合作夥伴', rev: '關係失衡、猶豫不決、價值觀分歧' },
-      { id: 7, name: '戰車', icon: '🛡️', up: '意志堅定、克服阻力、快速推進並贏得勝利', rev: '方向失控、急躁冒進、內在衝突' },
-      { id: 8, name: '力量', icon: '🦁', up: '以柔克剛、內在勇氣、耐心馴服困境與自信', rev: '自我懷疑、失去耐心、情緒失控' },
-      { id: 9, name: '隱者', icon: '🕯️', up: '獨處沉思、尋求真相、階段性退居幕後整理', rev: '孤立封閉、逃避現實、過度鑽牛角尖' },
-      { id: 10, name: '命運之輪', icon: '🎡', up: '契機轉動、順勢而為、好運循環與關鍵轉折', rev: '時機未到、抗拒改變、重複舊有循環' },
-      { id: 11, name: '正義', icon: '⚖️', up: '公平裁決、因果平衡、理性評估與契約落實', rev: '偏頗失衡、逃避責任、標準不一' },
-      { id: 12, name: '倒吊人', icon: '⏳', up: '換位思考、暫時等待、以退為進的視角轉換', rev: '無謂犧牲、僵持停滯、不願放手' },
-      { id: 13, name: '死神', icon: '🦋', up: '徹底結束舊局、斷捨離、迎接全新階段重生', rev: '抗拒告別、拖延轉型、執著於過去' },
-      { id: 14, name: '節制', icon: '🏺', up: '協調融合、循序漸進、身心平衡與耐心溝通', rev: '失衡極端、缺乏節制、溝通步調不一' },
-      { id: 15, name: '惡魔', icon: '⛓️', up: '強烈渴望、物質誘惑、看清束縛自己的執念', rev: '掙脫枷鎖、覺醒獨立、擺脫不良依賴' },
-      { id: 16, name: '高塔', icon: '⚡', up: '突發劇變、打破假象、重建更穩固的基礎', rev: '勉強維持現狀、延遲危機、內部震盪' },
-      { id: 17, name: '星星', icon: '⭐', up: '希望療癒、靈感湧現、平靜信任未來方向', rev: '信心動搖、期待落空、過度理想化' },
-      { id: 18, name: '月亮', icon: '🌊', up: '潛意識浮現、敏銳直覺、在迷霧中保持覺察', rev: '迷霧漸散、真相浮現、釋放內心不安' },
-      { id: 19, name: '太陽', icon: '☀️', up: '光明成功、坦率活力、清晰明確的好消息', rev: '短暫陰霾、過度樂觀、能量略顯疲乏' },
-      { id: 20, name: '審判', icon: '📯', up: '關鍵覺醒、過去努力獲得回應、做出明確決定', rev: '猶豫逃避、自我批判、錯失召喚時機' },
-      { id: 21, name: '世界', icon: '🌍', up: '圓滿達成、階段整合、跨越門檻邁向新高度', rev: '尚差臨門一腳、未竟全功、缺乏收尾' }
+      { id: 0, name: '愚者', icon: '🃏', is_major: true, up: '純真起點、勇敢冒險、無畏探索新旅程', rev: '盲目衝動、缺乏規劃、過度天真' },
+      { id: 1, name: '魔術師', icon: '🪄', is_major: true, up: '資源齊備、主動創造、掌握溝通與行動主動權', rev: '能力分散、猶豫未決、溝通誤導' },
+      { id: 2, name: '女祭司', icon: '🌙', is_major: true, up: '靜心直覺、內在智慧、觀察局勢而不急於表態', rev: '情緒壓抑、過度多疑、忽略內心聲音' },
+      { id: 3, name: '皇后', icon: '👑', is_major: true, up: '豐盛滋養、創造力綻放、關係和諧與享受成果', rev: '過度依賴、停滯怠惰、感情索求無度' },
+      { id: 4, name: '皇帝', icon: '🏛️', is_major: true, up: '建立秩序、理性決策、穩定掌控與責任擔當', rev: '過度控制、固執己見、缺乏彈性' },
+      { id: 5, name: '教皇', icon: '🔑', is_major: true, up: '遵循正統、貴人指點、制度規範與精神傳承', rev: '打破傳統、思想受限、盲從教條' },
+      { id: 6, name: '戀人', icon: '💞', is_major: true, up: '真誠契合、重要選擇、價值觀一致的合作夥伴', rev: '關係失衡、猶豫不決、價值觀分歧' },
+      { id: 7, name: '戰車', icon: '🛡️', is_major: true, up: '意志堅定、克服阻力、快速推進並贏得勝利', rev: '方向失控、急躁冒進、內在衝突' },
+      { id: 8, name: '力量', icon: '🦁', is_major: true, up: '以柔克剛、內在勇氣、耐心馴服困境與自信', rev: '自我懷疑、失去耐心、情緒失控' },
+      { id: 9, name: '隱者', icon: '🕯️', is_major: true, up: '獨處沉思、尋求真相、階段性退居幕後整理', rev: '孤立封閉、逃避現實、過度鑽牛角尖' },
+      { id: 10, name: '命運之輪', icon: '🎡', is_major: true, up: '契機轉動、順勢而為、好運循環與關鍵轉折', rev: '時機未到、抗拒改變、重複舊有循環' },
+      { id: 11, name: '正義', icon: '⚖️', is_major: true, up: '公平裁決、因果平衡、理性評估與契約落實', rev: '偏頗失衡、逃避責任、標準不一' },
+      { id: 12, name: '倒吊人', icon: '⏳', is_major: true, up: '換位思考、暫時等待、以退為進的視角轉換', rev: '無謂犧牲、僵持停滯、不願放手' },
+      { id: 13, name: '死神', icon: '🦋', is_major: true, up: '徹底結束舊局、斷捨離、迎接全新階段重生', rev: '抗拒告別、拖延轉型、執著於過去' },
+      { id: 14, name: '節制', icon: '🏺', is_major: true, up: '協調融合、循序漸進、身心平衡與耐心溝通', rev: '失衡極端、缺乏節制、溝通步調不一' },
+      { id: 15, name: '惡魔', icon: '⛓️', is_major: true, up: '強烈渴望、物質誘惑、看清束縛自己的執念', rev: '掙脫枷鎖、覺醒獨立、擺脫不良依賴' },
+      { id: 16, name: '高塔', icon: '⚡', is_major: true, up: '突發劇變、打破假象、重建更穩固的基礎', rev: '勉強維持現狀、延遲危機、內部震盪' },
+      { id: 17, name: '星星', icon: '⭐', is_major: true, up: '希望療癒、靈感湧現、平靜信任未來方向', rev: '信心動搖、期待落空、過度理想化' },
+      { id: 18, name: '月亮', icon: '🌊', is_major: true, up: '潛意識浮現、敏銳直覺、在迷霧中保持覺察', rev: '迷霧漸散、真相浮現、釋放內心不安' },
+      { id: 19, name: '太陽', icon: '☀️', is_major: true, up: '光明成功、坦率活力、清晰明確的好消息', rev: '短暫陰霾、過度樂觀、能量略顯疲乏' },
+      { id: 20, name: '審判', icon: '📯', is_major: true, up: '關鍵覺醒、過去努力獲得回應、做出明確決定', rev: '猶豫逃避、自我批判、錯失召喚時機' },
+      { id: 21, name: '世界', icon: '🌍', is_major: true, up: '圓滿達成、階段整合、跨越門檻邁向新高度', rev: '尚差臨門一腳、未竟全功、缺乏收尾' }
     ];
 
     const SUITS = [
@@ -3166,83 +3308,363 @@
     ];
 
     const FULL_TAROT_DECK = [
-      ...MAJOR_ARCANA,
+      ...MAJOR_ARCANA.map(c => ({
+        deck_id: 'waite',
+        card_id: c.id,
+        name: c.name,
+        name_en: '',
+        category: '大阿爾克那',
+        is_major: true,
+        icon: c.icon,
+        core_meaning: c.up,
+        reversed_meaning: c.rev,
+        details: null
+      })),
       ...SUITS.flatMap((s, sIdx) =>
         RANKS.map((rk, rIdx) => ({
-          id: 22 + sIdx * 14 + rIdx,
+          deck_id: 'waite',
+          card_id: 22 + sIdx * 14 + rIdx,
           name: `${s.name}${rk.r}`,
+          name_en: '',
+          category: s.name,
+          is_major: false,
           icon: s.icon,
-          up: `在「${s.domain}」層面展現${rk.up}。`,
-          rev: `在「${s.domain}」層面需留意${rk.rev}。`
+          core_meaning: `在「${s.domain}」層面展現${rk.up}。`,
+          reversed_meaning: `在「${s.domain}」層面需留意${rk.rev}。`,
+          details: null
         }))
       )
     ];
 
+    // 6 副牌卡擴充架構設定（目前啟用 osho_zen 與 waite，其餘預留擴充）
+    const DECK_CONFIGS = [
+      {
+        id: 'osho_zen',
+        label: '🧘 奧修禪塔羅',
+        badge: '79 張實圖・無逆位',
+        desc: '聚焦當下覺察與內在禪意（含工作／感情／健康解讀）',
+        enabled: true,
+        allowReversed: false,
+        defaultSymbol: '🪷',
+        spreads: [
+          {
+            id: 'osho_1',
+            name: '單張洞見（1 張・今日覺察）',
+            count: 1,
+            positions: ['當下核心洞見'],
+            showMajorRatio: false
+          },
+          {
+            id: 'osho_4',
+            name: '能量流向（4 張・現況與流動）',
+            count: 4,
+            positions: ['現況能量', '內在阻礙', '覺察建議', '流動方向'],
+            showMajorRatio: false
+          },
+          {
+            id: 'osho_5_rel',
+            name: '關係牌陣（5 張・含主牌比例）',
+            count: 5,
+            positions: ['我的狀態', '對方狀態', '關係現況', '共同課題', '未來走向'],
+            showMajorRatio: true
+          },
+          {
+            id: 'osho_5_prob',
+            name: '問題牌陣（5 張・含主牌比例）',
+            count: 5,
+            positions: ['問題核心', '隱藏因素', '內在資源', '行動建議', '可能結果'],
+            showMajorRatio: true
+          }
+        ]
+      },
+      {
+        id: 'waite',
+        label: '🃏 偉特塔羅',
+        badge: '78 張・正逆位',
+        desc: '經典傳統塔羅全副牌庫，支援正位與逆位解讀',
+        enabled: true,
+        allowReversed: true,
+        defaultSymbol: '🃏',
+        spreads: [
+          {
+            id: 'waite_1',
+            name: '單張指引（1 張・今日運勢 / 抉擇）',
+            count: 1,
+            positions: ['核心指引'],
+            showMajorRatio: false
+          },
+          {
+            id: 'waite_3',
+            name: '時間之流（3 張・過去・現在・未來）',
+            count: 3,
+            positions: ['過去成因', '現在處境', '未來趨勢'],
+            showMajorRatio: false
+          },
+          {
+            id: 'waite_4',
+            name: '四元素陣（4 張・現況・行動・阻力・結果）',
+            count: 4,
+            positions: ['現況核心', '建議行動', '潛在阻力', '最終結果'],
+            showMajorRatio: false
+          }
+        ]
+      },
+      { id: 'lenormand', label: '🕊️ 雷諾曼', badge: '即將推出', enabled: false },
+      { id: 'angel', label: '👼 守護天使卡', badge: '即將推出', enabled: false },
+      { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false },
+      { id: 'erotic_art', label: '🌹 情色藝術塔羅', badge: '即將推出', enabled: false }
+    ];
+
+    let currentDeckId = 'osho_zen';
+    const deckCardsCache = {};
     let lastTarotResult = null;
 
-    async function drawTarotCards() {
-      const count = parseInt(document.getElementById('tarotSpread').value, 10);
-      const question = document.getElementById('tarotQuestion').value.trim();
-      const posLabels = count === 1
-        ? ['核心指引']
-        : count === 3
-          ? ['過去成因', '現在處境', '未來趨勢']
-          : ['現況核心', '建議行動', '潛在阻力', '最終結果'];
+    function getCurrentDeckConfig() {
+      return DECK_CONFIGS.find(d => d.id === currentDeckId) || DECK_CONFIGS[0];
+    }
 
-      const deckCopy = [...FULL_TAROT_DECK];
-      for (let i = deckCopy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+    function initMultiDeckRoom() {
+      renderDeckSwitcher();
+      selectDeck(currentDeckId);
+    }
+
+    function renderDeckSwitcher() {
+      const el = document.getElementById('deckSwitcher');
+      if (!el) return;
+      el.innerHTML = DECK_CONFIGS.map(d => {
+        if (!d.enabled) {
+          return `<button class="deck-btn coming-soon" onclick="showToast('${d.label} 牌庫建置中，敬請期待 ✨')">${d.label}（預定）</button>`;
+        }
+        return `<button class="deck-btn ${d.id === currentDeckId ? 'active' : ''}" onclick="selectDeck('${d.id}')">${d.label}</button>`;
+      }).join('');
+    }
+
+    function selectDeck(deckId) {
+      const cfg = DECK_CONFIGS.find(d => d.id === deckId && d.enabled);
+      if (!cfg) return;
+      currentDeckId = deckId;
+      renderDeckSwitcher();
+
+      document.getElementById('deckMetaBar').innerHTML = `
+        <span><strong style="color:var(--gold);">${cfg.label}</strong> · ${cfg.desc}</span>
+        <span style="color:var(--cyan); font-weight:600;">${cfg.badge}</span>
+      `;
+
+      const spreadSel = document.getElementById('tarotSpread');
+      spreadSel.innerHTML = cfg.spreads.map((sp, idx) =>
+        `<option value="${sp.id}" ${idx === 0 ? 'selected' : ''}>${sp.name}</option>`
+      ).join('');
+
+      document.getElementById('tarotGrid').innerHTML = '';
+      document.getElementById('tarotResultBox').classList.add('hidden');
+      lastTarotResult = null;
+    }
+
+    async function fetchDeckCards(deckId) {
+      if (deckCardsCache[deckId] && deckCardsCache[deckId].length > 0) {
+        return deckCardsCache[deckId];
       }
-
-      const drawn = deckCopy.slice(0, count).map((card, idx) => ({
-        position: posLabels[idx],
-        card,
-        isReversed: Math.random() < 0.45
-      }));
 
       if (supabaseClient) {
         try {
-          const ids = drawn.map(d => d.card.id);
-          const { data } = await supabaseClient
-            .from('tarot_kb')
-            .select('card_id, upright_meaning, reversed_meaning')
-            .in('card_id', ids);
-          if (data && data.length > 0) {
-            const map = Object.fromEntries(data.map(r => [r.card_id, r]));
-            drawn.forEach(d => {
-              if (map[d.card.id]) {
-                d.card.up = map[d.card.id].upright_meaning || d.card.up;
-                d.card.rev = map[d.card.id].reversed_meaning || d.card.rev;
-              }
-            });
+          const { data, error } = await supabaseClient
+            .from('divination_cards')
+            .select('deck_id, card_id, name, name_en, category, is_major, icon, core_meaning, reversed_meaning, details')
+            .eq('deck_id', deckId)
+            .order('card_id', { ascending: true });
+
+          if (!error && data && data.length > 0) {
+            deckCardsCache[deckId] = data;
+            return data;
           }
-        } catch (e) {}
+        } catch (err) {
+          console.warn(`讀取 divination_cards (${deckId}) 失敗:`, err);
+        }
       }
 
-      lastTarotResult = { question, drawn };
+      if (deckId === 'waite') {
+        deckCardsCache.waite = FULL_TAROT_DECK;
+        return FULL_TAROT_DECK;
+      }
 
-      document.getElementById('tarotGrid').innerHTML = drawn.map(item => `
-        <div class="tarot-card revealed ${item.isReversed ? 'reversed' : ''}">
-          <div class="tarot-pos">${item.position}</div>
-          <div class="tarot-art">${item.card.icon}</div>
-          <div class="tarot-title">${item.card.name}</div>
-          <div class="tarot-orient">${item.isReversed ? '逆位' : '正位'}</div>
-        </div>
-      `).join('');
+      return [];
+    }
 
-      document.getElementById('tarotReadings').innerHTML = drawn.map(item => `
-        <div class="reading-card">
-          <h4>【${item.position}】${item.card.name}（${item.isReversed ? '逆位' : '正位'}）</h4>
-          <p>${item.isReversed ? item.card.rev : item.card.up}</p>
-        </div>
-      `).join('');
+    function handleCardImgFallback(imgEl, fallbackSymbol) {
+      const wrap = imgEl && imgEl.parentElement;
+      if (!wrap) return;
+      const div = document.createElement('div');
+      div.className = 'tarot-art';
+      div.textContent = fallbackSymbol || '🃏';
+      wrap.replaceWith(div);
+    }
 
-      document.getElementById('tarotResultBox').classList.remove('hidden');
+    function renderCardVisualHtml(card, defaultSymbol) {
+      const iconVal = (card.icon || '').trim();
+      const isImagePath = /\.(png|jpe?g|webp|gif|svg)$/i.test(iconVal) || iconVal.startsWith('images/') || iconVal.startsWith('http');
+      if (isImagePath) {
+        const safeFallback = (defaultSymbol || '🪷').replace(/'/g, '');
+        return `
+          <div class="tarot-card-img-wrap">
+            <img src="${iconVal}" alt="${card.name}" class="tarot-card-img" loading="lazy" onerror="handleCardImgFallback(this, '${safeFallback}')" />
+          </div>
+        `;
+      }
+      return `<div class="tarot-art">${iconVal || defaultSymbol || '🃏'}</div>`;
+    }
+
+    function buildMajorRatioBanner(drawn) {
+      const total = drawn.length;
+      const majorCount = drawn.filter(d => Boolean(d.card.is_major)).length;
+      const pct = Math.round((majorCount / total) * 100);
+
+      let insight = '';
+      if (pct >= 60) {
+        insight = '主牌比例偏高（≥ 60%），代表此事牽動深層靈魂課題、重大轉折或命運級的覺察，建議放慢腳步深度看待。';
+      } else if (pct >= 40) {
+        insight = '主牌與副牌能量交織，既有內在核心課題的推動，也包含當下日常行動可調整的空間。';
+      } else {
+        insight = '以副牌日常能量為主，重點在於當下的心境轉換、具體溝通與務實行動調整。';
+      }
+
+      return {
+        majorCount,
+        total,
+        pct,
+        html: `
+          <div class="major-ratio-banner">
+            <div class="major-ratio-title">✨ 主牌影響比例：${majorCount} / ${total} 張（${pct}%）</div>
+            <div style="color:#dce1f0;">${insight}</div>
+          </div>
+        `
+      };
+    }
+
+    async function drawTarotCards() {
+      const cfg = getCurrentDeckConfig();
+      const spreadId = document.getElementById('tarotSpread').value;
+      const spread = cfg.spreads.find(s => s.id === spreadId) || cfg.spreads[0];
+      const question = document.getElementById('tarotQuestion').value.trim();
+      const btn = document.getElementById('drawTarotBtn');
+
+      btn.disabled = true;
+      btn.textContent = '洗牌並讀取牌庫中...';
+
+      try {
+        const cards = await fetchDeckCards(cfg.id);
+        if (!cards || cards.length < spread.count) {
+          showToast(`無法讀取「${cfg.label}」牌庫，請確認網路或 Supabase 資料表`);
+          return;
+        }
+
+        const deckCopy = [...cards];
+        for (let i = deckCopy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+        }
+
+        const drawn = deckCopy.slice(0, spread.count).map((card, idx) => ({
+          position: spread.positions[idx],
+          card,
+          isReversed: cfg.allowReversed ? (Math.random() < 0.45) : false
+        }));
+
+        // 偉特塔羅若使用內建備援且有 tarot_kb，補充自訂解讀
+        if (cfg.id === 'waite' && supabaseClient && cards === FULL_TAROT_DECK) {
+          try {
+            const ids = drawn.map(d => d.card.card_id);
+            const { data } = await supabaseClient
+              .from('tarot_kb')
+              .select('card_id, upright_meaning, reversed_meaning')
+              .in('card_id', ids);
+            if (data && data.length > 0) {
+              const map = Object.fromEntries(data.map(r => [r.card_id, r]));
+              drawn.forEach(d => {
+                if (map[d.card.card_id]) {
+                  d.card.core_meaning = map[d.card.card_id].upright_meaning || d.card.core_meaning;
+                  d.card.reversed_meaning = map[d.card.card_id].reversed_meaning || d.card.reversed_meaning;
+                }
+              });
+            }
+          } catch (e) {}
+        }
+
+        const ratioInfo = spread.showMajorRatio ? buildMajorRatioBanner(drawn) : null;
+
+        lastTarotResult = {
+          deckId: cfg.id,
+          deckLabel: cfg.label,
+          allowReversed: cfg.allowReversed,
+          spreadId: spread.id,
+          spreadName: spread.name,
+          question,
+          majorRatio: ratioInfo ? { majorCount: ratioInfo.majorCount, total: ratioInfo.total, pct: ratioInfo.pct } : null,
+          drawn
+        };
+
+        document.getElementById('tarotGrid').innerHTML = drawn.map(item => {
+          const isMajor = Boolean(item.card.is_major);
+          let pillHtml = '';
+          if (cfg.allowReversed) {
+            pillHtml = `<div class="tarot-orient">${item.isReversed ? '逆位' : '正位'}</div>`;
+          } else if (isMajor) {
+            pillHtml = `<div class="tarot-orient major-pill">✦ 主牌</div>`;
+          } else if (item.card.category) {
+            pillHtml = `<div class="tarot-orient">${item.card.category}</div>`;
+          }
+
+          return `
+            <div class="tarot-card revealed ${item.isReversed ? 'reversed' : ''} ${!cfg.allowReversed && isMajor ? 'is-major-card' : ''}">
+              <div class="tarot-pos">${item.position}</div>
+              ${renderCardVisualHtml(item.card, cfg.defaultSymbol)}
+              <div class="tarot-title">${item.card.name}</div>
+              ${item.card.name_en ? `<div class="tarot-subtitle">${item.card.name_en}</div>` : ''}
+              ${pillHtml}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
+        document.getElementById('tarotMajorRatioBox').innerHTML = ratioInfo ? ratioInfo.html : '';
+
+        document.getElementById('tarotReadings').innerHTML = drawn.map(item => {
+          const c = item.card;
+          const orientTag = cfg.allowReversed
+            ? `（${item.isReversed ? '逆位' : '正位'}）`
+            : (c.is_major ? '（✦ 主牌）' : (c.category ? `（${c.category}）` : ''));
+          const mainText = (cfg.allowReversed && item.isReversed)
+            ? (c.reversed_meaning || c.core_meaning || '')
+            : (c.core_meaning || '');
+
+          let detailsHtml = '';
+          if (cfg.id === 'osho_zen' && c.details && typeof c.details === 'object') {
+            const rows = [];
+            if (c.details.work) rows.push(`<div class="osho-dim-row"><strong>💼 工作：</strong>${c.details.work}</div>`);
+            if (c.details.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${c.details.love}</div>`);
+            if (c.details.health) rows.push(`<div class="osho-dim-row"><strong>🌿 健康：</strong>${c.details.health}</div>`);
+            if (rows.length > 0) {
+              detailsHtml = `<div class="osho-dim-box">${rows.join('')}</div>`;
+            }
+          }
+
+          return `
+            <div class="reading-card">
+              <h4>【${item.position}】${c.name}${orientTag}</h4>
+              <p>${mainText}</p>
+              ${detailsHtml}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tarotResultBox').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '洗牌並抽出牌卡';
+      }
     }
 
     // =========================================================================
-    // 【LINE 聊天室結果回傳】
+    // 【LINE 聊天室結果回傳（相容多牌卡格式）】
     // =========================================================================
     async function shareToLine(type) {
       let text = '';
@@ -3259,10 +3681,19 @@
           `提示：${lastDiceResult.planet.desc}`;
       } else if (type === 'tarot' && lastTarotResult) {
         const qLine = lastTarotResult.question ? `問題：${lastTarotResult.question}\n` : '';
-        const lines = lastTarotResult.drawn.map(d =>
-          `• ${d.position}：${d.card.name}（${d.isReversed ? '逆位' : '正位'}）— ${d.isReversed ? d.card.rev : d.card.up}`
-        ).join('\n');
-        text = `【✦ 星語占卜 ✦ 塔羅牌陣】\n${qLine}${lines}`;
+        const ratioLine = lastTarotResult.majorRatio
+          ? `主牌影響比例：${lastTarotResult.majorRatio.majorCount}/${lastTarotResult.majorRatio.total} 張（${lastTarotResult.majorRatio.pct}%）\n`
+          : '';
+        const lines = lastTarotResult.drawn.map(d => {
+          const tag = lastTarotResult.allowReversed
+            ? `（${d.isReversed ? '逆位' : '正位'}）`
+            : (d.card.is_major ? '（主牌）' : '');
+          const meaning = (lastTarotResult.allowReversed && d.isReversed)
+            ? (d.card.reversed_meaning || d.card.core_meaning)
+            : d.card.core_meaning;
+          return `• ${d.position}：${d.card.name}${tag} — ${meaning}`;
+        }).join('\n');
+        text = `【✦ 星語占卜 ✦ ${lastTarotResult.deckLabel}】\n牌陣：${lastTarotResult.spreadName}\n${qLine}${ratioLine}${lines}`;
       }
 
       if (!text) return;
@@ -3538,15 +3969,21 @@
           result_data: lastDiceResult
         };
       } else if (type === 'tarot' && lastTarotResult) {
-        const cardsText = lastTarotResult.drawn
-          .map(d => `${d.position}：${d.card.name}(${d.isReversed ? '逆' : '正'})`)
-          .join('｜');
+        const cardsText = lastTarotResult.drawn.map(d => {
+          const tag = lastTarotResult.allowReversed
+            ? `(${d.isReversed ? '逆' : '正'})`
+            : (d.card.is_major ? '(主牌)' : '');
+          return `${d.position}：${d.card.name}${tag}`;
+        }).join('｜');
+        const ratioSuffix = lastTarotResult.majorRatio
+          ? `｜主牌 ${lastTarotResult.majorRatio.pct}%`
+          : '';
         record = {
           line_user_id: getJournalUserId(),
           log_date: todayStr,
           type: 'tarot',
           question: lastTarotResult.question || '',
-          summary: cardsText,
+          summary: `【${lastTarotResult.deckLabel}】${cardsText}${ratioSuffix}`,
           result_data: lastTarotResult
         };
       }
@@ -3718,12 +4155,12 @@
       const logs = monthLogsMap[dateStr] || [];
       const listEl = document.getElementById('dayDivinationList');
       if (logs.length === 0) {
-        listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占星骰子或塔羅紀錄。</div>`;
+        listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占星骰子或牌卡紀錄。</div>`;
       } else {
         listEl.innerHTML = logs.map(l => `
           <div class="log-item-card">
             <div class="log-item-head">
-              <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : '🃏 線上塔羅'}</strong>
+              <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : '🃏 牌卡占卜'}</strong>
               <button class="log-del-btn" onclick="deleteDivinationLog('${l.id}')">刪除</button>
             </div>
             ${l.question ? `<div style="color:var(--text-muted); margin-bottom:3px;">問題：${l.question}</div>` : ''}
@@ -3906,6 +4343,7 @@
     }
 
     // 啟動初始化
+    initMultiDeckRoom();
     initLiff();
   </script>
 </body>
