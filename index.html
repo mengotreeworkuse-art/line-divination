@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.4" />
+  <link rel="stylesheet" href="style.css?v=3.5" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -263,6 +263,12 @@
 
           <div class="section-title" style="margin:16px 0 8px;">📜 核心特質解讀</div>
           <div id="natalReadings"></div>
+
+          <div class="section-title" style="margin:16px 0 6px;">📒 上課手札・盤面重點</div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px;">
+            依「靈魂占星學上課手札」的通則自動整理；點標題展開。完整說明請看「📚 占星百科」的上課手札條目。
+          </div>
+          <div id="natalNotesInsights"></div>
         </div>
 
         <!-- 流年視圖內容 -->
@@ -309,7 +315,8 @@
     <section id="panel-dice" class="panel">
       <div class="card-box">
         <label for="diceQuestion">心中默念你想占卜的問題（選填）</label>
-        <input type="text" id="diceQuestion" placeholder="例如：近期工作專案的發展方向？" />
+        <input type="text" id="diceQuestion" placeholder="例如：如何推進近期的工作專案？" />
+        <div style="font-size:0.74rem; color:var(--text-muted); margin:-6px 0 12px;">💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？</div>
         <button class="primary-btn" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
 
         <div class="dice-stage">
@@ -505,14 +512,14 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v3.4
+    Official LINE @209opdwb 專屬占卜系統 · v3.5
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
-    window.__APP_VERSION__ = 'v3.4';
+    window.__APP_VERSION__ = 'v3.5';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
@@ -532,6 +539,6 @@
   </script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.4" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.5" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
