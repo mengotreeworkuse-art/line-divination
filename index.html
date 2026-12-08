@@ -1970,3 +1970,2836 @@
           descEl.textContent = '本系統為專屬預約／會員制，請先登入 LINE 並完成綁定。';
           loginView.classList.remove('hidden');
           return;
+        }
+
+        lineProfile = await liff.getProfile();
+        if (lineProfile.pictureUrl) {
+          avatarEl.src = lineProfile.pictureUrl;
+        }
+
+        // 查詢 Supabase line_users 是否已綁定
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient
+            .from('line_users')
+            .select('*')
+            .eq('line_user_id', lineProfile.userId)
+            .maybeSingle();
+
+          if (!error && data) {
+            boundUserRecord = data;
+            if (data.status === 'blocked') {
+              descEl.textContent = `您好，${lineProfile.displayName}`;
+              blockedView.classList.remove('hidden');
+              return;
+            }
+            if (data.status === 'approved') {
+              supabaseClient
+                .from('line_users')
+                .update({
+                  display_name: lineProfile.displayName,
+                  picture_url: lineProfile.pictureUrl || '',
+                  last_login_at: new Date().toISOString()
+                })
+                .eq('line_user_id', lineProfile.userId)
+                .then(() => {});
+              unlockAppForUser(data.real_name || lineProfile.displayName);
+              return;
+            }
+          }
+        }
+
+        descEl.textContent = `嗨 ${lineProfile.displayName}！首次使用請填寫稱呼並輸入通關密語完成綁定。`;
+        document.getElementById('bindRealName').value = lineProfile.displayName || '';
+        bindView.classList.remove('hidden');
+
+      } catch (err) {
+        console.error('LIFF 初始化失敗:', err);
+        descEl.textContent = '請於手機 LINE 官方帳號 @209opdwb 內開啟本系統，或點擊下方登入。';
+        loginView.classList.remove('hidden');
+      }
+    }
+
+    async function submitLineBinding() {
+      const realName = document.getElementById('bindRealName').value.trim();
+      const inputCode = document.getElementById('bindInviteCode').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('bindSubmitBtn');
+
+      errEl.textContent = '';
+
+      if (!realName) {
+        errEl.textContent = '請填寫您的稱呼，方便版主辨識帳號。';
+        return;
+      }
+      if (!inputCode) {
+        errEl.textContent = '請輸入版主提供的專屬通關密語。';
+        return;
+      }
+      if (inputCode.toUpperCase() !== CONFIG.INVITE_CODE.trim().toUpperCase()) {
+        errEl.textContent = '通關密語不正確，請確認後再試。';
+        return;
+      }
+      if (!lineProfile || !supabaseClient) {
+        errEl.textContent = 'LINE 或資料庫連線異常，請重新整理頁面。';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '綁定中...';
+
+      try {
+        const payload = {
+          line_user_id: lineProfile.userId,
+          display_name: lineProfile.displayName || '',
+          real_name: realName,
+          picture_url: lineProfile.pictureUrl || '',
+          status: 'approved',
+          last_login_at: new Date().toISOString()
+        };
+
+        const { error } = await supabaseClient
+          .from('line_users')
+          .upsert(payload, { onConflict: 'line_user_id' });
+
+        if (error) throw error;
+
+        boundUserRecord = payload;
+        showToast('綁定成功！歡迎進入星語占卜 ✦');
+        unlockAppForUser(realName);
+      } catch (err) {
+        console.error('寫入 line_users 失敗:', err);
+        errEl.textContent = '綁定寫入失敗，請稍後再試或聯繫版主。';
+        btn.disabled = false;
+        btn.textContent = '✦ 驗證密語並綁定開通';
+      }
+    }
+
+    // 把使用者輸入的文字轉成安全的 HTML（防止 XSS）
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].forEach(id => {
+        const btn = document.getElementById('tab-' + id);
+        const panel = document.getElementById('panel-' + id);
+        if (btn) btn.classList.toggle('active', id === tab);
+        if (panel) panel.classList.toggle('active', id === tab);
+      });
+      if (tab === 'love') {
+        renderLoveAndSynastry();
+      } else if (tab === 'wiki') {
+        loadAstroWiki();
+      } else if (tab === 'journal') {
+        loadJournalMonth();
+      }
+    }
+
+    // =========================================================================
+    // 【講義 12 宮位完整場域庫（工作・財帛・健康・戀愛）】
+    // =========================================================================
+    const HOUSE_FIELD_LIBRARY = {
+      1: {
+        name: '第 1 宮・自我宮（命宮 / 上升起點）',
+        keywords: '人格面具、外貌氣質、身體狀況、命運模式、自由財',
+        venues: '身體、戰場、競爭場所',
+        career: '名人、自由工作者、個人工作室、舞者、身體工作者、模特兒',
+        financeAndLove: '財帛：個人自主與自由財起點；戀愛：個人魅力與對外吸引的第一印象。'
+      },
+      2: {
+        name: '第 2 宮・財帛宮（正財 / 價值觀）',
+        keywords: '正財收入、價值觀、理財與賺錢能力、個人資源、感官',
+        venues: '銀行、存放貴重物的地方、糧食儲藏處、田園自然、音樂廳',
+        career: '銀行金融、會計出納、投資理財、不動產買賣、古董珠寶（金/木/冥落入具財帛格局）',
+        financeAndLove: '財帛：核心正財與本命財來源；戀愛：重視價值觀契合與實際陪伴安全感。'
+      },
+      3: {
+        name: '第 3 宮・兄弟手足宮（溝通 / 學習）',
+        keywords: '溝通表達、中小學教育、短程輕旅行、語言文字、手足鄰居',
+        venues: '車站、停車場、機場、計程車、短程交通車、中小學學校',
+        career: '大眾傳播（廣播／電視／媒體）、老師教育、作家寫作、業務溝通',
+        financeAndLove: '財帛：靠資訊、口才、文字或短程往來累積；戀愛：互動從同學、同修或日常聊天展開。'
+      },
+      4: {
+        name: '第 4 宮・家庭宮（根基 / 天底 IC）',
+        keywords: '家庭養育、家世背景、家庭生活、不動產、內在之家、母親與根',
+        venues: '房屋、臥房／廚房／餐廳、菜園庭園、地下室、水管、房車',
+        career: '店面、餐館、民宿、房屋不動產經紀、園藝、幼兒教育',
+        financeAndLove: '財帛：居家不動產或家族資源；戀愛：渴望建立像家人般安全滋養的歸屬關係。'
+      },
+      5: {
+        name: '第 5 宮・娛樂宮（戀愛 / 創意 / 偏財）',
+        keywords: '戀愛、子女、創造力與表達力、娛樂休閒、偏財運',
+        venues: '娛樂育樂中心、主題遊樂園、撞球／賽車場、吧台、彩券行、孩童房',
+        career: '運動員、賽車手、藝術創作者、電玩競賽、政治、金飾珠寶、心臟科、棋藝',
+        financeAndLove: '財帛：樂透／偏財與才華變現；戀愛：浪漫戀愛、約會火花與內在小孩的歡愉互動。'
+      },
+      6: {
+        name: '第 6 宮・工作宮（職場 / 健康 / 服務）',
+        keywords: '身心健康、部屬與日常工作運、飲食作息、勞動服務、寵物、疾病',
+        venues: '寵物店、雜貨／便利商店、衣櫃、工作場所、藥房、日常服務現場',
+        career: '寫作編輯、教育培訓、另類療法、草藥醫事、寵物業、職場上班族（替人打工模式）',
+        financeAndLove: '財帛：穩定薪資與勞務付出所得；戀愛：在職場共事或日常互助照顧中培養默契。'
+      },
+      7: {
+        name: '第 7 宮・伴侶宮（婚姻 / 合夥 / 下降 DC）',
+        keywords: '婚姻關係、合夥人與股東、人際社交、公開對手、合約與訴訟',
+        venues: '伴侶或合夥人辦公室、仲介所、代書處、律師樓、公開協商場所',
+        career: '仲介、諮詢師、代理商、經紀人、律師、美容師',
+        financeAndLove: '財帛：合夥契約與合作利益；戀愛：一對一伴侶、婚姻承諾與「我們」的關係互動。'
+      },
+      8: {
+        name: '第 8 宮・慾望宮（他人財 / 深層轉化）',
+        keywords: '他人財、共有資源、配偶或合夥人財務、性與深層情慾、保險、遺產、稅務、潛能',
+        venues: '貸款機構、手術室、浴室、地下室、保險公司、墓地／殯儀館、視線隱密處',
+        career: '占星學、心靈心理學、神秘學、生死學、股票投資、保險、直銷、繼承、偵探情報、軍警、外科',
+        financeAndLove: '財帛：他人財、投資共資、保險稅務與資源整合；戀愛：深層情慾、信任考驗與靈魂蛻變。'
+      },
+      9: {
+        name: '第 9 宮・遷移宮（遠行 / 高等教育 / 哲學）',
+        keywords: '高等教育、宗教道德、長途旅行、國外與異文化、大智慧、出版、社會福利',
+        venues: '法院、大學／研究所、國外異地、寺廟道場、長程飛機／巴士、圖書館',
+        career: '出版、宗教信仰、外貿進出口、高等教育教授、法律司法、跨國旅遊',
+        financeAndLove: '財帛：海外、外貿、進修或出版智慧累積；戀愛：容易在異地、旅行、進修或理念交流中結緣。'
+      },
+      10: {
+        name: '第 10 宮・事業宮（官祿 / 天頂 MC）',
+        keywords: '外在形象、社會地位、名聲、事業、政治野心、老闆、父母與人生頂點',
+        venues: '禮堂、會堂、百貨公司、事業舞台、建築樑柱／屋頂、父母房間',
+        career: '政治公職、藝人明星、名人、企業主／創業（若無財帛支援可走名人路線或尋求長輩協助）',
+        financeAndLove: '財帛：名人財、事業成就與社會地位帶來的資源；戀愛：伴侶常與事業舞台、社會形象或長輩期待相關。'
+      },
+      11: {
+        name: '第 11 宮・朋友宮（社群 / 志業 / 願景）',
+        keywords: '社群與網路社群、朋友人脈、社團道友、群體志業、社會意識、俱樂部',
+        venues: '組織協會、社群平台、社團俱樂部、文康室、團體聚會場所',
+        career: '社群組織、協會俱樂部、管理委員會、非營利事業、公益利他團體',
+        financeAndLove: '財帛：社群人脈、團隊合作與群體願景帶來的機會；戀愛：從朋友、社團或志同道合的圈子發展。'
+      },
+      12: {
+        name: '第 12 宮・精神宮（幕後 / 潛意識 / 前世）',
+        keywords: '精神健康、夢想、幕後工作、隱藏敵人與秘密、集體潛意識、地下情、前世記憶',
+        venues: '隱密場所、夢境、醫院／診所、監獄、安養院、錄音間、幕後工作室、道場靈修中心',
+        career: '醫院安養／隱密場所從業、秘密服務、幕後工作者、靈修療癒、藝術創作',
+        financeAndLove: '財帛：幕後籌備、療癒藝術或隱性資源；戀愛：緣分常帶前世宿命感、低調或不易公開的地下情緣。'
+      }
+    };
+
+    // =========================================================================
+    // 【五大流年推運對照表與關鍵生命週期】
+    // =========================================================================
+    const TRANSIT_FIVE_GUIDES = [
+      {
+        key: 'JUPITER',
+        name: '流木（約 1 年周期）',
+        symbol: '♃',
+        soft: '擴張、好運、旅行、豐盛、獲得成果',
+        hard: '先經過時間拖延或精力調整，之後獲得成果（留意過度膨脹或樂極生悲）'
+      },
+      {
+        key: 'SATURN',
+        name: '流土（約 2.5 年周期）',
+        symbol: '♄',
+        soft: '責任、節制、抗壓、經過時間獲得成熟、大器晚成',
+        hard: '壓力、磨難、制約、收縮，易有卑微、憂慮或匱乏感，需以時間與自律熬出成果'
+      },
+      {
+        key: 'URANUS',
+        name: '流天（約 7 年周期）',
+        symbol: '♅',
+        soft: '冒險／大膽、創新、改革、獨特、自主自由、創造力',
+        hard: '叛逆、革命、乖張任性、我行我素、突發事件或冒險受災，需順勢調整而非硬拗'
+      },
+      {
+        key: 'NEPTUNE',
+        name: '流海（約 14 年周期）',
+        symbol: '♆',
+        soft: '發揮夢想、彰顯想像力、靈性昇華、慈悲、透過藝術／療癒提升感性與直覺',
+        hard: '不切實際、自欺欺人、迷惑、上癮、墮落或受害妄想，需保持界線與清醒覺察'
+      },
+      {
+        key: 'PLUTO',
+        name: '流冥（約 16–18 年周期）',
+        symbol: '♇',
+        soft: '毀滅重生、蛻變轉化、專業掌權、危機與轉機',
+        hard: '執著、被摧毀、掠奪、侵害、黑暗面或遭權威壓迫，是深層重整與重生的考驗'
+      }
+    ];
+
+    const LIFE_CYCLE_MILESTONES = [
+      { minAge: 29, maxAge: 31, title: '土星回歸（約 29–30 歲）', desc: '土星繞行黃道一圈回到本命位置，象徵性格趨於成熟、開始承擔真實生命責任與人生定位轉折。' },
+      { minAge: 36, maxAge: 41, title: '前中年危機・冥冥尅（約 36–41 歲）', desc: '流年冥王星與本命冥王星形成刑剋，容易觸及權威對抗、職涯轉跑道、關係重整或價值觀洗牌，是深層蛻變期。' },
+      { minAge: 40, maxAge: 43, title: '海海尅（約 40–43 歲）', desc: '流年海王星與本命海王星形成刑剋，影響長達 3–4 年，容易在定位、夢想與現實之間感到迷惑或疲憊，宜靜心覺察並避免逃避上癮。' },
+      { minAge: 42, maxAge: 44, title: '中年轉機・天天衝（約 42–44 歲）', desc: '流年天王星與本命天王星對衝，對一成不變的生活與束縛感到不耐，渴望自由、創新與突破，適合順勢做出有意識的改變。' },
+      { minAge: 43, maxAge: 46, title: '土土衝（約 43–45 歲）', desc: '流年土星與本命土星對衝，往往伴隨責任加重、職務提升或現實承擔，需適時放緩腳步、設定犒賞並照顧身心健康。' }
+    ];
+
+    // =========================================================================
+    // 【核心天文星曆與宮位運算引擎（含凱龍星）】
+    // =========================================================================
+    const ZODIAC_SIGNS = [
+      { key: 'ARIES', name: '牡羊座', symbol: '♈', element: 'fire', color: '#f87171', trait: '開創、直覺行動、勇於突破與自我主導' },
+      { key: 'TAURUS', name: '金牛座', symbol: '♉', element: 'earth', color: '#34d399', trait: '務實穩健、重視感官價值、累積與安全感' },
+      { key: 'GEMINI', name: '雙子座', symbol: '♊', element: 'air', color: '#facc15', trait: '好奇靈活、資訊交流、多元連結與思考表達' },
+      { key: 'CANCER', name: '巨蟹座', symbol: '♋', element: 'water', color: '#60a5fa', trait: '情感滋養、保護歸屬、敏銳共情與內在根基' },
+      { key: 'LEO', name: '獅子座', symbol: '♌', element: 'fire', color: '#f87171', trait: '熱情創造、自信展現、慷慨領導與舞台魅力' },
+      { key: 'VIRGO', name: '處女座', symbol: '♍', element: 'earth', color: '#34d399', trait: '精準分析、務實服務、系統優化與細節追求' },
+      { key: 'LIBRA', name: '天秤座', symbol: '♎', element: 'air', color: '#facc15', trait: '和諧平衡、關係美學、理性衡量與合作共贏' },
+      { key: 'SCORPIO', name: '天蠍座', symbol: '♏', element: 'water', color: '#60a5fa', trait: '深度轉化、洞察真相、專注執著與資源整合' },
+      { key: 'SAGITTARIUS', name: '射手座', symbol: '♐', element: 'fire', color: '#f87171', trait: '遠見探索、哲學信念、自由擴張與跨界視野' },
+      { key: 'CAPRICORN', name: '摩羯座', symbol: '♑', element: 'earth', color: '#34d399', trait: '結構責任、長期目標、自律攀登與現實成就' },
+      { key: 'AQUARIUS', name: '水瓶座', symbol: '♒', element: 'air', color: '#facc15', trait: '獨立革新、群體理想、前瞻思維與打破框架' },
+      { key: 'PISCES', name: '雙魚座', symbol: '♓', element: 'water', color: '#60a5fa', trait: '靈感包容、慈悲消融、直覺想像與心靈連結' }
+    ];
+
+    const HOUSE_THEMES = [
+      '',
+      '第 1 宮（命宮）：自我形象、行動起點、個人風格與生命動能',
+      '第 2 宮（財帛宮）：正財收入、個人價值觀、物質資源與安全感',
+      '第 3 宮（兄弟宮）：學習溝通、日常思維、短途交通與手足鄰里',
+      '第 4 宮（田宅宮）：家庭根基、內心歸屬、房產居家與原生家庭',
+      '第 5 宮（子女宮）：戀愛桃花、創意表現、才華舞台與休閒娛樂',
+      '第 6 宮（奴僕宮）：日常工作、職場流程、身心健康與技能磨練',
+      '第 7 宮（夫妻宮）：一對一伴侶、重要合夥、契約關係與公開互動',
+      '第 8 宮（疾厄宮）：深層親密、偏財投資、心理轉化與資源共享',
+      '第 9 宮（遷移宮）：高等教育、長途遠行、人生哲學與海外發展',
+      '第 10 宮（官祿宮）：事業巔峰、社會地位、公眾形象與人生志業',
+      '第 11 宮（福德宮）：社群人脈、團隊理想、願景規劃與貴人網絡',
+      '第 12 宮（玄秘宮）：潛意識沉澱、靈性直覺、幕後籌備與身心休養'
+    ];
+
+    const PLANET_META = [
+      { key: 'SUN', name: '太陽', symbol: '☉' },
+      { key: 'MOON', name: '月亮', symbol: '☽' },
+      { key: 'MERCURY', name: '水星', symbol: '☿' },
+      { key: 'VENUS', name: '金星', symbol: '♀' },
+      { key: 'MARS', name: '火星', symbol: '♂' },
+      { key: 'JUPITER', name: '木星', symbol: '♃' },
+      { key: 'SATURN', name: '土星', symbol: '♄' },
+      { key: 'URANUS', name: '天王星', symbol: '♅' },
+      { key: 'NEPTUNE', name: '海王星', symbol: '♆' },
+      { key: 'PLUTO', name: '冥王星', symbol: '♇' },
+      { key: 'NODE', name: '北交點', symbol: '☊' },
+      { key: 'CHIRON', name: '凱龍星', symbol: '⚷' }
+    ];
+
+    function norm360(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function degToRad(d) { return d * Math.PI / 180; }
+    function radToDeg(r) { return r * 180 / Math.PI; }
+
+    function dateToJulianDay(year, month, day, hourUTC) {
+      if (month <= 2) {
+        year -= 1;
+        month += 12;
+      }
+      const A = Math.floor(year / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + (hourUTC / 24.0) + B - 1524.5;
+    }
+
+    function solveKepler(Mdeg, e) {
+      let M = degToRad(norm360(Mdeg));
+      if (M > Math.PI) M -= 2 * Math.PI;
+      let E = M + e * Math.sin(M);
+      for (let i = 0; i < 8; i++) {
+        const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+        E -= dE;
+        if (Math.abs(dE) < 1e-7) break;
+      }
+      return E;
+    }
+
+    function computeAstrologyChart(dateStr, timeStr, lat, lon, tzOffset) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = (timeStr || '12:00').split(':').map(Number);
+      const localHour = hh + mm / 60.0;
+      const utcHour = localHour - tzOffset;
+
+      const jd = dateToJulianDay(y, m, d, utcHour);
+      const T = (jd - 2451545.0) / 36525.0;
+      const dDays = jd - 2451545.0;
+
+      const eps = 23.4392911 - 0.0130042 * T;
+      const epsRad = degToRad(eps);
+      const gmst = norm360(280.46061837 + 360.98564736629 * dDays + 0.000387933 * T * T - (T * T * T) / 38710000);
+      const lst = norm360(gmst + lon);
+      const lstRad = degToRad(lst);
+      const latRad = degToRad(lat);
+
+      const mcLon = norm360(radToDeg(Math.atan2(Math.sin(lstRad), Math.cos(lstRad) * Math.cos(epsRad))));
+      const ascLon = norm360(radToDeg(Math.atan2(
+        Math.cos(lstRad),
+        -(Math.sin(lstRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad))
+      )));
+
+      const icLon = norm360(mcLon + 180);
+      const dscLon = norm360(ascLon + 180);
+      const q1 = norm360(icLon - ascLon) / 3;
+      const q2 = norm360(dscLon - icLon) / 3;
+      const cusps = [
+        ascLon,
+        norm360(ascLon + q1),
+        norm360(ascLon + 2 * q1),
+        icLon,
+        norm360(icLon + q2),
+        norm360(icLon + 2 * q2),
+        dscLon,
+        norm360(dscLon + q1),
+        norm360(dscLon + 2 * q1),
+        mcLon,
+        norm360(mcLon + q2),
+        norm360(mcLon + 2 * q2)
+      ];
+
+      function getHouseForLongitude(plon) {
+        for (let i = 0; i < 12; i++) {
+          const start = cusps[i];
+          const end = cusps[(i + 1) % 12];
+          if (start < end) {
+            if (plon >= start && plon < end) return i + 1;
+          } else {
+            if (plon >= start || plon < end) return i + 1;
+          }
+        }
+        return 1;
+      }
+
+      const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+      const Msun = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+      const MsunRad = degToRad(Msun);
+      const Csun = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(MsunRad)
+                 + (0.019993 - 0.000101 * T) * Math.sin(2 * MsunRad)
+                 + 0.000289 * Math.sin(3 * MsunRad);
+      const sunLon = norm360(L0 + Csun);
+
+      const earthR = (1.000001018 * (1 - 0.01670863 * 0.01670863)) / (1 + 0.01670863 * Math.cos(degToRad(Msun + Csun)));
+      const earthHelioLon = norm360(sunLon + 180);
+      const xe = earthR * Math.cos(degToRad(earthHelioLon));
+      const ye = earthR * Math.sin(degToRad(earthHelioLon));
+
+      const Lp = norm360(218.3164477 + 481267.88123421 * T);
+      const D = norm360(297.8501921 + 445267.1114034 * T);
+      const Mp = norm360(134.9633964 + 477198.8675055 * T);
+      const F = norm360(93.2720950 + 483202.0175233 * T);
+      const moonLon = norm360(
+        Lp
+        + 6.288774 * Math.sin(degToRad(Mp))
+        + 1.274027 * Math.sin(degToRad(2 * D - Mp))
+        + 0.658314 * Math.sin(degToRad(2 * D))
+        + 0.213618 * Math.sin(degToRad(2 * Mp))
+        - 0.185116 * Math.sin(degToRad(Msun))
+        - 0.114332 * Math.sin(degToRad(2 * F))
+        + 0.058793 * Math.sin(degToRad(2 * D - 2 * Mp))
+        + 0.057066 * Math.sin(degToRad(2 * D - Msun - Mp))
+        + 0.053322 * Math.sin(degToRad(2 * D + Mp))
+      );
+
+      const nodeLon = norm360(125.04452 - 1934.136261 * T);
+
+      const orbitalElements = {
+        MERCURY: { a: 0.38709893, e: 0.20563069, i: 7.00487, O: 48.33167, w: 77.45645, L: 252.25084, dL: 149472.67411175 },
+        VENUS:   { a: 0.72333199, e: 0.00677323, i: 3.39471, O: 76.68069, w: 131.53298, L: 181.97973, dL: 58517.81538729 },
+        MARS:    { a: 1.52366231, e: 0.09341233, i: 1.85061, O: 49.57854, w: 336.04084, L: 355.45332, dL: 19140.29934243 },
+        JUPITER: { a: 5.20336301, e: 0.04839266, i: 1.30530, O: 100.55615, w: 14.75385, L: 34.40438, dL: 3034.90566064 },
+        SATURN:  { a: 9.53707032, e: 0.05415060, i: 2.48446, O: 113.71504, w: 92.43194, L: 49.94432, dL: 1222.11384885 },
+        URANUS:  { a: 19.19126393, e: 0.04716771, i: 0.76986, O: 74.22988, w: 170.96424, L: 313.23218, dL: 428.46699831 },
+        NEPTUNE: { a: 30.06896348, e: 0.00858587, i: 1.76917, O: 131.72169, w: 44.97135, L: 304.88003, dL: 218.48620021 },
+        PLUTO:   { a: 39.48168677, e: 0.24880766, i: 17.14175, O: 110.30347, w: 224.06676, L: 238.92881, dL: 145.20780515 },
+        CHIRON:  { a: 13.69800000, e: 0.37910000, i: 6.93500, O: 209.33000, w: 188.76000, L: 216.31000, dL: 709.78000000 }
+      };
+
+      function calcPlanetGeocentricLon(key) {
+        const el = orbitalElements[key];
+        const L = norm360(el.L + el.dL * T);
+        const M = norm360(L - el.w);
+        const E = solveKepler(M, el.e);
+        const xv = el.a * (Math.cos(E) - el.e);
+        const yv = el.a * Math.sqrt(1 - el.e * el.e) * Math.sin(E);
+        const v = radToDeg(Math.atan2(yv, xv));
+        const r = Math.sqrt(xv * xv + yv * yv);
+
+        const O_rad = degToRad(el.O);
+        const w_rad = degToRad(el.w - el.O);
+        const i_rad = degToRad(el.i);
+        const u_rad = degToRad(v) + w_rad;
+
+        const xh = r * (Math.cos(O_rad) * Math.cos(u_rad) - Math.sin(O_rad) * Math.sin(u_rad) * Math.cos(i_rad));
+        const yh = r * (Math.sin(O_rad) * Math.cos(u_rad) + Math.cos(O_rad) * Math.sin(u_rad) * Math.cos(i_rad));
+
+        let lon = norm360(radToDeg(Math.atan2(yh - ye, xh - xe)));
+
+        if (key === 'JUPITER') {
+          const Mj = degToRad(norm360(20.02 + 3034.91 * T));
+          const Ms = degToRad(norm360(317.02 + 1222.11 * T));
+          lon = norm360(lon - 0.332 * Math.sin(2 * Mj - 5 * Ms - degToRad(67.6)) - 0.056 * Math.sin(2 * Mj - 2 * Ms + degToRad(21)));
+        } else if (key === 'SATURN') {
+          const Mj = degToRad(norm360(20.02 + 3034.91 * T));
+          const Ms = degToRad(norm360(317.02 + 1222.11 * T));
+          lon = norm360(lon + 0.812 * Math.sin(2 * Mj - 5 * Ms - degToRad(67.6)) - 0.229 * Math.cos(2 * Mj - 4 * Ms - degToRad(2)));
+        }
+        return lon;
+      }
+
+      const rawLongitudes = {
+        SUN: sunLon,
+        MOON: moonLon,
+        MERCURY: calcPlanetGeocentricLon('MERCURY'),
+        VENUS: calcPlanetGeocentricLon('VENUS'),
+        MARS: calcPlanetGeocentricLon('MARS'),
+        JUPITER: calcPlanetGeocentricLon('JUPITER'),
+        SATURN: calcPlanetGeocentricLon('SATURN'),
+        URANUS: calcPlanetGeocentricLon('URANUS'),
+        NEPTUNE: calcPlanetGeocentricLon('NEPTUNE'),
+        PLUTO: calcPlanetGeocentricLon('PLUTO'),
+        NODE: nodeLon,
+        CHIRON: calcPlanetGeocentricLon('CHIRON')
+      };
+
+      const planets = PLANET_META.map(meta => {
+        const lonVal = rawLongitudes[meta.key];
+        const signIdx = Math.floor(lonVal / 30);
+        const degInSign = lonVal % 30;
+        const degInt = Math.floor(degInSign);
+        const minInt = Math.floor((degInSign - degInt) * 60);
+        return {
+          ...meta,
+          lon: lonVal,
+          signIdx,
+          sign: ZODIAC_SIGNS[signIdx],
+          degText: `${degInt}°${String(minInt).padStart(2, '0')}'`,
+          house: getHouseForLongitude(lonVal)
+        };
+      });
+
+      const ascSignIdx = Math.floor(ascLon / 30);
+      const mcSignIdx = Math.floor(mcLon / 30);
+
+      return {
+        asc: {
+          lon: ascLon,
+          signIdx: ascSignIdx,
+          sign: ZODIAC_SIGNS[ascSignIdx],
+          house: 1,
+          degText: `${Math.floor(ascLon % 30)}°${String(Math.floor(((ascLon % 30) % 1) * 60)).padStart(2, '0')}'`
+        },
+        mc: {
+          lon: mcLon,
+          signIdx: mcSignIdx,
+          sign: ZODIAC_SIGNS[mcSignIdx],
+          house: 10,
+          degText: `${Math.floor(mcLon % 30)}°${String(Math.floor(((mcLon % 30) % 1) * 60)).padStart(2, '0')}'`
+        },
+        cusps,
+        planets,
+        getHouseForLongitude
+      };
+    }
+
+    // =========================================================================
+    // 【多星盤管理（Supabase user_charts + 本機備援）】
+    // =========================================================================
+    const LOCAL_CHARTS_KEY = 'star_divination_user_charts_v1';
+    let savedCharts = [];
+    let currentChart = null;
+    let astroSubMode = 'natal';
+
+    function applyCityPreset() {
+      const val = document.getElementById('cityPreset').value;
+      const [lat, lon, tz] = val.split(',');
+      document.getElementById('newLat').value = lat;
+      document.getElementById('newLon').value = lon;
+      document.getElementById('newTz').value = tz;
+    }
+
+    function toggleAddChartForm(forceState) {
+      const form = document.getElementById('addChartForm');
+      const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !show);
+    }
+
+    async function loadSavedCharts() {
+      const syncLabel = document.getElementById('chartSyncLabel');
+      let loaded = [];
+
+      if (supabaseClient && lineProfile && lineProfile.userId) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('user_charts')
+            .select('*')
+            .eq('line_user_id', lineProfile.userId)
+            .order('created_at', { ascending: true });
+          if (!error && data) {
+            loaded = data;
+            syncLabel.textContent = `☁️ 已與 LINE 雲端同步（共 ${loaded.length} 份星盤）`;
+          }
+        } catch (e) {
+          console.warn('雲端載入失敗，改用本機暫存:', e);
+        }
+      }
+
+      if (loaded.length === 0) {
+        try {
+          const raw = localStorage.getItem(LOCAL_CHARTS_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) {}
+        syncLabel.textContent = lineProfile
+          ? `☁️ 雲端已就緒（目前 ${loaded.length} 份星盤）`
+          : `📱 本機儲存模式`;
+      }
+
+      if (loaded.length === 0) {
+        loaded = [{
+          id: 'default-sample',
+          profile_name: '範例星盤（可點右上角＋新增）',
+          birth_date: '1992-08-18',
+          birth_time: '14:30',
+          birth_city: '台北市',
+          latitude: 25.0330,
+          longitude: 121.5654,
+          chart_data: { tz: 8 }
+        }];
+      }
+
+      savedCharts = loaded;
+      renderChartSelectOptions();
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('transitDateInput').value = `${yyyy}-${mm}-${dd}`;
+
+      currentChart = savedCharts[0];
+      renderCurrentAstroView();
+      renderLoveAndSynastry();
+    }
+
+    function renderChartSelectOptions() {
+      const sel = document.getElementById('chartProfileSelect');
+      sel.innerHTML = savedCharts.map((c, idx) =>
+        `<option value="${idx}">${esc(c.profile_name)}（${esc(c.birth_date)} ${esc(c.birth_city || '')}）</option>`
+      ).join('');
+      document.getElementById('deleteChartBtn').disabled = savedCharts.length <= 1 && savedCharts[0].id === 'default-sample';
+      renderPsChartOptions();
+    }
+
+    function onSelectChartProfile() {
+      const idx = parseInt(document.getElementById('chartProfileSelect').value, 10);
+      currentChart = savedCharts[idx];
+      renderCurrentAstroView();
+      renderLoveAndSynastry();
+    }
+
+    async function saveNewChartProfile() {
+      const name = document.getElementById('newProfileName').value.trim() || '未命名星盤';
+      const birthDate = document.getElementById('newBirthDate').value;
+      const birthTime = document.getElementById('newBirthTime').value || '12:00';
+      const lat = parseFloat(document.getElementById('newLat').value);
+      const lon = parseFloat(document.getElementById('newLon').value);
+      const tz = parseFloat(document.getElementById('newTz').value);
+      const cityParts = document.getElementById('cityPreset').value.split(',');
+      const cityName = cityParts[3] || '自訂座標';
+
+      if (!birthDate || isNaN(lat) || isNaN(lon)) {
+        showToast('請完整填寫出生日期與經緯度');
+        return;
+      }
+
+      const computed = computeAstrologyChart(birthDate, birthTime, lat, lon, tz);
+      const newRecord = {
+        line_user_id: lineProfile ? lineProfile.userId : 'guest_local',
+        profile_name: name,
+        birth_date: birthDate,
+        birth_time: birthTime,
+        birth_city: cityName,
+        latitude: lat,
+        longitude: lon,
+        chart_data: {
+          tz,
+          sun: computed.planets[0].sign.name,
+          moon: computed.planets[1].sign.name,
+          asc: computed.asc.sign.name
+        }
+      };
+
+      let insertedRow = { ...newRecord, id: 'local-' + Date.now() };
+
+      if (supabaseClient && lineProfile && lineProfile.userId) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('user_charts')
+            .insert([newRecord])
+            .select()
+            .single();
+          if (!error && data) {
+            insertedRow = data;
+          }
+        } catch (e) {
+          console.warn('Supabase 寫入失敗，存至本機:', e);
+        }
+      }
+
+      savedCharts = savedCharts.filter(c => c.id !== 'default-sample');
+      savedCharts.push(insertedRow);
+      localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts));
+
+      renderChartSelectOptions();
+      const newIdx = savedCharts.length - 1;
+      document.getElementById('chartProfileSelect').value = newIdx;
+      currentChart = savedCharts[newIdx];
+
+      document.getElementById('newProfileName').value = '';
+      toggleAddChartForm(false);
+      document.getElementById('chartSyncLabel').textContent = lineProfile
+        ? `☁️ 已雲端儲存（共 ${savedCharts.length} 份星盤）`
+        : `📱 已儲存至本機（共 ${savedCharts.length} 份星盤）`;
+
+      showToast(`已建立「${name}」的星盤`);
+      renderCurrentAstroView();
+      renderLoveAndSynastry();
+    }
+
+    async function deleteCurrentChart() {
+      if (!currentChart || currentChart.id === 'default-sample') return;
+      const targetName = currentChart.profile_name;
+
+      if (supabaseClient && lineProfile && lineProfile.userId && !String(currentChart.id).startsWith('local-')) {
+        try {
+          await supabaseClient.from('user_charts').delete().eq('id', currentChart.id);
+        } catch (e) {}
+      }
+
+      savedCharts = savedCharts.filter(c => c.id !== currentChart.id);
+      localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts));
+      showToast(`已刪除「${targetName}」`);
+      await loadSavedCharts();
+    }
+
+    function setAstroSubMode(mode) {
+      astroSubMode = mode;
+      const isTransit = mode === 'transit';
+      document.getElementById('sub-natal').classList.toggle('active', !isTransit);
+      document.getElementById('sub-transit').classList.toggle('active', isTransit);
+      document.getElementById('sub-transit').classList.toggle('transit-mode', isTransit);
+
+      document.getElementById('transitControls').classList.toggle('hidden', !isTransit);
+      document.getElementById('transitLegend').classList.toggle('hidden', !isTransit);
+      document.getElementById('natalDetailSection').classList.toggle('hidden', isTransit);
+      document.getElementById('transitDetailSection').classList.toggle('hidden', !isTransit);
+
+      renderCurrentAstroView();
+    }
+
+    function setQuickTransitDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      document.getElementById('transitDateInput').value = `${yyyy}-${mm}-${dd}`;
+      renderCurrentAstroView();
+    }
+
+    // =========================================================================
+    // 【星盤 SVG 繪製、12 宮位場域展開、流年推運與生命週期】
+    // =========================================================================
+    let lastAstroShareSummary = '';
+
+    function calcAspectBetween(lon1, lon2, maxOrb) {
+      let diff = Math.abs(norm360(lon1) - norm360(lon2));
+      if (diff > 180) diff = 360 - diff;
+      const defs = [
+        { angle: 0, name: '合相 (0°)', type: 'conjunction', vibe: '能量高度融合與放大啟動' },
+        { angle: 60, name: '六分相 (60°)', type: 'harmonious', vibe: '順暢機會與資源協助' },
+        { angle: 90, name: '四分相 (90°)', type: 'challenging', vibe: '突破張力與行動調整考驗' },
+        { angle: 120, name: '三分相 (120°)', type: 'harmonious', vibe: '天賦順流與和諧推展' },
+        { angle: 180, name: '對分相 (180°)', type: 'challenging', vibe: '外部鏡照與關係平衡抉擇' }
+      ];
+      for (const a of defs) {
+        const orb = Math.abs(diff - a.angle);
+        if (orb <= maxOrb) {
+          return { ...a, orb: orb.toFixed(1) };
+        }
+      }
+      return null;
+    }
+
+    function spreadPlanetAngles(planets) {
+      const sorted = planets.map((p, idx) => ({ ...p, origIdx: idx, displayLon: p.lon }))
+        .sort((a, b) => a.lon - b.lon);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < sorted.length; i++) {
+          const next = sorted[(i + 1) % sorted.length];
+          let gap = norm360(next.displayLon - sorted[i].displayLon);
+          if (gap < 7.5) {
+            const push = (7.5 - gap) / 2;
+            sorted[i].displayLon = norm360(sorted[i].displayLon - push);
+            next.displayLon = norm360(next.displayLon + push);
+          }
+        }
+      }
+      return sorted;
+    }
+
+    function drawAstroWheelSvg(natalChart, transitChart) {
+      const svg = document.getElementById('astroWheelSvg');
+      if (!svg || !natalChart) return;
+
+      const cx = 200, cy = 200;
+      const rOuter = 190;
+      const rSignInner = 158;
+      const rTransitRing = 140;
+      const rNatalRing = 114;
+      const rInner = 82;
+      const ascOffset = norm360(natalChart.asc.lon);
+
+      function lonToSvgAngle(lon) {
+        return degToRad(180 - norm360(norm360(lon) - ascOffset));
+      }
+
+      function polar(r, angleRad) {
+        const safeR = Math.max(0, Math.min(r, 194));
+        return {
+          x: cx + safeR * Math.cos(angleRad),
+          y: cy + safeR * Math.sin(angleRad)
+        };
+      }
+
+      let html = `
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0f1428" stroke="#f5d061" stroke-width="1.8" stroke-opacity="0.7"/>
+        <circle cx="${cx}" cy="${cy}" r="${rSignInner}" fill="none" stroke="#f5d061" stroke-width="1.1" stroke-opacity="0.38"/>
+        <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#14192d" stroke="#f5d061" stroke-width="1.1" stroke-opacity="0.38"/>
+      `;
+
+      for (let i = 0; i < 12; i++) {
+        const startLon = i * 30;
+        const midLon = startLon + 15;
+        const pIn = polar(rSignInner, lonToSvgAngle(startLon));
+        const pOut = polar(rOuter, lonToSvgAngle(startLon));
+        html += `<line x1="${pIn.x.toFixed(1)}" y1="${pIn.y.toFixed(1)}" x2="${pOut.x.toFixed(1)}" y2="${pOut.y.toFixed(1)}" stroke="#f5d061" stroke-opacity="0.3" stroke-width="1"/>`;
+
+        const pSym = polar((rOuter + rSignInner) / 2, lonToSvgAngle(midLon));
+        const sign = ZODIAC_SIGNS[i];
+        html += `<text x="${pSym.x.toFixed(1)}" y="${pSym.y.toFixed(1)}" fill="${sign.color}" font-size="16" text-anchor="middle" dominant-baseline="central">${sign.symbol}</text>`;
+      }
+
+      for (let idx = 0; idx < 12; idx++) {
+        const cuspLon = norm360(natalChart.cusps[idx]);
+        const a = lonToSvgAngle(cuspLon);
+        const isAxis = idx === 0 || idx === 3 || idx === 6 || idx === 9;
+        const p1 = polar(rInner, a);
+        const p2 = polar(rSignInner, a);
+        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isAxis ? '#f5d061' : '#9aa3be'}" stroke-opacity="${isAxis ? '0.85' : '0.28'}" stroke-width="${isAxis ? '1.6' : '0.9'}"/>`;
+
+        const nextCusp = norm360(natalChart.cusps[(idx + 1) % 12]);
+        const span = ((nextCusp - cuspLon + 360) % 360) || 30;
+        const safeSpan = (span > 0 && span < 90) ? span : 30;
+        const midHouseLon = norm360(cuspLon + safeSpan / 2);
+        const pNum = polar(rInner + 11, lonToSvgAngle(midHouseLon));
+        html += `<text x="${pNum.x.toFixed(1)}" y="${pNum.y.toFixed(1)}" fill="#c5cee6" font-size="9.5" font-weight="600" text-anchor="middle" dominant-baseline="central">${idx + 1}</text>`;
+      }
+
+      const planetsForLines = natalChart.planets.slice(0, 10);
+      const rAspect = rInner - 4;
+      for (let i = 0; i < planetsForLines.length; i++) {
+        for (let j = i + 1; j < planetsForLines.length; j++) {
+          const asp = calcAspectBetween(planetsForLines[i].lon, planetsForLines[j].lon, 3.0);
+          if (asp) {
+            const p1 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[i].lon)));
+            const p2 = polar(rAspect, lonToSvgAngle(norm360(planetsForLines[j].lon)));
+            const isValid =
+              Number.isFinite(p1.x) && Number.isFinite(p1.y) &&
+              Number.isFinite(p2.x) && Number.isFinite(p2.y) &&
+              Math.hypot(p1.x - cx, p1.y - cy) <= rInner &&
+              Math.hypot(p2.x - cx, p2.y - cy) <= rInner;
+            if (isValid) {
+              const strokeCol = asp.type === 'harmonious' ? '#34d399' : (asp.type === 'challenging' ? '#f87171' : '#f5d061');
+              html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${strokeCol}" stroke-opacity="0.48" stroke-width="1.2"/>`;
+            }
+          }
+        }
+      }
+
+      const spreadNatal = spreadPlanetAngles(natalChart.planets);
+      spreadNatal.forEach(p => {
+        const pos = polar(transitChart ? rNatalRing : 122, lonToSvgAngle(p.displayLon));
+        const dot = polar(rInner + 2, lonToSvgAngle(p.lon));
+        html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2.2" fill="#f5d061"/>`;
+        html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#f5d061" font-size="15.5" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
+      });
+
+      if (transitChart) {
+        const spreadTransit = spreadPlanetAngles(transitChart.planets.slice(0, 10));
+        spreadTransit.forEach(p => {
+          const pos = polar(rTransitRing, lonToSvgAngle(p.displayLon));
+          const dot = polar(rSignInner - 2, lonToSvgAngle(p.lon));
+          html += `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="2.2" fill="#38bdf8"/>`;
+          html += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">${p.symbol}</text>`;
+        });
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function toggleHouseFieldDetail(domId) {
+      const el = document.getElementById(domId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function buildPlanetRowWithHouseDrawer(p, isTransit, natalHouseNum) {
+      const hInfo = HOUSE_FIELD_LIBRARY[natalHouseNum] || HOUSE_FIELD_LIBRARY[1];
+      const detailId = `hf-${isTransit ? 't' : 'n'}-${p.key}`;
+      const houseTagText = isTransit ? `進本命第 ${natalHouseNum} 宮 ▾` : `第 ${natalHouseNum} 宮 ▾`;
+
+      return `
+        <div class="planet-item-wrap ${isTransit ? 'transit-row' : ''}">
+          <div class="planet-row" onclick="toggleHouseFieldDetail('${detailId}')">
+            <span class="planet-name">${getIconHtml(p.key, p.symbol, 26)}<span>${isTransit ? '流年' : ''}${p.name}</span></span>
+            <span class="planet-pos">${getIconHtml(p.sign.key, p.sign.symbol, 22)}<span>${p.sign.name} ${p.degText}</span></span>
+            <span class="planet-house">${houseTagText}</span>
+          </div>
+          <div class="house-field-detail hidden" id="${detailId}">
+            <p><span class="field-tag">${hInfo.name}</span></p>
+            <p><span class="field-tag">關鍵字：</span>${hInfo.keywords}</p>
+            <p><span class="field-tag">象徵場域：</span>${hInfo.venues}</p>
+            <p><span class="field-tag">工作／職業：</span>${hInfo.career}</p>
+            <p><span class="field-tag">財帛與戀愛：</span>${hInfo.financeAndLove}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function calcAgeBetweenDates(birthDateStr, refDateStr) {
+      const b = new Date(birthDateStr + 'T12:00:00');
+      const r = new Date((refDateStr || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+      if (isNaN(b.getTime()) || isNaN(r.getTime())) return null;
+      let age = r.getFullYear() - b.getFullYear();
+      const mDiff = r.getMonth() - b.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && r.getDate() < b.getDate())) age--;
+      return age;
+    }
+
+    async function fetchAstroKbNote(lookupKey, fallbackTitle, fallbackText) {
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient
+            .from('astrology_kb')
+            .select('title, interpretation')
+            .eq('lookup_key', lookupKey)
+            .maybeSingle();
+          if (data && data.interpretation) {
+            return { title: data.title || fallbackTitle, text: data.interpretation };
+          }
+        } catch (e) {}
+      }
+      return { title: fallbackTitle, text: fallbackText };
+    }
+
+    async function renderCurrentAstroView() {
+      if (!currentChart) return;
+      const tz = (currentChart.chart_data && typeof currentChart.chart_data.tz === 'number')
+        ? currentChart.chart_data.tz : 8;
+
+      document.getElementById('chartMetaSummary').textContent =
+        `${currentChart.birth_date} ${String(currentChart.birth_time).slice(0, 5)} · ${currentChart.birth_city || ''}`;
+
+      const natal = computeAstrologyChart(
+        currentChart.birth_date,
+        String(currentChart.birth_time).slice(0, 5),
+        Number(currentChart.latitude),
+        Number(currentChart.longitude),
+        tz
+      );
+
+      let transit = null;
+      const transitDate = document.getElementById('transitDateInput').value;
+      if (astroSubMode === 'transit' && transitDate) {
+        transit = computeAstrologyChart(
+          transitDate,
+          '12:00',
+          Number(currentChart.latitude),
+          Number(currentChart.longitude),
+          tz
+        );
+      }
+
+      drawAstroWheelSvg(natal, transit);
+
+      const sunP = natal.planets[0];
+      const moonP = natal.planets[1];
+      const chironP = natal.planets[11];
+
+      document.getElementById('big3Container').innerHTML = `
+        <div class="big3-item">
+          <div class="big3-label">${getIconHtml('SUN', '☉', 18)} 太陽星座</div>
+          <div class="big3-val">${getIconHtml(sunP.sign.key, sunP.sign.symbol, 24)} ${sunP.sign.name}</div>
+        </div>
+        <div class="big3-item">
+          <div class="big3-label">${getIconHtml('MOON', '☽', 18)} 月亮星座</div>
+          <div class="big3-val">${getIconHtml(moonP.sign.key, moonP.sign.symbol, 24)} ${moonP.sign.name}</div>
+        </div>
+        <div class="big3-item">
+          <div class="big3-label">${getIconHtml('ASC', '⬆', 18)} 上升星座</div>
+          <div class="big3-val">${getIconHtml(natal.asc.sign.key, natal.asc.sign.symbol, 24)} ${natal.asc.sign.name}</div>
+        </div>
+      `;
+
+      if (astroSubMode === 'natal') {
+        document.getElementById('natalPlanetList').innerHTML =
+          natal.planets.map(p => buildPlanetRowWithHouseDrawer(p, false, p.house)).join('') +
+          buildPlanetRowWithHouseDrawer({ key: 'ASC', name: '上升 (ASC)', symbol: '⬆', sign: natal.asc.sign, degText: natal.asc.degText }, false, 1) +
+          buildPlanetRowWithHouseDrawer({ key: 'MC', name: '天頂 (MC)', symbol: '★', sign: natal.mc.sign, degText: natal.mc.degText }, false, 10);
+
+        const sunNote = await fetchAstroKbNote(
+          `SUN_${sunP.sign.key}`,
+          `太陽${sunP.sign.name}（落入第 ${sunP.house} 宮）`,
+          `你的核心生命目標帶有${sunP.sign.trait}的特質，並主要透過「${HOUSE_THEMES[sunP.house].split('：')[0]}」的人生舞台展現自我價值。`
+        );
+        const moonNote = await fetchAstroKbNote(
+          `MOON_${moonP.sign.key}`,
+          `月亮${moonP.sign.name}（落入第 ${moonP.house} 宮）`,
+          `你的內在安全感與情緒需求偏向${moonP.sign.trait}，在「${HOUSE_THEMES[moonP.house].split('：')[0]}」領域最容易獲得心靈滋養。`
+        );
+        const ascNote = await fetchAstroKbNote(
+          `ASC_${natal.asc.sign.key}`,
+          `上升${natal.asc.sign.name}（人生面具與起點）`,
+          `面對外界與新環境時，你自然展現出${natal.asc.sign.trait}的第一印象與處事節奏。`
+        );
+        const chironNote = await fetchAstroKbNote(
+          `CHIRON_${chironP.sign.key}`,
+          `凱龍星${chironP.sign.name}（落入第 ${chironP.house} 宮）`,
+          `你在「${HOUSE_THEMES[chironP.house].split('：')[0]}」領域特別容易覺察到需要自我接納與療癒的課題，透過轉化${chironP.sign.trait}的能量，能成為幫助他人的智慧鑰匙。`
+        );
+
+        const readingItems = [
+          { iconHtml: getIconHtml('SUN', '☉', 24), ...sunNote },
+          { iconHtml: getIconHtml('MOON', '☽', 24), ...moonNote },
+          { iconHtml: getIconHtml('ASC', '⬆', 24), ...ascNote },
+          { iconHtml: getIconHtml('CHIRON', '⚷', 24), ...chironNote }
+        ];
+
+        document.getElementById('natalReadings').innerHTML = readingItems.map(n => `
+          <div class="reading-card">
+            <h4>${n.iconHtml}<span>${n.title}</span></h4>
+            <p>${n.text}</p>
+          </div>
+        `).join('');
+
+        lastAstroShareSummary =
+          `【✦ 星語占卜 ✦ 本命星盤摘要】\n` +
+          `對象：${currentChart.profile_name}（${currentChart.birth_date}）\n` +
+          `☉ 太陽：${sunP.sign.name}（第${sunP.house}宮）\n` +
+          `☽ 月亮：${moonP.sign.name}（第${moonP.house}宮）\n` +
+          `⬆ 上升：${natal.asc.sign.name}\n` +
+          `⚷ 凱龍：${chironP.sign.name}（第${chironP.house}宮）\n` +
+          `核心特質：${sunNote.text}`;
+
+      } else if (transit) {
+        const transitAllPlanets = transit.planets;
+        const natalTargets = [
+          ...natal.planets.slice(0, 8),
+          { key: 'ASC', name: '上升點', symbol: '⬆', lon: natal.asc.lon }
+        ];
+
+        const aspectHits = [];
+        transitAllPlanets.slice(0, 10).forEach(tp => {
+          natalTargets.forEach(np => {
+            const asp = calcAspectBetween(tp.lon, np.lon, 2.8);
+            if (asp) {
+              aspectHits.push({ tp, np, asp });
+            }
+          });
+        });
+
+        aspectHits.sort((a, b) => parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
+
+        const aspectContainer = document.getElementById('transitAspectsList');
+        if (aspectHits.length === 0) {
+          aspectContainer.innerHTML = `
+            <div class="reading-card transit-card">
+              <h4>此時段無精準大相位觸發</h4>
+              <p>目前星象處於平穩過渡期，建議參考下方五大推運軟／硬相位與流年行星進宮位置。</p>
+            </div>
+          `;
+        } else {
+          aspectContainer.innerHTML = aspectHits.slice(0, 6).map(hit => `
+            <div class="reading-card transit-card">
+              <h4>
+                ${getIconHtml(hit.tp.key, hit.tp.symbol, 22)}
+                <span class="aspect-badge aspect-${hit.asp.type}">${hit.asp.name}</span>
+                流年${hit.tp.name} × 本命${hit.np.name}（誤差 ${hit.asp.orb}°）
+              </h4>
+              <p>流年${hit.tp.name}位於${hit.tp.sign.name}，與你的本命${hit.np.name}形成「${hit.asp.vibe}」，是近期在相關領域做出回應的重要星象提示。</p>
+            </div>
+          `).join('');
+        }
+
+        const ageAtTransit = calcAgeBetweenDates(currentChart.birth_date, transitDate);
+        const activeMilestones = (typeof ageAtTransit === 'number')
+          ? LIFE_CYCLE_MILESTONES.filter(m => ageAtTransit >= m.minAge - 1 && ageAtTransit <= m.maxAge + 1)
+          : [];
+
+        const cycleHtml = `
+          <div class="reading-card transit-card">
+            <h4>⏳ 生命週期檢視（${esc(currentChart.profile_name)} 於 ${transitDate} 約 ${ageAtTransit ?? '—'} 歲）</h4>
+            ${activeMilestones.length > 0
+              ? activeMilestones.map(m => `<p style="margin-bottom:6px;"><strong style="color:var(--gold);">【${m.title}】</strong>${m.desc}</p>`).join('')
+              : `<p>目前年齡未落在 29–30 土星回歸、36–41 冥冥尅、40–43 海海尅、42–44 天天衝或 43–45 土土衝等主要關鍵週期區間內，可聚焦當下流年推運與日常節奏校準。</p>`
+            }
+          </div>
+          ${TRANSIT_FIVE_GUIDES.map(g => {
+            const tpObj = transit.planets.find(p => p.key === g.key);
+            const hNum = tpObj ? natal.getHouseForLongitude(tpObj.lon) : 1;
+            const posText = tpObj ? `${tpObj.sign.name} ${tpObj.degText}・進本命第 ${hNum} 宮` : '';
+            return `
+              <div class="reading-card transit-card">
+                <h4>${getIconHtml(g.key, g.symbol, 22)}<span>${g.name}（${posText}）</span></h4>
+                <p><span class="aspect-badge aspect-harmonious">軟相位</span>${g.soft}</p>
+                <p style="margin-top:4px;"><span class="aspect-badge aspect-challenging">硬相位</span>${g.hard}</p>
+              </div>
+            `;
+          }).join('')}
+        `;
+        document.getElementById('transitCycleCards').innerHTML = cycleHtml;
+
+        document.getElementById('transitPlanetList').innerHTML = transitAllPlanets.map(tp => {
+          const natalHouse = natal.getHouseForLongitude(tp.lon);
+          return buildPlanetRowWithHouseDrawer(tp, true, natalHouse);
+        }).join('');
+
+        const topHitLines = aspectHits.slice(0, 3).map(h =>
+          `• 流年${h.tp.name} ${h.asp.name} 本命${h.np.name}（${h.asp.vibe}）`
+        ).join('\n') || '• 整體星象平穩過渡，適合穩步推進既有計畫';
+
+        const milestoneLine = activeMilestones.length > 0
+          ? `生命週期提醒：${activeMilestones.map(m => m.title).join('、')}\n`
+          : '';
+
+        lastAstroShareSummary =
+          `【✦ 星語占卜 ✦ 流年運勢報告】\n` +
+          `對象：${currentChart.profile_name}（${ageAtTransit ?? '—'}歲）｜日期：${transitDate}\n` +
+          milestoneLine +
+          `♃ 流木進第 ${natal.getHouseForLongitude(transit.planets[5].lon)} 宮｜♄ 流土進第 ${natal.getHouseForLongitude(transit.planets[6].lon)} 宮\n` +
+          `重點流年相位：\n${topHitLines}`;
+      }
+    }
+
+    // =========================================================================
+    // 【模組四：星際戀人計分（木／土／天／海／冥）與雙人配對合盤】
+    // =========================================================================
+    let lastLoveShareSummary = '';
+
+    function getChartTz(chart) {
+      return (chart && chart.chart_data && typeof chart.chart_data.tz === 'number') ? chart.chart_data.tz : 8;
+    }
+
+    function scoreAstroLovers(chartObj) {
+      const pByKey = Object.fromEntries(chartObj.planets.map(p => [p.key, p]));
+      const h5Sign = chartObj.cusps[4] !== undefined ? ZODIAC_SIGNS[Math.floor(chartObj.cusps[4] / 30)] : null;
+      const ascSign = chartObj.asc.sign;
+      const dscSign = ZODIAC_SIGNS[Math.floor(norm360(chartObj.asc.lon + 180) / 30)];
+
+      const scores = [
+        { key: 'JUPITER', name: '木星戀人', symbol: '♃', pts: 0, reasons: [], summary: '視愛情為探索、旅程、自由與視野擴張，重視共同成長與開放空間。' },
+        { key: 'SATURN',  name: '土星戀人', symbol: '♄', pts: 0, reasons: [], summary: '重視責任、承諾、基礎與現實界線，情感偏向深厚與長遠承擔。' },
+        { key: 'URANUS',  name: '天王星戀人', symbol: '♅', pts: 0, reasons: [], summary: '感情不走傳統框架，渴望獨立、新鮮感與打破世俗界線的連結。' },
+        { key: 'NEPTUNE', name: '海王星戀人', symbol: '♆', pts: 0, reasons: [], summary: '浪漫理想化、靈魂共鳴與慈悲付出，需留意現實落差與界線模糊。' },
+        { key: 'PLUTO',   name: '冥王星戀人', symbol: '♇', pts: 0, reasons: [], summary: '情感濃烈深沉、追求靈魂轉化與深度信任，需留意佔有與掌控張力。' }
+      ];
+      const map = Object.fromEntries(scores.map(s => [s.key, s]));
+
+      function addScore(loverKey, val, label) {
+        map[loverKey].pts += val;
+        map[loverKey].reasons.push(`${label}(+${val})`);
+      }
+
+      if (ascSign.key === 'SAGITTARIUS' || h5Sign?.key === 'SAGITTARIUS' || pByKey.VENUS.sign.key === 'SAGITTARIUS' || pByKey.VENUS.house === 9) {
+        addScore('JUPITER', 1, '木星/射手/九宮特質');
+      }
+      if (dscSign.key === 'LEO' && calcAspectBetween(norm360(chartObj.asc.lon + 180), pByKey.JUPITER.lon, 6)) {
+        addScore('JUPITER', 0.5, '下降六合木星');
+      }
+      if (calcAspectBetween(chartObj.asc.lon, pByKey.JUPITER.lon, 6)) {
+        addScore('JUPITER', 1, '上升木星相位');
+      }
+
+      if (pByKey.SATURN.house === 7 || pByKey.MOON.sign.key === 'CAPRICORN' || pByKey.SATURN.sign.key === 'CAPRICORN') {
+        addScore('SATURN', 1, '土星/摩羯/七宮連結');
+      }
+      if ([1, 4, 7, 10].includes(pByKey.SATURN.house)) {
+        addScore('SATURN', 0.5, `土星落${pByKey.SATURN.house}宮`);
+      }
+
+      if (ascSign.key === 'AQUARIUS' || pByKey.VENUS.sign.key === 'AQUARIUS' || [5, 7, 8].includes(pByKey.URANUS.house)) {
+        addScore('URANUS', 1, '天王/水瓶/戀愛宮位');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.URANUS.lon, 7)) {
+        addScore('URANUS', 1, '金星天王星相位');
+      }
+      if (calcAspectBetween(chartObj.asc.lon, pByKey.URANUS.lon, 6)) {
+        addScore('URANUS', 0.5, '上升天王星相位');
+      }
+
+      if ([12, 5, 7].includes(pByKey.NEPTUNE.house) || pByKey.VENUS.sign.key === 'PISCES' || pByKey.MOON.sign.key === 'PISCES') {
+        addScore('NEPTUNE', 1, '海王/雙魚/十二宮連結');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.NEPTUNE.lon, 7) || calcAspectBetween(pByKey.SUN.lon, pByKey.NEPTUNE.lon, 6)) {
+        addScore('NEPTUNE', 1, '金星/太陽海王相位');
+      }
+
+      if (pByKey.VENUS.sign.key === 'SCORPIO' || [5, 7, 8].includes(pByKey.PLUTO.house)) {
+        addScore('PLUTO', 1, '冥王/天蠍/慾望宮位');
+      }
+      if (calcAspectBetween(pByKey.VENUS.lon, pByKey.PLUTO.lon, 7)) {
+        addScore('PLUTO', 1, '金星冥王星相位');
+      }
+      if (calcAspectBetween(pByKey.MARS.lon, pByKey.PLUTO.lon, 7)) {
+        addScore('PLUTO', 1, '火星冥王星相位');
+      }
+
+      scores.forEach(s => {
+        if (s.pts === 0) {
+          s.pts = 0.5;
+          s.reasons.push('基礎背景能量(+0.5)');
+        }
+      });
+
+      return scores.sort((a, b) => b.pts - a.pts);
+    }
+
+    function renderLoveAndSynastry() {
+      if (!currentChart) return;
+      document.getElementById('lovePrimaryName').textContent = `${currentChart.profile_name}（${currentChart.birth_date}）`;
+
+      const chartA = computeAstrologyChart(
+        currentChart.birth_date,
+        String(currentChart.birth_time).slice(0, 5),
+        Number(currentChart.latitude),
+        Number(currentChart.longitude),
+        getChartTz(currentChart)
+      );
+
+      const scored = scoreAstroLovers(chartA);
+      const topScore = scored[0].pts;
+
+      document.getElementById('loverScoreGrid').innerHTML = scored.map(item => `
+        <div class="lover-box ${item.pts === topScore ? 'top-lover' : ''}">
+          <div>${getIconHtml(item.key, item.symbol, 28)}</div>
+          <div class="lover-name">${item.name}</div>
+          <div class="lover-pts">${item.pts} 分</div>
+          <div class="lover-reasons">${item.reasons.slice(0, 2).join('、')}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('loverTopReadings').innerHTML = scored.slice(0, 2).map(item => `
+        <div class="reading-card love-card">
+          <h4>${getIconHtml(item.key, item.symbol, 22)}<span>主導傾向：${item.name}（${item.pts} 分）</span></h4>
+          <p>${item.summary}</p>
+        </div>
+      `).join('');
+
+      const partnerSel = document.getElementById('partnerChartSelect');
+      const prevVal = partnerSel.value;
+      partnerSel.innerHTML = savedCharts.map((c, idx) =>
+        `<option value="${idx}">${esc(c.profile_name)}（${esc(c.birth_date)}）</option>`
+      ).join('');
+      if (prevVal && savedCharts[parseInt(prevVal, 10)]) {
+        partnerSel.value = prevVal;
+      } else if (savedCharts.length > 1) {
+        const otherIdx = savedCharts.findIndex(c => c.id !== currentChart.id);
+        if (otherIdx >= 0) partnerSel.value = otherIdx;
+      }
+
+      const partnerObj = savedCharts[parseInt(partnerSel.value, 10)] || currentChart;
+      const chartB = computeAstrologyChart(
+        partnerObj.birth_date,
+        String(partnerObj.birth_time).slice(0, 5),
+        Number(partnerObj.latitude),
+        Number(partnerObj.longitude),
+        getChartTz(partnerObj)
+      );
+
+      const keyPlanetsA = chartA.planets.slice(0, 11);
+      const keyPlanetsB = chartB.planets.slice(0, 11);
+      const synastryHits = [];
+
+      keyPlanetsA.forEach(pa => {
+        keyPlanetsB.forEach(pb => {
+          const asp = calcAspectBetween(pa.lon, pb.lon, 3.5);
+          if (asp) {
+            synastryHits.push({ pa, pb, asp });
+          }
+        });
+      });
+      synastryHits.sort((a, b) => parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
+
+      const nodeHits = [];
+      const nodeA = chartA.planets.find(p => p.key === 'NODE');
+      const nodeB = chartB.planets.find(p => p.key === 'NODE');
+      if (nodeA && calcAspectBetween(nodeA.lon, chartB.asc.lon, 4)) {
+        nodeHits.push(`${esc(currentChart.profile_name)} 北交點壓近 ${esc(partnerObj.profile_name)} 上升／下降軸線，互動容易有強烈的宿命感與成長功課。`);
+      }
+      if (nodeB && calcAspectBetween(nodeB.lon, chartA.asc.lon, 4)) {
+        nodeHits.push(`${esc(partnerObj.profile_name)} 北交點壓近 ${esc(currentChart.profile_name)} 上升／下降軸線，雙方在彼此生命方向上具有牽引作用。`);
+      }
+
+      const venusInBHouse = chartB.getHouseForLongitude(chartA.planets[3].lon);
+      const marsInBHouse = chartB.getHouseForLongitude(chartA.planets[4].lon);
+      const sunInBHouse = chartB.getHouseForLongitude(chartA.planets[0].lon);
+
+      const synastryHtml = `
+        <div class="reading-card love-card">
+          <h4>🔮 飛入宮位與前世因緣線索（${esc(currentChart.profile_name)} → ${esc(partnerObj.profile_name)}）</h4>
+          <p>• 金星飛入對方第 ${venusInBHouse} 宮、火星飛入第 ${marsInBHouse} 宮、太陽飛入第 ${sunInBHouse} 宮（1/5/7/8 宮強化吸引力與關係投入，12 宮則帶隱密或前世連結感）。</p>
+          ${nodeHits.length > 0 ? nodeHits.map(t => `<p style="margin-top:4px;">• ${t}</p>`).join('') : '<p style="margin-top:4px;">• 交點與軸線無精準重疊，重點看雙方日、月、金、火、土、冥的互動角度。</p>'}
+        </div>
+        ${synastryHits.slice(0, 6).map(h => `
+          <div class="reading-card love-card">
+            <h4>
+              <span class="aspect-badge aspect-${h.asp.type}">${h.asp.name}</span>
+              ${esc(currentChart.profile_name)} ${h.pa.name} × ${esc(partnerObj.profile_name)} ${h.pb.name}（誤差 ${h.asp.orb}°）
+            </h4>
+            <p>${h.asp.vibe}；合盤中 120°／60° 帶來順暢共鳴，90°／180° 則凸顯需要磨合與學習的差異點。</p>
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('synastryResults').innerHTML = synastryHtml;
+
+      const topTwoText = scored.slice(0, 2).map(s => `${s.name}(${s.pts}分)`).join('、');
+      const topSynText = synastryHits.slice(0, 3).map(h => `• ${h.pa.name} ${h.asp.name} ${h.pb.name}`).join('\n') || '• 互動相位平穩，重在日常溝通與宮位落點';
+
+      lastLoveShareSummary =
+        `【✦ 星語占卜 ✦ 星際戀人與雙人合盤】\n` +
+        `分析對象：${currentChart.profile_name}｜前二傾向：${topTwoText}\n` +
+        `配對對象：${partnerObj.profile_name}（金入${venusInBHouse}宮／火入${marsInBHouse}宮）\n` +
+        `重點互動相位：\n${topSynText}`;
+    }
+
+    // =========================================================================
+    // 【模組二：占星骰子資料與邏輯】
+    // =========================================================================
+    const DICE_PLANETS = [
+      { key: 'SUN', name: '太陽', symbol: '☉', desc: '核心目標、自我意志、顯化與舞台焦點。' },
+      { key: 'MOON', name: '月亮', symbol: '☽', desc: '內在情緒、安全感需求、直覺反應與日常習慣。' },
+      { key: 'MERCURY', name: '水星', symbol: '☿', desc: '溝通表達、資訊傳遞、思考邏輯與短期協調。' },
+      { key: 'VENUS', name: '金星', symbol: '♀', desc: '情感和諧、價值吸引、美感偏好與合作利益。' },
+      { key: 'MARS', name: '火星', symbol: '♂', desc: '行動衝勁、決斷執行、競爭突破與能量釋放。' },
+      { key: 'JUPITER', name: '木星', symbol: '♃', desc: '幸運擴張、貴人機遇、樂觀信念與視野提升。' },
+      { key: 'SATURN', name: '土星', symbol: '♄', desc: '現實考驗、責任結構、時間累積與界限規範。' },
+      { key: 'URANUS', name: '天王星', symbol: '♅', desc: '突發轉折、打破常規、獨立創新與意外驚喜。' },
+      { key: 'NEPTUNE', name: '海王星', symbol: '♆', desc: '靈感直覺、理想憧憬、模糊消融與身心沉澱。' },
+      { key: 'PLUTO', name: '冥王星', symbol: '♇', desc: '深度轉化、徹底重塑、執著洞察與核心權力。' },
+      { key: 'NORTH_NODE', name: '北交點', symbol: '☊', desc: '未來成長方向、靈魂課題與值得跨出的新領域。' },
+      { key: 'SOUTH_NODE', name: '南交點', symbol: '☋', desc: '過往慣性模式、熟悉舒適圈與需要釋放的包袱。' },
+      { key: 'CHIRON', name: '凱龍星', symbol: '⚷', desc: '內在敏感痛點的覺察、自我療癒與轉化為助人智慧的契機。' }
+    ];
+
+    const DICE_HOUSES = [
+      { num: 'Ⅰ', name: '第 1 宮（命宮）', desc: '事件直接取決於你自身的態度、行動力與第一線表現。' },
+      { num: 'Ⅱ', name: '第 2 宮（財帛宮）', desc: '聚焦於實際收益、財務資源、個人價值與物質穩定度。' },
+      { num: 'Ⅲ', name: '第 3 宮（兄弟宮）', desc: '關鍵在於訊息溝通、文書往來、學習調整與周邊人際互動。' },
+      { num: 'Ⅳ', name: '第 4 宮（田宅宮）', desc: '核心連結家庭家人、居住環境、內心安全感與根基建立。' },
+      { num: 'Ⅴ', name: '第 5 宮（子女宮）', desc: '涉及戀愛桃花、創意才華、個人表現與享受當下的熱情。' },
+      { num: 'Ⅵ', name: '第 6 宮（奴僕宮）', desc: '落實在日常工作細節、職場分工、執行效率與身心健康。' },
+      { num: 'Ⅶ', name: '第 7 宮（夫妻宮）', desc: '重點在於一對一關係、合作夥伴、客戶對象與雙方協議。' },
+      { num: 'Ⅷ', name: '第 8 宮（疾厄宮）', desc: '牽動深層信任、資源整合、投資偏財與心理層面的轉化。' },
+      { num: 'Ⅸ', name: '第 9 宮（遷移宮）', desc: '指向長遠規劃、進修深造、跨界發展或遠行外部機會。' },
+      { num: 'Ⅹ', name: '第 10 宮（官祿宮）', desc: '攸關事業成就、上司評價、公開名聲與長遠職涯目標。' },
+      { num: 'Ⅺ', name: '第 11 宮（福德宮）', desc: '與團隊社群、朋友人脈、共同願景及未來計畫息息相關。' },
+      { num: 'Ⅻ', name: '第 12 宮（玄秘宮）', desc: '適合幕後籌備、靜心觀察、釋放壓力或處理隱藏未明之事。' }
+    ];
+
+    let lastDiceResult = null;
+
+    function rollAstroDice() {
+      const btn = document.getElementById('rollBtn');
+      const diceEls = ['die-planet', 'die-sign', 'die-house'].map(id => document.getElementById(id));
+      btn.disabled = true;
+      diceEls.forEach(el => el.classList.add('rolling'));
+
+      setTimeout(() => {
+        diceEls.forEach(el => el.classList.remove('rolling'));
+        btn.disabled = false;
+
+        const p = DICE_PLANETS[Math.floor(Math.random() * DICE_PLANETS.length)];
+        const s = ZODIAC_SIGNS[Math.floor(Math.random() * ZODIAC_SIGNS.length)];
+        const h = DICE_HOUSES[Math.floor(Math.random() * DICE_HOUSES.length)];
+
+        document.getElementById('sym-planet').innerHTML = getIconHtml(p.key, p.symbol, 46);
+        document.getElementById('name-planet').textContent = p.name;
+        document.getElementById('sym-sign').innerHTML = getIconHtml(s.key, s.symbol, 46);
+        document.getElementById('name-sign').textContent = s.name;
+        document.getElementById('sym-house').textContent = h.num;
+        document.getElementById('name-house').textContent = h.name;
+
+        const q = document.getElementById('diceQuestion').value.trim();
+        lastDiceResult = { question: q, planet: p, sign: s, house: h };
+
+        document.getElementById('diceReadings').innerHTML = `
+          <div class="reading-card">
+            <h4>${getIconHtml(p.key, p.symbol, 24)}<span>行星能量：${p.name}</span></h4>
+            <p>${p.desc}</p>
+          </div>
+          <div class="reading-card">
+            <h4>${getIconHtml(s.key, s.symbol, 24)}<span>表現方式：${s.name}</span></h4>
+            <p>事情將以「${s.trait}」的方式呈現與推進。</p>
+          </div>
+          <div class="reading-card">
+            <h4><span>${h.num} 發生領域：${h.name}</span></h4>
+            <p>${h.desc}</p>
+          </div>
+        `;
+        document.getElementById('diceResultBox').classList.remove('hidden');
+      }, 650);
+    }
+
+    // =========================================================================
+    // 【模組三：多牌卡占卜室 (v3.1) — Lightbox 大圖＋講義深度解讀＋實戰牌陣】
+    // =========================================================================
+    const MAJOR_ARCANA = [
+      { id: 0, name: '愚者', icon: '🃏', is_major: true, up: '純真起點、勇敢冒險、無畏探索新旅程', rev: '盲目衝動、缺乏規劃、過度天真' },
+      { id: 1, name: '魔術師', icon: '🪄', is_major: true, up: '資源齊備、主動創造、掌握溝通與行動主動權', rev: '能力分散、猶豫未決、溝通誤導' },
+      { id: 2, name: '女祭司', icon: '🌙', is_major: true, up: '靜心直覺、內在智慧、觀察局勢而不急於表態', rev: '情緒壓抑、過度多疑、忽略內心聲音' },
+      { id: 3, name: '皇后', icon: '👑', is_major: true, up: '豐盛滋養、創造力綻放、關係和諧與享受成果', rev: '過度依賴、停滯怠惰、感情索求無度' },
+      { id: 4, name: '皇帝', icon: '🏛️', is_major: true, up: '建立秩序、理性決策、穩定掌控與責任擔當', rev: '過度控制、固執己見、缺乏彈性' },
+      { id: 5, name: '教皇', icon: '🔑', is_major: true, up: '遵循正統、貴人指點、制度規範與精神傳承', rev: '打破傳統、思想受限、盲從教條' },
+      { id: 6, name: '戀人', icon: '💞', is_major: true, up: '真誠契合、重要選擇、價值觀一致的合作夥伴', rev: '關係失衡、猶豫不決、價值觀分歧' },
+      { id: 7, name: '戰車', icon: '🛡️', is_major: true, up: '意志堅定、克服阻力、快速推進並贏得勝利', rev: '方向失控、急躁冒進、內在衝突' },
+      { id: 8, name: '力量', icon: '🦁', is_major: true, up: '以柔克剛、內在勇氣、耐心馴服困境與自信', rev: '自我懷疑、失去耐心、情緒失控' },
+      { id: 9, name: '隱者', icon: '🕯️', is_major: true, up: '獨處沉思、尋求真相、階段性退居幕後整理', rev: '孤立封閉、逃避現實、過度鑽牛角尖' },
+      { id: 10, name: '命運之輪', icon: '🎡', is_major: true, up: '契機轉動、順勢而為、好運循環與關鍵轉折', rev: '時機未到、抗拒改變、重複舊有循環' },
+      { id: 11, name: '正義', icon: '⚖️', is_major: true, up: '公平裁決、因果平衡、理性評估與契約落實', rev: '偏頗失衡、逃避責任、標準不一' },
+      { id: 12, name: '倒吊人', icon: '⏳', is_major: true, up: '換位思考、暫時等待、以退為進的視角轉換', rev: '無謂犧牲、僵持停滯、不願放手' },
+      { id: 13, name: '死神', icon: '🦋', is_major: true, up: '徹底結束舊局、斷捨離、迎接全新階段重生', rev: '抗拒告別、拖延轉型、執著於過去' },
+      { id: 14, name: '節制', icon: '🏺', is_major: true, up: '協調融合、循序漸進、身心平衡與耐心溝通', rev: '失衡極端、缺乏節制、溝通步調不一' },
+      { id: 15, name: '惡魔', icon: '⛓️', is_major: true, up: '強烈渴望、物質誘惑、看清束縛自己的執念', rev: '掙脫枷鎖、覺醒獨立、擺脫不良依賴' },
+      { id: 16, name: '高塔', icon: '⚡', is_major: true, up: '突發劇變、打破假象、重建更穩固的基礎', rev: '勉強維持現狀、延遲危機、內部震盪' },
+      { id: 17, name: '星星', icon: '⭐', is_major: true, up: '希望療癒、靈感湧現、平靜信任未來方向', rev: '信心動搖、期待落空、過度理想化' },
+      { id: 18, name: '月亮', icon: '🌊', is_major: true, up: '潛意識浮現、敏銳直覺、在迷霧中保持覺察', rev: '迷霧漸散、真相浮現、釋放內心不安' },
+      { id: 19, name: '太陽', icon: '☀️', is_major: true, up: '光明成功、坦率活力、清晰明確的好消息', rev: '短暫陰霾、過度樂觀、能量略顯疲乏' },
+      { id: 20, name: '審判', icon: '📯', is_major: true, up: '關鍵覺醒、過去努力獲得回應、做出明確決定', rev: '猶豫逃避、自我批判、錯失召喚時機' },
+      { id: 21, name: '世界', icon: '🌍', is_major: true, up: '圓滿達成、階段整合、跨越門檻邁向新高度', rev: '尚差臨門一腳、未竟全功、缺乏收尾' }
+    ];
+
+    const SUITS = [
+      { key: 'WANDS', name: '權杖', icon: '🔥', domain: '行動熱情與事業推進' },
+      { key: 'CUPS', name: '聖杯', icon: '🏆', domain: '情感交流與內心感受' },
+      { key: 'SWORDS', name: '寶劍', icon: '⚔️', domain: '思維決斷與溝通挑戰' },
+      { key: 'PENTACLES', name: '錢幣', icon: '🪙', domain: '務實財務與工作成果' }
+    ];
+
+    const RANKS = [
+      { r: '王牌', up: '全新機會與能量萌芽', rev: '延遲啟動或資源分散' },
+      { r: '二', up: '平衡選擇與初步規劃', rev: '猶豫不決或協調失衡' },
+      { r: '三', up: '團隊合作與階段擴展', rev: '步調不一或溝通阻礙' },
+      { r: '四', up: '穩固基礎與暫時休憩', rev: '過度保守或僵化停滯' },
+      { r: '五', up: '競爭磨合與調整考驗', rev: '衝突緩和與走出低潮' },
+      { r: '六', up: '順暢推進與和諧回饋', rev: '付出與回報暫時失衡' },
+      { r: '七', up: '堅持立場與策略評估', rev: '防備過重或方向動搖' },
+      { r: '八', up: '專注投入與快速進展', rev: '重複內耗或進度受阻' },
+      { r: '九', up: '接近成熟與獨立自信', rev: '壓力緊繃或過度防禦' },
+      { r: '十', up: '圓滿收成與責任承擔', rev: '負擔過重或需要釋放' },
+      { r: '侍者', up: '好奇學習與新消息傳來', rev: '經驗不足或訊息延誤' },
+      { r: '騎士', up: '積極奔赴與明確行動力', rev: '衝動魯莽或方向偏離' },
+      { r: '皇后', up: '成熟滋養與穩定掌控力', rev: '情緒波動或過度操心' },
+      { r: '國王', up: '專業領導與全局決策力', rev: '固執專斷或失去彈性' }
+    ];
+
+    const FULL_TAROT_DECK = [
+      ...MAJOR_ARCANA.map(c => ({
+        deck_id: 'waite',
+        card_id: c.id,
+        name: c.name,
+        name_en: '',
+        category: '大阿爾克那',
+        is_major: true,
+        icon: c.icon,
+        core_meaning: c.up,
+        reversed_meaning: c.rev,
+        details: null
+      })),
+      ...SUITS.flatMap((s, sIdx) =>
+        RANKS.map((rk, rIdx) => ({
+          deck_id: 'waite',
+          card_id: 22 + sIdx * 14 + rIdx,
+          name: `${s.name}${rk.r}`,
+          name_en: '',
+          category: s.name,
+          is_major: false,
+          icon: s.icon,
+          core_meaning: `在「${s.domain}」層面展現${rk.up}。`,
+          reversed_meaning: `在「${s.domain}」層面需留意${rk.rev}。`,
+          details: null
+        }))
+      )
+    ];
+
+    // 6 副牌卡擴充架構設定（目前啟用 osho_zen 與 waite，其餘預留擴充）
+    const DECK_CONFIGS = [
+      {
+        id: 'osho_zen',
+        label: '🧘 奧修禪塔羅',
+        badge: '79 張實圖・無逆位',
+        desc: '聚焦當下覺察與內在禪意（含工作／感情／健康解讀）',
+        enabled: true,
+        allowReversed: false,
+        defaultSymbol: '🪷',
+        spreads: [
+          {
+            id: 'osho_1',
+            name: '單張洞見（1 張・今日覺察）',
+            count: 1,
+            positions: ['當下核心洞見'],
+            ratioMode: null
+          },
+          {
+            id: 'osho_4',
+            name: '能量流向（4 張・現況與流動）',
+            count: 4,
+            positions: ['現況能量', '內在阻礙', '覺察建議', '流動方向'],
+            ratioMode: null
+          },
+          {
+            id: 'osho_5_rel',
+            name: '關係牌陣（5 張・含主牌比例）',
+            count: 5,
+            positions: ['我的狀態', '對方狀態', '關係現況', '共同課題', '未來走向'],
+            ratioMode: 'standard'
+          },
+          {
+            id: 'osho_5_prob',
+            name: '問題牌陣（5 張・含主牌比例）',
+            count: 5,
+            positions: ['問題核心', '隱藏因素', '內在資源', '行動建議', '可能結果'],
+            ratioMode: 'standard'
+          }
+        ]
+      },
+      {
+        id: 'waite',
+        label: '🃏 偉特塔羅',
+        badge: '78 張實圖・正逆位',
+        desc: '經典偉特講義全副牌庫，支援正逆位與實戰牌陣',
+        enabled: true,
+        allowReversed: true,
+        defaultSymbol: '🃏',
+        spreads: [
+          {
+            id: 'waite_1',
+            name: '單張指引（1 張・今日運勢 / 抉擇）',
+            count: 1,
+            positions: ['核心指引'],
+            ratioMode: null
+          },
+          {
+            id: 'waite_3',
+            name: '聖三角牌陣（3 張・過去・現在・未來｜含主牌比例）',
+            count: 3,
+            positions: ['過去成因', '現在處境', '未來趨勢'],
+            ratioMode: 'triangle3'
+          },
+          {
+            id: 'waite_4',
+            name: '四元素陣（4 張・現況・行動・阻力・結果）',
+            count: 4,
+            positions: ['現況核心', '建議行動', '潛在阻力', '最終結果'],
+            ratioMode: null
+          },
+          {
+            id: 'waite_7_mirror',
+            name: '鏡子牌陣（7 張・雙方看法與關係期望）',
+            count: 7,
+            positions: ['我對對方的看法', '對方對我的看法', '我對關係的看法', '對方對關係的看法', '我期望的未來', '對方期望的未來', '關係建議'],
+            ratioMode: 'highlight'
+          },
+          {
+            id: 'waite_7_choice',
+            name: '二擇一牌陣（7 張・選擇 A/B 狀態與結果）',
+            count: 7,
+            positions: ['自己的狀態', '選擇 A 的狀態', '選擇 B 的狀態', '選擇 A 的結果', '選擇 B 的結果', '對方／環境狀態', '綜合建議'],
+            ratioMode: 'highlight'
+          },
+          {
+            id: 'waite_8_prob',
+            name: '機率測算牌陣（8 張・愛／復合／曖昧／新工作 20%～100%）',
+            count: 8,
+            positions: ['問題核心', '內在狀況', '外在狀況', '實際狀況', '可能結果', '自己的狀態', '對方／目標狀態', '行動建議'],
+            ratioMode: 'prob5of8'
+          }
+        ]
+      },
+      { id: 'lenormand', label: '🕊️ 雷諾曼', badge: '即將推出', enabled: false },
+      { id: 'angel', label: '👼 守護天使卡', badge: '即將推出', enabled: false },
+      { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false },
+      { id: 'erotic_art', label: '🌹 情色藝術塔羅', badge: '即將推出', enabled: false }
+    ];
+
+    let currentDeckId = 'osho_zen';
+    const deckCardsCache = {};
+    let lastTarotResult = null;
+
+    function getCurrentDeckConfig() {
+      return DECK_CONFIGS.find(d => d.id === currentDeckId) || DECK_CONFIGS[0];
+    }
+
+    function initMultiDeckRoom() {
+      renderDeckSwitcher();
+      selectDeck(currentDeckId);
+    }
+
+    function renderDeckSwitcher() {
+      const el = document.getElementById('deckSwitcher');
+      if (!el) return;
+      el.innerHTML = DECK_CONFIGS.map(d => {
+        if (!d.enabled) {
+          return `<button class="deck-btn coming-soon" onclick="showToast('${d.label} 牌庫建置中，敬請期待 ✨')">${d.label}（預定）</button>`;
+        }
+        return `<button class="deck-btn ${d.id === currentDeckId ? 'active' : ''}" onclick="selectDeck('${d.id}')">${d.label}</button>`;
+      }).join('');
+    }
+
+    function selectDeck(deckId) {
+      const cfg = DECK_CONFIGS.find(d => d.id === deckId && d.enabled);
+      if (!cfg) return;
+      currentDeckId = deckId;
+      renderDeckSwitcher();
+
+      document.getElementById('deckMetaBar').innerHTML = `
+        <span><strong style="color:var(--gold);">${cfg.label}</strong> · ${cfg.desc}</span>
+        <span style="color:var(--cyan); font-weight:600;">${cfg.badge}</span>
+      `;
+
+      const spreadSel = document.getElementById('tarotSpread');
+      spreadSel.innerHTML = cfg.spreads.map((sp, idx) =>
+        `<option value="${sp.id}" ${idx === 0 ? 'selected' : ''}>${sp.name}</option>`
+      ).join('');
+
+      document.getElementById('tarotGrid').innerHTML = '';
+      document.getElementById('tarotResultBox').classList.add('hidden');
+      lastTarotResult = null;
+
+      // v3.2：「個性＆靈魂牌」只在偉特塔羅顯示，切換牌組時回到牌陣模式
+      document.getElementById('waiteSubTabs').classList.toggle('hidden', deckId !== 'waite');
+      setWaiteSubMode('spread');
+    }
+
+    async function fetchDeckCards(deckId) {
+      if (deckCardsCache[deckId] && deckCardsCache[deckId].length > 0) {
+        return deckCardsCache[deckId];
+      }
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('divination_cards')
+            .select('deck_id, card_id, name, name_en, category, is_major, icon, core_meaning, reversed_meaning, details')
+            .eq('deck_id', deckId)
+            .order('card_id', { ascending: true });
+
+          if (!error && data && data.length > 0) {
+            deckCardsCache[deckId] = data;
+            return data;
+          }
+        } catch (err) {
+          console.warn(`讀取 divination_cards (${deckId}) 失敗:`, err);
+        }
+      }
+
+      if (deckId === 'waite') {
+        deckCardsCache.waite = FULL_TAROT_DECK;
+        return FULL_TAROT_DECK;
+      }
+
+      return [];
+    }
+
+    function handleCardImgFallback(imgEl, fallbackSymbol) {
+      const wrap = imgEl && imgEl.parentElement;
+      if (!wrap) return;
+      const div = document.createElement('div');
+      div.className = 'tarot-art';
+      div.textContent = fallbackSymbol || '🃏';
+      wrap.replaceWith(div);
+    }
+
+    function renderCardVisualHtml(card, defaultSymbol) {
+      const iconVal = (card.icon || '').trim();
+      const isImagePath = /\.(png|jpe?g|webp|gif|svg)$/i.test(iconVal) || iconVal.startsWith('images/') || iconVal.startsWith('osho/') || iconVal.startsWith('waite/') || iconVal.startsWith('http');
+      if (isImagePath) {
+        const safeFallback = (defaultSymbol || '🪷').replace(/'/g, '');
+        return `
+          <div class="tarot-card-img-wrap">
+            <img src="${iconVal}" alt="${card.name}" class="tarot-card-img" loading="lazy" onerror="handleCardImgFallback(this, '${safeFallback}')" />
+          </div>
+        `;
+      }
+      return `<div class="tarot-art">${iconVal || defaultSymbol || '🃏'}</div>`;
+    }
+
+    function renderCardDetailsHtml(deckId, card) {
+      if (!card || !card.details || typeof card.details !== 'object') return '';
+      const d = card.details;
+      const rows = [];
+
+      if (deckId === 'osho_zen') {
+        if (d.work) rows.push(`<div class="osho-dim-row"><strong>💼 工作：</strong>${d.work}</div>`);
+        if (d.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${d.love}</div>`);
+        if (d.health) rows.push(`<div class="osho-dim-row"><strong>🌿 健康：</strong>${d.health}</div>`);
+      } else if (deckId === 'waite') {
+        if (d.astro) rows.push(`<div class="osho-dim-row"><strong>✨ 元素／占星：</strong>${d.astro}</div>`);
+        if (d.home) rows.push(`<div class="osho-dim-row"><strong>🏠 家庭：</strong>${d.home}</div>`);
+        if (d.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${d.love}</div>`);
+        if (d.work) rows.push(`<div class="osho-dim-row"><strong>💼 事業與金錢：</strong>${d.work}</div>`);
+        if (d.advice) rows.push(`<div class="osho-dim-row"><strong>💡 核心提醒：</strong>${d.advice}</div>`);
+      }
+
+      return rows.length > 0 ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
+    }
+
+    function buildMajorRatioBanner(spread, drawn) {
+      if (!spread.ratioMode) return null;
+
+      if (spread.ratioMode === 'triangle3') {
+        const majorCount = drawn.filter(d => Boolean(d.card.is_major)).length;
+        const pctMap = { 0: 0, 1: 30, 2: 60, 3: 100 };
+        const pct = pctMap[majorCount] ?? 0;
+        const insight = majorCount === 0
+          ? '未出現主牌，代表此事目前屬於日常過渡過程，可透過當下心態與行動靈活調整。'
+          : `聖三角主牌影響度達 ${pct}%，代表此事具有重要的階段意義與深層課題。`;
+        return {
+          summaryText: `主牌 ${majorCount}/3 張（${pct}% 影響）`,
+          html: `
+            <div class="major-ratio-banner">
+              <div class="major-ratio-title">✨ 聖三角主牌影響比例：${majorCount} / 3 張（${pct}%）</div>
+              <div style="color:#dce1f0;">${insight}</div>
+            </div>
+          `
+        };
+      }
+
+      if (spread.ratioMode === 'prob5of8') {
+        const coreFive = drawn.slice(0, 5);
+        const majorCount = coreFive.filter(d => Boolean(d.card.is_major)).length;
+        const pct = majorCount * 20;
+        const insight = majorCount === 0
+          ? '前 5 張核心位置未出現主牌（0%），代表目前緣分或機會尚未成熟，建議先觀望並參考第 8 張建議牌調整方向。'
+          : `前 5 張核心位置出現 ${majorCount} 張主牌，對應成功／發展機率約 ${pct}%（可搭配第 6～8 張雙方狀態與行動建議綜合解讀）。`;
+        return {
+          summaryText: `核心 5 張主牌 ${majorCount}/5（約 ${pct}% 機率）`,
+          html: `
+            <div class="major-ratio-banner">
+              <div class="major-ratio-title">🎯 機率測算（1～5 號位主牌比例）：${majorCount} / 5 張（${pct}%）</div>
+              <div style="color:#dce1f0;">${insight}</div>
+            </div>
+          `
+        };
+      }
+
+      if (spread.ratioMode === 'highlight') {
+        const majorItems = drawn.filter(d => Boolean(d.card.is_major));
+        const posNames = majorItems.map(d => `「${d.position}」`).join('、');
+        const insight = majorItems.length === 0
+          ? '主牌未出現在任何位置上，代表目前只是階段性的過渡過程，尚未定局。'
+          : `主牌落在 ${posNames}，代表這些位置對整件事的影響力最重，請優先聚焦解讀。`;
+        return {
+          summaryText: majorItems.length > 0 ? `主牌重點：${posNames}` : '無主牌（過渡過程）',
+          html: `
+            <div class="major-ratio-banner">
+              <div class="major-ratio-title">✨ 主牌影響位置檢視（共 ${majorItems.length} 張主牌）</div>
+              <div style="color:#dce1f0;">${insight}</div>
+            </div>
+          `
+        };
+      }
+
+      // standard (奧修 5 張關係／問題牌陣)
+      const total = drawn.length;
+      const majorCount = drawn.filter(d => Boolean(d.card.is_major)).length;
+      const pct = Math.round((majorCount / total) * 100);
+      let insight = '';
+      if (pct >= 60) {
+        insight = '主牌比例偏高（≥ 60%），代表此事牽動深層靈魂課題、重大轉折或命運級的覺察，建議放慢腳步深度看待。';
+      } else if (pct >= 40) {
+        insight = '主牌與副牌能量交織，既有內在核心課題的推動，也包含當下日常行動可調整的空間。';
+      } else {
+        insight = '以副牌日常能量為主，重點在於當下的心境轉換、具體溝通與務實行動調整。';
+      }
+      return {
+        summaryText: `主牌 ${majorCount}/${total} 張（${pct}%）`,
+        html: `
+          <div class="major-ratio-banner">
+            <div class="major-ratio-title">✨ 主牌影響比例：${majorCount} / ${total} 張（${pct}%）</div>
+            <div style="color:#dce1f0;">${insight}</div>
+          </div>
+        `
+      };
+    }
+
+    async function drawTarotCards() {
+      const cfg = getCurrentDeckConfig();
+      const spreadId = document.getElementById('tarotSpread').value;
+      const spread = cfg.spreads.find(s => s.id === spreadId) || cfg.spreads[0];
+      const question = document.getElementById('tarotQuestion').value.trim();
+      const btn = document.getElementById('drawTarotBtn');
+
+      btn.disabled = true;
+      btn.textContent = '洗牌並讀取牌庫中...';
+
+      try {
+        const cards = await fetchDeckCards(cfg.id);
+        if (!cards || cards.length < spread.count) {
+          showToast(`無法讀取「${cfg.label}」牌庫，請確認網路或 Supabase 資料表`);
+          return;
+        }
+
+        const deckCopy = [...cards];
+        for (let i = deckCopy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+        }
+
+        const drawn = deckCopy.slice(0, spread.count).map((card, idx) => ({
+          position: spread.positions[idx],
+          card,
+          isReversed: cfg.allowReversed ? (Math.random() < 0.45) : false
+        }));
+
+        // 偉特塔羅若使用內建備援且有 tarot_kb，補充自訂解讀
+        if (cfg.id === 'waite' && supabaseClient && cards === FULL_TAROT_DECK) {
+          try {
+            const ids = drawn.map(d => d.card.card_id);
+            const { data } = await supabaseClient
+              .from('tarot_kb')
+              .select('card_id, upright_meaning, reversed_meaning')
+              .in('card_id', ids);
+            if (data && data.length > 0) {
+              const map = Object.fromEntries(data.map(r => [r.card_id, r]));
+              drawn.forEach(d => {
+                if (map[d.card.card_id]) {
+                  d.card.core_meaning = map[d.card.card_id].upright_meaning || d.card.core_meaning;
+                  d.card.reversed_meaning = map[d.card.card_id].reversed_meaning || d.card.reversed_meaning;
+                }
+              });
+            }
+          } catch (e) {}
+        }
+
+        const ratioInfo = buildMajorRatioBanner(spread, drawn);
+
+        lastTarotResult = {
+          deckId: cfg.id,
+          deckLabel: cfg.label,
+          allowReversed: cfg.allowReversed,
+          spreadId: spread.id,
+          spreadName: spread.name,
+          question,
+          majorRatioText: ratioInfo ? ratioInfo.summaryText : '',
+          drawn
+        };
+
+        document.getElementById('tarotGrid').innerHTML = drawn.map((item, idx) => {
+          const isMajor = Boolean(item.card.is_major);
+          let pillHtml = '';
+          if (cfg.allowReversed) {
+            pillHtml = `<div class="tarot-orient">${item.isReversed ? '逆位' : '正位'}${isMajor ? '・主牌' : ''}</div>`;
+          } else if (isMajor) {
+            pillHtml = `<div class="tarot-orient major-pill">✦ 主牌</div>`;
+          } else if (item.card.category) {
+            pillHtml = `<div class="tarot-orient">${item.card.category}</div>`;
+          }
+
+          return `
+            <div class="tarot-card revealed ${item.isReversed ? 'reversed' : ''} ${isMajor ? 'is-major-card' : ''}" onclick="openCardLightbox(${idx})" title="點擊放大檢視完整解讀">
+              <div class="tarot-pos">${item.position}</div>
+              ${renderCardVisualHtml(item.card, cfg.defaultSymbol)}
+              <div class="tarot-title">${item.card.name}</div>
+              ${item.card.name_en ? `<div class="tarot-subtitle">${item.card.name_en}</div>` : ''}
+              ${pillHtml}
+              <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">🔍 點擊放大</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
+        document.getElementById('tarotMajorRatioBox').innerHTML = ratioInfo ? ratioInfo.html : '';
+
+        document.getElementById('tarotReadings').innerHTML = drawn.map(item => {
+          const c = item.card;
+          const orientTag = cfg.allowReversed
+            ? `（${item.isReversed ? '逆位' : '正位'}${c.is_major ? '・✦ 主牌' : ''}）`
+            : (c.is_major ? '（✦ 主牌）' : (c.category ? `（${c.category}）` : ''));
+          const mainText = (cfg.allowReversed && item.isReversed)
+            ? (c.reversed_meaning || c.core_meaning || '')
+            : (c.core_meaning || '');
+
+          return `
+            <div class="reading-card">
+              <h4>【${item.position}】${c.name}${orientTag}</h4>
+              <p>${mainText}</p>
+              ${renderCardDetailsHtml(cfg.id, c)}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tarotResultBox').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '洗牌並抽出牌卡';
+      }
+    }
+
+    function openCardLightbox(idx) {
+      if (!lastTarotResult || !lastTarotResult.drawn[idx]) return;
+      const item = lastTarotResult.drawn[idx];
+      const c = item.card;
+      const cfg = getCurrentDeckConfig();
+
+      document.getElementById('lightboxPosTitle').textContent = `【${item.position}】${lastTarotResult.deckLabel}`;
+
+      const iconVal = (c.icon || '').trim();
+      const isImagePath = /\.(png|jpe?g|webp|gif|svg)$/i.test(iconVal) || iconVal.startsWith('images/') || iconVal.startsWith('osho/') || iconVal.startsWith('waite/') || iconVal.startsWith('http');
+      const safeFallback = (cfg.defaultSymbol || '🪷').replace(/'/g, '');
+
+      document.getElementById('lightboxVisual').innerHTML = isImagePath
+        ? `
+          <div class="card-lightbox-img-wrap">
+            <img src="${iconVal}" alt="${c.name}" class="card-lightbox-img ${item.isReversed ? 'reversed' : ''}" onerror="handleCardImgFallback(this, '${safeFallback}')" />
+          </div>
+        `
+        : `<div class="tarot-art" style="font-size:4rem; ${item.isReversed ? 'transform:rotate(180deg);' : ''}">${iconVal || safeFallback}</div>`;
+
+      const orientTag = lastTarotResult.allowReversed
+        ? `（${item.isReversed ? '逆位' : '正位'}${c.is_major ? '・✦ 主牌' : ''}）`
+        : (c.is_major ? '（✦ 主牌）' : (c.category ? `（${c.category}）` : ''));
+
+      document.getElementById('lightboxCardName').textContent = `${c.name}${orientTag}`;
+      document.getElementById('lightboxCardSub').textContent = c.name_en || '';
+
+      const mainText = (lastTarotResult.allowReversed && item.isReversed)
+        ? (c.reversed_meaning || c.core_meaning || '')
+        : (c.core_meaning || '');
+
+      document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${renderCardDetailsHtml(lastTarotResult.deckId, c)}`;
+      document.getElementById('cardLightboxModal').classList.remove('hidden');
+    }
+
+    function closeCardLightbox() {
+      document.getElementById('cardLightboxModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCardLightbox();
+    });
+
+    // =========================================================================
+    // 【LINE 聊天室結果回傳（相容多牌卡格式）】
+    // =========================================================================
+    async function shareToLine(type) {
+      let text = '';
+      if (type === 'astro') {
+        text = lastAstroShareSummary;
+      } else if (type === 'love') {
+        text = lastLoveShareSummary;
+      } else if (type === 'dice' && lastDiceResult) {
+        const qLine = lastDiceResult.question ? `問題：${lastDiceResult.question}\n` : '';
+        text =
+          `【✦ 星語占卜 ✦ 占星骰子】\n` +
+          qLine +
+          `結果：${lastDiceResult.planet.symbol}${lastDiceResult.planet.name} ＋ ${lastDiceResult.sign.symbol}${lastDiceResult.sign.name} ＋ ${lastDiceResult.house.name}\n` +
+          `提示：${lastDiceResult.planet.desc}`;
+      } else if (type === 'tarot' && lastTarotResult) {
+        const qLine = lastTarotResult.question ? `問題：${lastTarotResult.question}\n` : '';
+        const ratioLine = lastTarotResult.majorRatioText ? `${lastTarotResult.majorRatioText}\n` : '';
+        const lines = lastTarotResult.drawn.map(d => {
+          const tag = lastTarotResult.allowReversed
+            ? `（${d.isReversed ? '逆位' : '正位'}）`
+            : (d.card.is_major ? '（主牌）' : '');
+          const meaning = (lastTarotResult.allowReversed && d.isReversed)
+            ? (d.card.reversed_meaning || d.card.core_meaning)
+            : d.card.core_meaning;
+          return `• ${d.position}：${d.card.name}${tag} — ${meaning}`;
+        }).join('\n');
+        text = `【✦ 星語占卜 ✦ ${lastTarotResult.deckLabel}】\n牌陣：${lastTarotResult.spreadName}\n${qLine}${ratioLine}${lines}`;
+      } else if (type === 'ps' && lastPsResult) {
+        const lines = lastPsResult.cards.map(c =>
+          `• ${c.role}：${c.id} ${c.name} — ${c.keyword}`
+        ).join('\n');
+        text =
+          `【✦ 星語占卜 ✦ 個性＆靈魂塔羅】\n` +
+          `生日：${lastPsResult.birthDate}\n` +
+          `計算：${lastPsResult.formulaText}\n` +
+          lines;
+      }
+
+      if (!text) return;
+
+      if (typeof liff !== 'undefined' && liff.isInClient()) {
+        try {
+          await liff.sendMessages([{ type: 'text', text }]);
+          showToast('已傳送占卜結果至 LINE 聊天室');
+        } catch (err) {
+          console.error(err);
+          showToast('傳送失敗，請確認已授權 chat_message.write');
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製占卜結果（在手機 LINE 開啟可直接發送）');
+        } catch (e) {
+          showToast('請在手機 LINE 中開啟以使用一鍵回傳');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 【模組五：靈魂占星學知識百科（Supabase astro_knowledge_base）】
+    // =========================================================================
+    const WIKI_CATEGORIES = [
+      { key: 'all', label: '全部' },
+      { key: 'core_rules', label: '解盤心法' },
+      { key: 'planets', label: '行星與虛點' },
+      { key: 'zodiac_elements', label: '星座與元素' },
+      { key: 'houses', label: '十二宮位' },
+      { key: 'aspect_patterns', label: '相位與格局' },
+      { key: 'transit_crises', label: '流年與危機' },
+      { key: 'topic_guides', label: '專題諮詢' },
+      { key: 'moon_electional', label: '月亮擇日' }
+    ];
+
+    const WIKI_FIELD_LABELS = {
+      key_points: '核心重點',
+      rules: '實戰規則',
+      quadrants: '四象限分布',
+      dispositor: '定位星法則',
+      planet_states: '行星狀態',
+      keywords: '關鍵字',
+      age_period: '對應年齡／週期',
+      aspect_rule: '相位與解讀法則',
+      retrograde_effect: '逆行影響',
+      points: '虛點與小行星',
+      modalities: '三種特質',
+      elements: '四元素特質',
+      opposite_signs: '對宮法則',
+      team_synergy: '團隊互補',
+      house_a: '對宮 A',
+      house_b: '對宮 B',
+      key_rules: '關鍵論斷',
+      evolution_rule: '相位演化階梯',
+      aspects: '相位容許度與特質',
+      patterns: '格局解析',
+      three_phases: '流年三階段',
+      general_rules: '流年總則',
+      cycles: '生命週期',
+      phenomena: '常見現象',
+      solutions: '破解心法',
+      retrogrades: '逆行避雷清單',
+      planet_symptoms: '行星對應病症',
+      aspect_warning: '相位警訊',
+      synastry_rules: '合盤規則',
+      midpoint_rules: '中點論與組合盤',
+      relocation: '地運占星（移居改運）',
+      astro_dice: '占星骰子規則',
+      lunar_cycle: '月亮週期與月空亡',
+      business_by_sign: '十二星座開業對照表'
+    };
+
+    let wikiCache = [];
+    let wikiLoaded = false;
+    let wikiActiveCat = 'all';
+    let wikiKeyword = '';
+
+    async function loadAstroWiki() {
+      if (wikiLoaded) return;
+      const listEl = document.getElementById('wikiCardList');
+      if (!supabaseClient) {
+        listEl.innerHTML = 'Supabase 尚未連線，無法載入百科。';
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('astro_knowledge_base')
+          .select('*')
+          .order('sort_order', { ascending: true });
+
+        if (error) throw error;
+        wikiCache = data || [];
+        wikiLoaded = true;
+        renderWikiCatTabs();
+        renderWikiCards();
+      } catch (err) {
+        console.error('載入占星百科失敗:', err);
+        listEl.innerHTML = '載入失敗，請稍後再試。';
+      }
+    }
+
+    function selectWikiCategory(catKey) {
+      wikiActiveCat = catKey;
+      renderWikiCatTabs();
+      renderWikiCards();
+    }
+
+    function onWikiSearchInput(val) {
+      wikiKeyword = val.trim().toLowerCase();
+      renderWikiCards();
+    }
+
+    function renderWikiCatTabs() {
+      const tabsEl = document.getElementById('wikiCatTabs');
+      tabsEl.innerHTML = WIKI_CATEGORIES.map(c => `
+        <button class="wiki-cat-btn ${c.key === wikiActiveCat ? 'active' : ''}" onclick="selectWikiCategory('${c.key}')">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function renderWikiMeta(meta) {
+      if (!meta || typeof meta !== 'object') return '';
+      const lines = [];
+      if (meta.gov_metaphor) lines.push(`部會比喻：${meta.gov_metaphor}`);
+      if (meta.cycle_per_sign) lines.push(`過宮週期：${meta.cycle_per_sign}`);
+      if (meta.transit_orb) lines.push(`流年容許度：${meta.transit_orb}`);
+      if (meta.dignity) {
+        const dStr = Object.entries(meta.dignity)
+          .filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
+          .map(([k, arr]) => `${k}（${arr.join('、')}）`)
+          .join(' ｜ ');
+        if (dStr) lines.push(`廟旺落陷：${dStr}`);
+      }
+      if (lines.length === 0) return '';
+      return `<div class="wiki-subbox" style="color:var(--gold); margin-top:10px;">${lines.join('<br>')}</div>`;
+    }
+
+    function renderWikiJsonContent(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return Object.entries(obj).map(([key, val]) => {
+        const label = WIKI_FIELD_LABELS[key] || key;
+        let innerHtml = '';
+
+        if (typeof val === 'string' || typeof val === 'number') {
+          innerHtml = `<div>${val}</div>`;
+        } else if (Array.isArray(val)) {
+          if (val.every(v => typeof v === 'string')) {
+            innerHtml = `<ul class="wiki-ul">${val.map(v => `<li>${v}</li>`).join('')}</ul>`;
+          } else {
+            innerHtml = val.map(item => {
+              if (typeof item !== 'object') return `<div>${item}</div>`;
+              const rows = Object.entries(item)
+                .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+                .join('<br>');
+              return `<div class="wiki-subbox">${rows}</div>`;
+            }).join('');
+          }
+        } else if (typeof val === 'object') {
+          const rows = Object.entries(val)
+            .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+            .join('<br>');
+          innerHtml = `<div class="wiki-subbox">${rows}</div>`;
+        }
+
+        return `
+          <div class="wiki-block">
+            <div class="wiki-block-title">${label}</div>
+            ${innerHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWikiCards() {
+      const listEl = document.getElementById('wikiCardList');
+      const countEl = document.getElementById('wikiCountBadge');
+
+      const filtered = wikiCache.filter(item => {
+        if (wikiActiveCat !== 'all' && item.category !== wikiActiveCat) return false;
+        if (!wikiKeyword) return true;
+        const haystack = [
+          item.title,
+          item.summary,
+          item.sub_category,
+          ...(item.tags || []),
+          JSON.stringify(item.content || {})
+        ].join(' ').toLowerCase();
+        return haystack.includes(wikiKeyword);
+      });
+
+      countEl.textContent = `共 ${filtered.length} 條`;
+      listEl.style.textAlign = 'left';
+      listEl.style.padding = '0';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">找不到符合「${esc(wikiKeyword)}」的百科條目。</div>`;
+        return;
+      }
+
+      let html = '';
+      let lastSub = '';
+      filtered.forEach(item => {
+        if (item.sub_category !== lastSub) {
+          html += `<div class="wiki-group-label">✦ ${item.sub_category}</div>`;
+          lastSub = item.sub_category;
+        }
+        const tagsHtml = (item.tags || []).map(t => `<span class="wiki-tag">#${t}</span>`).join('');
+        html += `
+          <div class="wiki-card" id="wiki-card-${item.slug}">
+            <div class="wiki-card-header" onclick="this.parentElement.classList.toggle('open')">
+              <div>
+                <div class="wiki-card-title">${item.title}</div>
+                <div class="wiki-card-summary">${item.summary}</div>
+              </div>
+              <div class="wiki-card-arrow">▼</div>
+            </div>
+            <div class="wiki-card-body">
+              ${renderWikiMeta(item.metadata)}
+              ${renderWikiJsonContent(item.content)}
+              <div class="wiki-tags">${tagsHtml}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 【模組六：每日占卜與心情月曆（分數與占卜雲端同步｜隨筆僅存手機本機）】
+    // =========================================================================
+    const LOCAL_MOODS_KEY = 'star_divination_moods_v1';
+    const LOCAL_LOGS_KEY = 'star_divination_logs_v1';
+    const MOOD_EMOJIS = { 1: '😫', 2: '😕', 3: '😐', 4: '🙂', 5: '🤩' };
+
+    let journalYear = new Date().getFullYear();
+    let journalMonth = new Date().getMonth(); // 0-11
+    let selectedDateStr = getLocalDateStr(new Date());
+    let selectedMoodScore = 3;
+    let monthMoodsMap = {};
+    let monthLogsMap = {};
+
+    function getLocalDateStr(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getJournalUserId() {
+      return (lineProfile && lineProfile.userId) ? lineProfile.userId : 'guest_local';
+    }
+
+    function canUseCloudJournal() {
+      return Boolean(supabaseClient && lineProfile && lineProfile.userId);
+    }
+
+    async function saveDivinationLog(type) {
+      const todayStr = getLocalDateStr(new Date());
+      let record = null;
+
+      if (type === 'dice' && lastDiceResult) {
+        record = {
+          line_user_id: getJournalUserId(),
+          log_date: todayStr,
+          type: 'dice',
+          question: lastDiceResult.question || '',
+          summary: `${lastDiceResult.planet.symbol}${lastDiceResult.planet.name} ＋ ${lastDiceResult.sign.symbol}${lastDiceResult.sign.name} ＋ ${lastDiceResult.house.name}`,
+          result_data: lastDiceResult
+        };
+      } else if (type === 'tarot' && lastTarotResult) {
+        const cardsText = lastTarotResult.drawn.map(d => {
+          const tag = lastTarotResult.allowReversed
+            ? `(${d.isReversed ? '逆' : '正'})`
+            : (d.card.is_major ? '(主牌)' : '');
+          return `${d.position}：${d.card.name}${tag}`;
+        }).join('｜');
+        const ratioSuffix = lastTarotResult.majorRatioText ? `｜${lastTarotResult.majorRatioText}` : '';
+        record = {
+          line_user_id: getJournalUserId(),
+          log_date: todayStr,
+          type: 'tarot',
+          question: lastTarotResult.question || '',
+          summary: `【${lastTarotResult.deckLabel}】${cardsText}${ratioSuffix}`,
+          result_data: lastTarotResult
+        };
+      }
+
+      if (!record) {
+        showToast('請先完成占卜再儲存');
+        return;
+      }
+
+      let savedItem = { ...record, id: 'local-' + Date.now(), created_at: new Date().toISOString() };
+
+      if (canUseCloudJournal()) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('divination_logs')
+            .insert([record])
+            .select()
+            .single();
+          if (error) throw error;
+          if (data) savedItem = data;
+        } catch (err) {
+          console.warn('雲端寫入占卜日誌失敗，改存本機:', err);
+        }
+      }
+
+      const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+      localLogs.unshift(savedItem);
+      localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+
+      showToast('已儲存至今日占卜日誌 📅');
+    }
+
+    function changeJournalMonth(delta) {
+      journalMonth += delta;
+      if (journalMonth < 0) {
+        journalMonth = 11;
+        journalYear -= 1;
+      } else if (journalMonth > 11) {
+        journalMonth = 0;
+        journalYear += 1;
+      }
+      loadJournalMonth();
+    }
+
+    async function loadJournalMonth() {
+      const startStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-01`;
+      const lastDay = new Date(journalYear, journalMonth + 1, 0).getDate();
+      const endStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+
+      document.getElementById('calMonthTitle').textContent = `${journalYear} 年 ${journalMonth + 1} 月`;
+      const syncEl = document.getElementById('calSyncStatus');
+
+      const allLocalMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
+      let moods = [];
+      let logs = [];
+
+      if (canUseCloudJournal()) {
+        try {
+          const [mRes, lRes] = await Promise.all([
+            supabaseClient
+              .from('daily_moods')
+              .select('log_date, mood_score')
+              .eq('line_user_id', getJournalUserId())
+              .gte('log_date', startStr)
+              .lte('log_date', endStr),
+            supabaseClient
+              .from('divination_logs')
+              .select('*')
+              .eq('line_user_id', getJournalUserId())
+              .gte('log_date', startStr)
+              .lte('log_date', endStr)
+              .order('created_at', { ascending: false })
+          ]);
+          if (!mRes.error && mRes.data) moods = mRes.data;
+          if (!lRes.error && lRes.data) logs = lRes.data;
+          syncEl.textContent = '☁️ 占卜與分數雲端同步｜🔒 隨筆僅存本機';
+        } catch (err) {
+          console.warn('載入雲端日誌失敗:', err);
+          syncEl.textContent = '📱 本機暫存模式';
+        }
+      } else {
+        moods = Object.values(allLocalMoods).filter(m => m.log_date >= startStr && m.log_date <= endStr);
+        const allLocalLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+        logs = allLocalLogs.filter(l => l.log_date >= startStr && l.log_date <= endStr);
+        syncEl.textContent = '📱 本機模式（隨筆僅存本機 🔒）';
+      }
+
+      monthMoodsMap = {};
+      moods.forEach(m => {
+        const localEntry = allLocalMoods[m.log_date];
+        monthMoodsMap[m.log_date] = {
+          log_date: m.log_date,
+          mood_score: m.mood_score,
+          note: localEntry ? (localEntry.note || '') : ''
+        };
+      });
+      Object.values(allLocalMoods).forEach(lm => {
+        if (lm.log_date >= startStr && lm.log_date <= endStr && !monthMoodsMap[lm.log_date]) {
+          monthMoodsMap[lm.log_date] = lm;
+        }
+      });
+
+      monthLogsMap = {};
+      logs.forEach(l => {
+        if (!monthLogsMap[l.log_date]) monthLogsMap[l.log_date] = [];
+        monthLogsMap[l.log_date].push(l);
+      });
+
+      renderJournalCalendar();
+      selectJournalDate(selectedDateStr);
+    }
+
+    function renderJournalCalendar() {
+      const grid = document.getElementById('calGrid');
+      const firstWeekday = new Date(journalYear, journalMonth, 1).getDay();
+      const daysInMonth = new Date(journalYear, journalMonth + 1, 0).getDate();
+      const todayStr = getLocalDateStr(new Date());
+
+      const moodScores = Object.values(monthMoodsMap).map(m => Number(m.mood_score)).filter(Boolean);
+      const avgEl = document.getElementById('calAvgMood');
+      avgEl.textContent = moodScores.length > 0
+        ? `本月平均心情：${(moodScores.reduce((a, b) => a + b, 0) / moodScores.length).toFixed(1)} 分`
+        : '本月尚無心情評分';
+
+      let html = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const mood = monthMoodsMap[dateStr];
+        const logs = monthLogsMap[dateStr] || [];
+        const hasDice = logs.some(l => l.type === 'dice');
+        const hasTarot = logs.some(l => l.type === 'tarot');
+
+        const marks = [
+          mood ? MOOD_EMOJIS[mood.mood_score] : '',
+          hasDice ? '🎲' : '',
+          hasTarot ? '🃏' : ''
+        ].filter(Boolean).join('');
+
+        const classes = [
+          'cal-day',
+          dateStr === todayStr ? 'today' : '',
+          dateStr === selectedDateStr ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `
+          <div class="${classes}" onclick="selectJournalDate('${dateStr}')">
+            <div class="cal-day-num">${d}</div>
+            <div class="cal-day-marks">${marks}</div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function selectJournalDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderJournalCalendar();
+
+      document.getElementById('selectedDateTitle').textContent = `📅 ${dateStr} 心情與占卜紀錄`;
+      const mood = monthMoodsMap[dateStr];
+      pickMoodScore(mood ? Number(mood.mood_score) : 3);
+      document.getElementById('journalNoteInput').value = mood ? (mood.note || '') : '';
+
+      const logs = monthLogsMap[dateStr] || [];
+      const listEl = document.getElementById('dayDivinationList');
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占星骰子或牌卡紀錄。</div>`;
+      } else {
+        listEl.innerHTML = logs.map(l => `
+          <div class="log-item-card">
+            <div class="log-item-head">
+              <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : '🃏 牌卡占卜'}</strong>
+              <button class="log-del-btn" onclick="deleteDivinationLog('${l.id}')">刪除</button>
+            </div>
+            ${l.question ? `<div style="color:var(--text-muted); margin-bottom:3px;">問題：${esc(l.question)}</div>` : ''}
+            <div>${esc(l.summary)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function pickMoodScore(score) {
+      selectedMoodScore = score;
+      document.querySelectorAll('#moodPicker .mood-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.score) === score);
+      });
+    }
+
+    async function saveDailyMood() {
+      const note = document.getElementById('journalNoteInput').value.trim();
+
+      const cloudRecord = {
+        line_user_id: getJournalUserId(),
+        log_date: selectedDateStr,
+        mood_score: selectedMoodScore,
+        note: ''
+      };
+
+      const localRecord = {
+        line_user_id: getJournalUserId(),
+        log_date: selectedDateStr,
+        mood_score: selectedMoodScore,
+        note
+      };
+
+      if (canUseCloudJournal()) {
+        try {
+          const { error } = await supabaseClient
+            .from('daily_moods')
+            .upsert(cloudRecord, { onConflict: 'line_user_id,log_date' });
+          if (error) throw error;
+        } catch (err) {
+          console.warn('雲端儲存心情分數失敗，改存本機:', err);
+        }
+      }
+
+      const localMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
+      localMoods[selectedDateStr] = localRecord;
+      localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(localMoods));
+
+      monthMoodsMap[selectedDateStr] = localRecord;
+      renderJournalCalendar();
+      showToast(`已儲存 ${selectedDateStr} 紀錄（隨筆僅存本機 🔒）`);
+    }
+
+    async function deleteDivinationLog(id) {
+      if (canUseCloudJournal() && !String(id).startsWith('local-')) {
+        try {
+          await supabaseClient.from('divination_logs').delete().eq('id', id);
+        } catch (err) {
+          console.warn('刪除雲端紀錄失敗:', err);
+        }
+      }
+
+      const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]')
+        .filter(l => String(l.id) !== String(id));
+      localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+
+      if (monthLogsMap[selectedDateStr]) {
+        monthLogsMap[selectedDateStr] = monthLogsMap[selectedDateStr].filter(l => String(l.id) !== String(id));
+      }
+      selectJournalDate(selectedDateStr);
+      showToast('已刪除該筆占卜紀錄');
+    }
+
+    // =========================================================================
+    // 【版主手機審核介面：連點標題 5 下開啟，支援一鍵 Blocked / Approved】
+    // =========================================================================
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+
+    function onBrandTitleTap() {
+      brandTapCount += 1;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2500);
+
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        const pin = prompt('請輸入版主管理密碼：');
+        if (pin === null) return;
+        if (pin.trim() === CONFIG.ADMIN_PIN) {
+          openAdminModal();
+        } else {
+          showToast('密碼錯誤');
+        }
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      loadAdminUserList();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    async function loadAdminUserList() {
+      const listEl = document.getElementById('adminUserList');
+      if (!supabaseClient) {
+        listEl.innerHTML = 'Supabase 尚未連線。';
+        return;
+      }
+
+      listEl.innerHTML = '⏳ 載入綁定名單中...';
+      try {
+        const { data, error } = await supabaseClient
+          .from('line_users')
+          .select('*')
+          .order('last_login_at', { ascending: false });
+
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          listEl.innerHTML = '目前尚無任何 LINE 綁定帳號。';
+          return;
+        }
+
+        const statusMap = {
+          approved: { text: '已開通', cls: 'status-approved' },
+          blocked:  { text: '已停用', cls: 'status-blocked' },
+          pending:  { text: '待審核', cls: 'status-pending' }
+        };
+
+        listEl.innerHTML = data.map(u => {
+          const st = statusMap[u.status] || statusMap.pending;
+          const isBlocked = u.status === 'blocked';
+          const lastLogin = u.last_login_at ? u.last_login_at.slice(0, 10) : '—';
+          const safeId = u.line_user_id.replace(/'/g, "\\'");
+
+          return `
+            <div class="admin-user-item">
+              <div class="admin-user-left">
+                <img src="${esc(u.picture_url || 'icons/earth.jpg')}" class="admin-user-avatar" onerror="this.src='icons/earth.jpg'" />
+                <div class="admin-user-info">
+                  <div class="admin-user-name">
+                    ${esc(u.real_name || '未填稱呼')}
+                    <span class="status-pill ${st.cls}">${st.text}</span>
+                  </div>
+                  <div class="admin-user-sub">LINE：${esc(u.display_name || '—')} · ${lastLogin}</div>
+                </div>
+              </div>
+              <div>
+                ${isBlocked
+                  ? `<button class="btn-approve" onclick="updateUserStatus('${safeId}', 'approved')">✅ 恢復開通</button>`
+                  : `<button class="btn-block" onclick="updateUserStatus('${safeId}', 'blocked')">🚫 停用 (Blocked)</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('載入名單失敗:', err);
+        listEl.innerHTML = '載入名單失敗，請稍後再試。';
+      }
+    }
+
+    async function updateUserStatus(lineUserId, newStatus) {
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient
+          .from('line_users')
+          .update({ status: newStatus })
+          .eq('line_user_id', lineUserId);
+
+        if (error) throw error;
+        showToast(newStatus === 'blocked' ? '已停用該帳號 (Blocked)' : '已恢復開通該帳號');
+        loadAdminUserList();
+      } catch (err) {
+        console.error('更新帳號狀態失敗:', err);
+        showToast('狀態更新失敗，請稍後再試');
+      }
+    }
+
+    // =========================================================================
+    // 【v3.2：偉特塔羅「個性＆靈魂牌」計算器】
+    // 計算法（Mary K. Greer 法）：月 + 日 + 西元年 → 各位數相加 → 大於 22 再相加
+    //   • 22 → 個性牌 0 愚者，靈魂牌 4 皇帝
+    //   • 19 → 個性牌 19 太陽，隱藏牌 10 命運之輪，靈魂牌 1 魔術師
+    //   • 10～21 → 個性牌為該數，靈魂牌為兩位數相加
+    //   • 1～9 → 個性牌與靈魂牌為同一張
+    // =========================================================================
+    const PS_MAJOR_TEXT = {
+      0:  { keyword: '自由冒險', personality: '天真開放、不受框架拘束，喜歡說走就走、擁抱未知。', soul: '學習信任生命之流，以初心勇敢踏出每一步。' },
+      1:  { keyword: '創造顯化', personality: '聰明靈巧、表達力強，擅長整合資源讓想法落地。', soul: '學習專注意志，把天賦真正運用在有意義的創造上。' },
+      2:  { keyword: '直覺智慧', personality: '安靜敏銳、觀察入微，內在世界豐富，不輕易表態。', soul: '學習信任直覺與內在聲音，在沉靜中找到答案。' },
+      3:  { keyword: '豐盛滋養', personality: '溫暖包容、富有美感，享受生活並樂於照顧他人。', soul: '學習在滋養他人的同時，也好好滋養與愛護自己。' },
+      4:  { keyword: '秩序責任', personality: '務實穩重、有原則，擅長建立結構與承擔責任。', soul: '學習以穩定力量守護他人，而非以控制換取安全感。' },
+      5:  { keyword: '傳承信念', personality: '重視規範與價值觀，樂於學習、也適合教導他人。', soul: '學習找到屬於自己的信念，並以智慧啟發身邊的人。' },
+      6:  { keyword: '關係選擇', personality: '重感情、渴望契合，常在關係與價值觀之間做選擇。', soul: '學習忠於內心做選擇，在愛中保持完整的自己。' },
+      7:  { keyword: '意志前進', personality: '目標明確、行動力強，遇到阻力也會堅持衝刺。', soul: '學習駕馭內在矛盾，讓意志與情感同步前行。' },
+      8:  { keyword: '柔性力量', personality: '外柔內剛、有耐心，能以溫和方式化解衝突。', soul: '學習以慈悲與勇氣面對內在的恐懼與本能。' },
+      9:  { keyword: '內省求真', personality: '喜歡獨處思考、追求真理，帶有智者氣質。', soul: '學習從獨處中找到內在明燈，並願意照亮他人。' },
+      10: { keyword: '順勢轉機', personality: '人生起伏與轉折多，適應力強，常遇關鍵契機。', soul: '學習接受變化的循環，在轉動中看見更大的安排。' },
+      11: { keyword: '平衡公正', personality: '理性客觀、重視公平，做決定前會仔細衡量。', soul: '學習為自己的選擇負責，在因果之中找到平衡。' },
+      12: { keyword: '換位覺察', personality: '願意等待與付出，常以不同角度看待事情。', soul: '學習臣服與放下，在暫停中獲得新的視野。' },
+      13: { keyword: '轉化重生', personality: '經歷多次人生階段的結束與重來，蛻變力強。', soul: '學習斷捨離，勇敢告別舊有模式迎接新生。' },
+      14: { keyword: '調和融合', personality: '善於協調、步調穩定，能在對立之間找到中道。', soul: '學習整合內在的不同面向，達到身心平衡。' },
+      15: { keyword: '慾望覺察', personality: '充滿魅力與企圖心，對物質與情感有強烈渴望。', soul: '學習看清束縛自己的執念，從依賴中重獲自由。' },
+      16: { keyword: '突破重建', personality: '直率、敢於打破假象，人生常有突發轉折。', soul: '學習在劇變後重建更真實、更穩固的根基。' },
+      17: { keyword: '希望療癒', personality: '理想主義、溫柔樂觀，帶給他人希望與靈感。', soul: '學習在失落後依然相信，成為他人的療癒之光。' },
+      18: { keyword: '潛意識直覺', personality: '感受力強、想像力豐富，情緒起伏較明顯。', soul: '學習穿越內在迷霧與不安，信任自己的感受。' },
+      19: { keyword: '光明喜悅', personality: '開朗熱情、自信有活力，天生帶有感染力。', soul: '學習讓真我發光，同時溫暖照亮身邊的人。' },
+      20: { keyword: '覺醒召喚', personality: '有使命感，常在關鍵時刻做出重大決定。', soul: '學習回應內在召喚，原諒過去並邁向新階段。' },
+      21: { keyword: '圓滿整合', personality: '視野寬廣、追求完整，擅長把事情做到收尾。', soul: '學習整合人生經驗，跨越門檻邁向更高層次。' }
+    };
+
+    let waiteSubMode = 'spread';
+    let lastPsResult = null;
+    const psCardsData = [];
+
+    function setWaiteSubMode(mode) {
+      waiteSubMode = mode === 'ps' ? 'ps' : 'spread';
+      const isPs = waiteSubMode === 'ps';
+      document.getElementById('sub-waite-spread').classList.toggle('active', !isPs);
+      document.getElementById('sub-waite-ps').classList.toggle('active', isPs);
+      document.getElementById('tarotSpreadSection').classList.toggle('hidden', isPs);
+      document.getElementById('waitePsSection').classList.toggle('hidden', !isPs);
+      if (isPs) {
+        document.getElementById('tarotResultBox').classList.add('hidden');
+        if (lastPsResult) document.getElementById('psResultBox').classList.remove('hidden');
+      } else {
+        document.getElementById('psResultBox').classList.add('hidden');
+        if (lastTarotResult) document.getElementById('tarotResultBox').classList.remove('hidden');
+      }
+    }
+
+    function renderPsChartOptions() {
+      const sel = document.getElementById('psChartSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">— 不帶入，手動輸入 —</option>` +
+        savedCharts.map((c, idx) =>
+          `<option value="${idx}">${esc(c.profile_name)}（${esc(c.birth_date)}）</option>`
+        ).join('');
+      if (prev && savedCharts[parseInt(prev, 10)]) sel.value = prev;
+    }
+
+    function onSelectPsChart() {
+      const val = document.getElementById('psChartSelect').value;
+      if (val === '') return;
+      const chart = savedCharts[parseInt(val, 10)];
+      if (chart && chart.birth_date) {
+        document.getElementById('psBirthDate').value = String(chart.birth_date).slice(0, 10);
+      }
+    }
+
+    function digitSum(n) {
+      return String(Math.abs(n)).split('').reduce((a, b) => a + Number(b), 0);
+    }
+
+    function computePersonalitySoul(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const total = m + d + y;
+      let n = digitSum(total);
+      const steps = [`${m} + ${d} + ${y} = ${total}`, `${String(total).split('').join(' + ')} = ${n}`];
+      while (n > 22) {
+        const next = digitSum(n);
+        steps.push(`${String(n).split('').join(' + ')} = ${next}`);
+        n = next;
+      }
+
+      // 回傳 [{ role, num }]，num 為大阿爾克那編號 0–21
+      if (n === 22) {
+        return { steps, base: n, cards: [{ role: '個性牌', num: 0 }, { role: '靈魂牌', num: 4 }],
+                 note: '總數 22 對應 0 號愚者，22 再化減為 2 + 2 = 4（皇帝）作為靈魂牌。' };
+      }
+      if (n === 19) {
+        return { steps, base: n, cards: [{ role: '個性牌', num: 19 }, { role: '隱藏牌', num: 10 }, { role: '靈魂牌', num: 1 }],
+                 note: '19 → 1 + 9 = 10 → 1 + 0 = 1，因此會得到三張牌：太陽、命運之輪（隱藏牌）、魔術師。' };
+      }
+      if (n >= 10) {
+        const soul = digitSum(n);
+        return { steps, base: n, cards: [{ role: '個性牌', num: n }, { role: '靈魂牌', num: soul }],
+                 note: `個性牌為 ${n}，再化減為 ${String(n).split('').join(' + ')} = ${soul} 作為靈魂牌。` };
+      }
+      return { steps, base: n, cards: [{ role: '個性牌＝靈魂牌', num: n }],
+               note: `總數為個位數 ${n}，個性牌與靈魂牌是同一張，代表你的外在個性與靈魂課題高度一致。` };
+    }
+
+    async function calculatePersonalitySoulCards() {
+      const dateStr = document.getElementById('psBirthDate').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        showToast('請先輸入完整的出生年月日');
+        return;
+      }
+      const btn = document.getElementById('calcPsBtn');
+      btn.disabled = true;
+
+      try {
+        const result = computePersonalitySoul(dateStr);
+
+        // 有 Supabase 偉特牌庫就用實圖與解讀，否則用內建資料
+        let waiteCards = [];
+        try { waiteCards = await fetchDeckCards('waite'); } catch (e) {}
+
+        psCardsData.length = 0;
+        result.cards.forEach(c => {
+          const base = MAJOR_ARCANA[c.num];
+          const dbCard = (waiteCards || []).find(w => Boolean(w.is_major) && Number(w.card_id) === c.num);
+          const text = PS_MAJOR_TEXT[c.num];
+          psCardsData.push({
+            role: c.role,
+            id: c.num,
+            name: (dbCard && dbCard.name) || base.name,
+            name_en: (dbCard && dbCard.name_en) || '',
+            icon: (dbCard && dbCard.icon) || base.icon,
+            keyword: text.keyword,
+            personality: text.personality,
+            soul: text.soul,
+            core: (dbCard && dbCard.core_meaning) || base.up,
+            details: dbCard ? dbCard.details : null
+          });
+        });
+
+        lastPsResult = {
+          birthDate: dateStr,
+          formulaText: result.steps.join(' → '),
+          cards: psCardsData.map(c => ({ role: c.role, id: c.id, name: c.name, keyword: c.keyword }))
+        };
+
+        document.getElementById('psFormulaBox').innerHTML = `
+          <div class="major-ratio-banner">
+            <div class="major-ratio-title">🔢 計算過程（${esc(dateStr)}）</div>
+            <div style="color:#dce1f0;">${result.steps.map(esc).join('<br>')}</div>
+            <div style="color:var(--text-muted); margin-top:6px; font-size:0.8rem;">${result.note}</div>
+          </div>
+        `;
+
+        document.getElementById('psCardGrid').innerHTML = psCardsData.map((c, idx) => `
+          <div class="tarot-card revealed is-major-card" onclick="openPsLightbox(${idx})" title="點擊放大檢視完整解讀">
+            <div class="tarot-pos">${c.role}</div>
+            ${renderCardVisualHtml({ icon: c.icon, name: c.name }, '🃏')}
+            <div class="tarot-title">${c.id}・${c.name}</div>
+            ${c.name_en ? `<div class="tarot-subtitle">${c.name_en}</div>` : ''}
+            <div class="tarot-orient major-pill">✦ ${c.keyword}</div>
+            <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">🔍 點擊放大</div>
+          </div>
+        `).join('');
+
+        document.getElementById('psReadings').innerHTML = psCardsData.map(c => {
+          let body = '';
+          if (c.role === '個性牌') {
+            body = `<p><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>`;
+          } else if (c.role === '靈魂牌') {
+            body = `<p><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>`;
+          } else if (c.role === '隱藏牌') {
+            body = `<p><strong style="color:var(--gold);">隱藏課題：</strong>人生中反覆出現的轉折與循環，提醒你在變化中看見機會。${c.soul}</p>`;
+          } else {
+            body = `<p><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>
+                    <p style="margin-top:4px;"><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>`;
+          }
+          return `
+            <div class="reading-card">
+              <h4>【${c.role}】${c.id}・${c.name}（${c.keyword}）</h4>
+              ${body}
+              ${renderCardDetailsHtml('waite', c)}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('psResultBox').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openPsLightbox(idx) {
+      const c = psCardsData[idx];
+      if (!c) return;
+      document.getElementById('lightboxPosTitle').textContent = `【${c.role}】🃏 偉特塔羅`;
+      document.getElementById('lightboxVisual').innerHTML = renderCardVisualHtml({ icon: c.icon, name: c.name }, '🃏')
+        .replace('tarot-card-img-wrap', 'card-lightbox-img-wrap')
+        .replace('tarot-card-img', 'card-lightbox-img');
+      document.getElementById('lightboxCardName').textContent = `${c.id}・${c.name}（${c.keyword}）`;
+      document.getElementById('lightboxCardSub').textContent = c.name_en || '';
+      document.getElementById('lightboxBody').innerHTML = `
+        <p><strong style="color:var(--gold);">牌義：</strong>${c.core}</p>
+        <p style="margin-top:6px;"><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>
+        <p style="margin-top:6px;"><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>
+        ${renderCardDetailsHtml('waite', c)}
+      `;
+      document.getElementById('cardLightboxModal').classList.remove('hidden');
+    }
+
+    // 啟動初始化
+    initMultiDeckRoom();
+    initLiff();
+  </script>
+</body>
+</html>
