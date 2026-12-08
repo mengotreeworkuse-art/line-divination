@@ -1860,16 +1860,36 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
+  <script>
+    window.__APP_VERSION__ = 'v3.2';
+    window.addEventListener('error', function (e) {
+      var el = document.getElementById('authGateDesc');
+      if (el && e && e.message) {
+        el.style.color = '#f87171';
+        el.textContent = '系統載入錯誤：' + e.message + (e.lineno ? '（第 ' + e.lineno + ' 行）' : '') + '，請截圖給版主。';
+      }
+    });
+    setTimeout(function () {
+      if (!window.__APP_READY__) {
+        var el = document.getElementById('authGateDesc');
+        if (el && el.textContent.indexOf('正在連線') === 0) {
+          el.style.color = '#f87171';
+          el.textContent = '主程式沒有啟動（可能是舊版快取或檔案不完整），請重新整理或截圖給版主。';
+        }
+      }
+    }, 12000);
+  </script>
+
   <script>
     // =========================================================================
-    // 【Supabase、LINE LIFF、通關密語與版主密碼設定】
+    // 【Supabase、LINE LIFF 設定】
+    // 通關密語與版主權限已移到 Supabase 伺服器端，網頁裡不再存放任何密碼
     // =========================================================================
     const CONFIG = {
       SUPABASE_URL: 'https://mwnuqourgpgcxxwpqhxl.supabase.co',
       SUPABASE_ANON_KEY: 'sb_publishable_yMna7S8Cz2i_SJhOV9x6iQ__VIIzWcN',
-      LIFF_ID: '2012928275-hBL6MrpN',
-      INVITE_CODE: 'STAR2026', // ← 專屬通關密語（驗證時不分大小寫）
-      ADMIN_PIN: '8888'        // ← 連點標題 5 下開啟版主管理介面的密碼
+      LIFF_ID: '2012928275-hBL6MrpN'
     };
 
     // =========================================================================
@@ -1931,17 +1951,29 @@
       `;
     }
 
-    // 初始化 Supabase
+    // 初始化 Supabase（登入成功後會換成帶有 session 標頭的連線）
     let supabaseClient = null;
-    if (CONFIG.SUPABASE_URL.startsWith('http') && CONFIG.SUPABASE_ANON_KEY.startsWith('sb_')) {
-      supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+    function makeSupabaseClient(sessionToken) {
+      if (!window.supabase || !CONFIG.SUPABASE_URL.startsWith('http')) return null;
+      const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+      if (sessionToken) options.global = { headers: { 'x-app-session': sessionToken } };
+      return window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, options);
+    }
+
+    try {
+      supabaseClient = makeSupabaseClient(null);
+      if (!supabaseClient) console.warn('Supabase SDK 未載入，改用本機模式');
+    } catch (e) {
+      console.error('Supabase 初始化失敗:', e);
     }
 
     // =========================================================================
-    // 【LINE LIFF 初始化 ＋ 模式 C：通關密語綁定驗證】
+    // 【LINE LIFF 初始化 ＋ 伺服器端驗證（ID Token）＋ 通關密語綁定】
     // =========================================================================
     let lineProfile = null;
     let boundUserRecord = null;
+    let isAdminUser = false;
 
     function unlockAppForUser(displayLabel) {
       const gate = document.getElementById('authGateOverlay');
@@ -1956,6 +1988,38 @@
       }
     }
 
+    // sessionStorage 在部分瀏覽器（隱私模式、內嵌網頁）會被禁止，存取失敗時不能讓登入中斷
+    function safeSession(op, key, val) {
+      try {
+        if (op === 'get') return window.sessionStorage.getItem(key);
+        if (op === 'set') window.sessionStorage.setItem(key, val);
+        if (op === 'del') window.sessionStorage.removeItem(key);
+      } catch (e) {}
+      return null;
+    }
+
+    // 伺服器回傳 approved 後：換成帶 session 的連線並進入系統
+    function applyApprovedLogin(res) {
+      safeSession('del', 'star_relogin_tried');
+      supabaseClient = makeSupabaseClient(res.session) || supabaseClient;
+      isAdminUser = Boolean(res.is_admin);
+      boundUserRecord = res;
+      unlockAppForUser(res.real_name || (lineProfile && lineProfile.displayName) || '會員');
+    }
+
+    // ID Token 失效時，在外部瀏覽器自動重新登入一次（避免無限循環）
+    function handleInvalidToken(descEl, loginView) {
+      if (!liff.isInClient() && !safeSession('get', 'star_relogin_tried')) {
+        safeSession('set', 'star_relogin_tried', '1');
+        descEl.textContent = 'LINE 登入已過期，正在重新登入...';
+        liff.logout();
+        liff.login({ redirectUri: window.location.href });
+        return;
+      }
+      descEl.textContent = 'LINE 身分驗證失敗，請關閉後從官方帳號 @209opdwb 重新開啟。';
+      loginView.classList.remove('hidden');
+    }
+
     async function initLiff() {
       const descEl = document.getElementById('authGateDesc');
       const loginView = document.getElementById('authLoginView');
@@ -1964,7 +2028,14 @@
       const avatarEl = document.getElementById('authAvatar');
 
       try {
-        await liff.init({ liffId: CONFIG.LIFF_ID });
+        if (typeof liff === 'undefined') {
+          throw new Error('LINE LIFF SDK 未載入（請檢查網路或是否被瀏覽器擋住）');
+        }
+        // 最多等 10 秒，避免 LIFF 沒回應時畫面永遠卡住
+        await Promise.race([
+          liff.init({ liffId: CONFIG.LIFF_ID }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('LIFF 初始化逾時（10 秒）')), 10000))
+        ]);
 
         if (!liff.isLoggedIn()) {
           descEl.textContent = '本系統為專屬預約／會員制，請先登入 LINE 並完成綁定。';
@@ -1977,44 +2048,40 @@
           avatarEl.src = lineProfile.pictureUrl;
         }
 
-        // 查詢 Supabase line_users 是否已綁定
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient
-            .from('line_users')
-            .select('*')
-            .eq('line_user_id', lineProfile.userId)
-            .maybeSingle();
-
-          if (!error && data) {
-            boundUserRecord = data;
-            if (data.status === 'blocked') {
-              descEl.textContent = `您好，${lineProfile.displayName}`;
-              blockedView.classList.remove('hidden');
-              return;
-            }
-            if (data.status === 'approved') {
-              supabaseClient
-                .from('line_users')
-                .update({
-                  display_name: lineProfile.displayName,
-                  picture_url: lineProfile.pictureUrl || '',
-                  last_login_at: new Date().toISOString()
-                })
-                .eq('line_user_id', lineProfile.userId)
-                .then(() => {});
-              unlockAppForUser(data.real_name || lineProfile.displayName);
-              return;
-            }
-          }
+        if (!supabaseClient) {
+          throw new Error('資料庫連線元件未載入');
+        }
+        const idToken = liff.getIDToken();
+        if (!idToken) {
+          throw new Error('取不到 LINE ID Token，請版主到 LINE Developers 的 LIFF 設定勾選 openid 權限');
         }
 
+        // 由 Supabase 伺服器向 LINE 驗證身分，並回傳綁定狀態
+        const { data: res, error } = await supabaseClient.rpc('app_login', { p_id_token: idToken });
+        if (error) throw new Error('身分驗證服務異常：' + error.message);
+
+        if (res.status === 'approved') {
+          applyApprovedLogin(res);
+          return;
+        }
+        if (res.status === 'blocked') {
+          descEl.textContent = `您好，${lineProfile.displayName}`;
+          blockedView.classList.remove('hidden');
+          return;
+        }
+        if (res.status === 'invalid_token') {
+          handleInvalidToken(descEl, loginView);
+          return;
+        }
+
+        // unbound：首次使用，顯示綁定表單
         descEl.textContent = `嗨 ${lineProfile.displayName}！首次使用請填寫稱呼並輸入通關密語完成綁定。`;
         document.getElementById('bindRealName').value = lineProfile.displayName || '';
         bindView.classList.remove('hidden');
 
       } catch (err) {
         console.error('LIFF 初始化失敗:', err);
-        descEl.textContent = '請於手機 LINE 官方帳號 @209opdwb 內開啟本系統，或點擊下方登入。';
+        descEl.textContent = `請於手機 LINE 官方帳號 @209opdwb 內開啟本系統，或點擊下方登入。（${err && err.message ? err.message : err}）`;
         loginView.classList.remove('hidden');
       }
     }
@@ -2035,43 +2102,42 @@
         errEl.textContent = '請輸入版主提供的專屬通關密語。';
         return;
       }
-      if (inputCode.toUpperCase() !== CONFIG.INVITE_CODE.trim().toUpperCase()) {
-        errEl.textContent = '通關密語不正確，請確認後再試。';
-        return;
-      }
       if (!lineProfile || !supabaseClient) {
         errEl.textContent = 'LINE 或資料庫連線異常，請重新整理頁面。';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = '綁定中...';
+      btn.textContent = '驗證中...';
 
       try {
-        const payload = {
-          line_user_id: lineProfile.userId,
-          display_name: lineProfile.displayName || '',
-          real_name: realName,
-          picture_url: lineProfile.pictureUrl || '',
-          status: 'approved',
-          last_login_at: new Date().toISOString()
-        };
-
-        const { error } = await supabaseClient
-          .from('line_users')
-          .upsert(payload, { onConflict: 'line_user_id' });
-
+        const { data: res, error } = await supabaseClient.rpc('app_bind', {
+          p_id_token: liff.getIDToken(),
+          p_real_name: realName,
+          p_code: inputCode
+        });
         if (error) throw error;
 
-        boundUserRecord = payload;
-        showToast('綁定成功！歡迎進入星語占卜 ✦');
-        unlockAppForUser(realName);
+        if (res.status === 'approved') {
+          showToast('綁定成功！歡迎進入星語占卜 ✦');
+          applyApprovedLogin(res);
+          return;
+        }
+
+        const messages = {
+          wrong_code: `通關密語不正確，請確認後再試${typeof res.remaining === 'number' ? `（1 小時內還能再試 ${res.remaining} 次）` : ''}。`,
+          too_many_attempts: '錯誤次數過多，請 1 小時後再試，或聯繫版主。',
+          blocked: '此帳號目前為停用狀態，如有疑問請於官方 LINE 聯繫版主。',
+          missing_name: '請填寫您的稱呼，方便版主辨識帳號。',
+          invalid_token: 'LINE 身分驗證失敗，請關閉後重新開啟本系統。'
+        };
+        errEl.textContent = messages[res.status] || '綁定失敗，請稍後再試或聯繫版主。';
       } catch (err) {
-        console.error('寫入 line_users 失敗:', err);
-        errEl.textContent = '綁定寫入失敗，請稍後再試或聯繫版主。';
-        btn.disabled = false;
-        btn.textContent = '✦ 驗證密語並綁定開通';
+        console.error('綁定失敗:', err);
+        errEl.textContent = '綁定失敗，請稍後再試或聯繫版主。';
       }
+      btn.disabled = false;
+      btn.textContent = '✦ 驗證密語並綁定開通';
     }
 
     // 把使用者輸入的文字轉成安全的 HTML（防止 XSS）
@@ -4491,12 +4557,11 @@
 
       if (brandTapCount >= 5) {
         brandTapCount = 0;
-        const pin = prompt('請輸入版主管理密碼：');
-        if (pin === null) return;
-        if (pin.trim() === CONFIG.ADMIN_PIN) {
+        // 版主身分由伺服器依 LINE 帳號判斷（line_users.is_admin），不再使用 PIN 碼
+        if (isAdminUser) {
           openAdminModal();
         } else {
-          showToast('密碼錯誤');
+          showToast('此帳號沒有版主權限');
         }
       }
     }
@@ -4519,10 +4584,7 @@
 
       listEl.innerHTML = '⏳ 載入綁定名單中...';
       try {
-        const { data, error } = await supabaseClient
-          .from('line_users')
-          .select('*')
-          .order('last_login_at', { ascending: false });
+        const { data, error } = await supabaseClient.rpc('app_admin_list');
 
         if (error) throw error;
         if (!data || data.length === 0) {
@@ -4540,7 +4602,8 @@
           const st = statusMap[u.status] || statusMap.pending;
           const isBlocked = u.status === 'blocked';
           const lastLogin = u.last_login_at ? u.last_login_at.slice(0, 10) : '—';
-          const safeId = u.line_user_id.replace(/'/g, "\\'");
+          const safeId = /^[A-Za-z0-9_-]+$/.test(u.line_user_id) ? u.line_user_id : '';
+          const adminTag = u.is_admin ? `<span class="status-pill status-pending">版主</span>` : '';
 
           return `
             <div class="admin-user-item">
@@ -4549,13 +4612,13 @@
                 <div class="admin-user-info">
                   <div class="admin-user-name">
                     ${esc(u.real_name || '未填稱呼')}
-                    <span class="status-pill ${st.cls}">${st.text}</span>
+                    <span class="status-pill ${st.cls}">${st.text}</span>${adminTag}
                   </div>
                   <div class="admin-user-sub">LINE：${esc(u.display_name || '—')} · ${lastLogin}</div>
                 </div>
               </div>
               <div>
-                ${isBlocked
+                ${(u.is_admin || !safeId) ? '' : isBlocked
                   ? `<button class="btn-approve" onclick="updateUserStatus('${safeId}', 'approved')">✅ 恢復開通</button>`
                   : `<button class="btn-block" onclick="updateUserStatus('${safeId}', 'blocked')">🚫 停用 (Blocked)</button>`
                 }
@@ -4565,24 +4628,29 @@
         }).join('');
       } catch (err) {
         console.error('載入名單失敗:', err);
-        listEl.innerHTML = '載入名單失敗，請稍後再試。';
+        listEl.innerHTML = String(err && err.message).includes('not_admin')
+          ? '此帳號沒有版主權限。'
+          : '載入名單失敗，請稍後再試。';
       }
     }
 
     async function updateUserStatus(lineUserId, newStatus) {
       if (!supabaseClient) return;
       try {
-        const { error } = await supabaseClient
-          .from('line_users')
-          .update({ status: newStatus })
-          .eq('line_user_id', lineUserId);
+        const { error } = await supabaseClient.rpc('app_admin_set_status', {
+          p_line_user_id: lineUserId,
+          p_status: newStatus
+        });
 
         if (error) throw error;
         showToast(newStatus === 'blocked' ? '已停用該帳號 (Blocked)' : '已恢復開通該帳號');
         loadAdminUserList();
       } catch (err) {
         console.error('更新帳號狀態失敗:', err);
-        showToast('狀態更新失敗，請稍後再試');
+        const msg = String(err && err.message);
+        showToast(msg.includes('cannot_block_self') ? '不能停用自己的版主帳號'
+          : msg.includes('not_admin') ? '此帳號沒有版主權限'
+          : '狀態更新失敗，請稍後再試');
       }
     }
 
@@ -4798,6 +4866,7 @@
     }
 
     // 啟動初始化
+    window.__APP_READY__ = true;
     initMultiDeckRoom();
     initLiff();
   </script>
