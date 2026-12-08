@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.4 主程式（app.js）
+// 星語占卜 v3.5 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -426,11 +426,12 @@ const TRANSIT_FIVE_GUIDES = [
 ];
 
 const LIFE_CYCLE_MILESTONES = [
-  { minAge: 29, maxAge: 31, title: '土星回歸（約 29–30 歲）', desc: '土星繞行黃道一圈回到本命位置，象徵性格趨於成熟、開始承擔真實生命責任與人生定位轉折。' },
-  { minAge: 36, maxAge: 41, title: '前中年危機・冥冥尅（約 36–41 歲）', desc: '流年冥王星與本命冥王星形成刑剋，容易觸及權威對抗、職涯轉跑道、關係重整或價值觀洗牌，是深層蛻變期。' },
-  { minAge: 40, maxAge: 43, title: '海海尅（約 40–43 歲）', desc: '流年海王星與本命海王星形成刑剋，影響長達 3–4 年，容易在定位、夢想與現實之間感到迷惑或疲憊，宜靜心覺察並避免逃避上癮。' },
-  { minAge: 42, maxAge: 44, title: '中年轉機・天天衝（約 42–44 歲）', desc: '流年天王星與本命天王星對衝，對一成不變的生活與束縛感到不耐，渴望自由、創新與突破，適合順勢做出有意識的改變。' },
-  { minAge: 43, maxAge: 46, title: '土土衝（約 43–45 歲）', desc: '流年土星與本命土星對衝，往往伴隨責任加重、職務提升或現實承擔，需適時放緩腳步、設定犒賞並照顧身心健康。' }
+  { minAge: 29, maxAge: 31, title: '土星回歸（約 29–30 歲）', desc: '土星繞行一圈回到本命位置，會發生一些事讓自己更成熟；責任變重，也是適合創業的時機。' },
+  { minAge: 35, maxAge: 36, title: '木星回歸（約 35–36 歲）', desc: '常被忽略的週期；吃過很多苦之後，木星回歸時會覺得很歡樂、豐盛。' },
+  { minAge: 36, maxAge: 41, title: '前中年危機・冥冥剋（約 36–41 歲）', desc: '約 4–5 年，毀滅重生、權威與專業的考驗；不一定會跌下來，也可能是諜對諜。需要輔助線或修行，把危機變成轉機。冥天蠍世代可能要約 38 歲才到。' },
+  { minAge: 40, maxAge: 43, title: '海海剋（約 40–43 歲）', desc: '約 3–4 年，容易消沉、迷茫，最有感的是上癮傾向；不要求目的性，反而會很愉快。現在多以 40 歲作為中年的切點。' },
+  { minAge: 42, maxAge: 44, title: '天天衝（約 42–44 歲）', desc: '與舊有的模式決裂；要求新求變、心態敞開，太執著會很辛苦。對保守的人來說，天天衝反而是好事。' },
+  { minAge: 43, maxAge: 46, title: '土土衝（約 43–45 歲）', desc: '責任加重、職務提升；如果已經走過前面幾個週期，土土衝不算什麼，可以當作增加生命樂趣。' }
 ];
 
 // =========================================================================
@@ -1124,6 +1125,514 @@ function calcAspectBetween(lon1, lon2, maxOrb) {
   return null;
 }
 
+// =========================================================================
+// 【v3.5：靈魂占星學上課手札 — 盤面自動解讀規則】
+// 規則來源：2021–2022 靈魂占星學上課手札（只取通則）
+// =========================================================================
+const SIGN_MODALITY = {
+  ARIES: 'cardinal', CANCER: 'cardinal', LIBRA: 'cardinal', CAPRICORN: 'cardinal',
+  TAURUS: 'fixed', LEO: 'fixed', SCORPIO: 'fixed', AQUARIUS: 'fixed',
+  GEMINI: 'mutable', VIRGO: 'mutable', SAGITTARIUS: 'mutable', PISCES: 'mutable'
+};
+const MODALITY_LABEL = { cardinal: '基本', fixed: '固定', mutable: '變動' };
+const ELEMENT_LABEL = { fire: '火', earth: '土', air: '風', water: '水' };
+
+// 現代守護星（找空宮的守護星）與古典守護星（定位星，不看天海冥）
+const SIGN_RULER_MODERN = {
+  ARIES: 'MARS', TAURUS: 'VENUS', GEMINI: 'MERCURY', CANCER: 'MOON', LEO: 'SUN', VIRGO: 'MERCURY',
+  LIBRA: 'VENUS', SCORPIO: 'PLUTO', SAGITTARIUS: 'JUPITER', CAPRICORN: 'SATURN', AQUARIUS: 'URANUS', PISCES: 'NEPTUNE'
+};
+const SIGN_RULER_CLASSIC = { ...SIGN_RULER_MODERN, SCORPIO: 'MARS', AQUARIUS: 'SATURN', PISCES: 'JUPITER' };
+
+// 廟旺落陷：廟 100、旺 80、落 50（守護星座對宮）、陷 30（旺的對宮）
+const DIGNITY_TABLE = {
+  SUN:     { dom: ['LEO'], exalt: ['ARIES'], det: ['AQUARIUS'], fall: ['LIBRA'] },
+  MOON:    { dom: ['CANCER'], exalt: ['TAURUS'], det: ['CAPRICORN'], fall: ['SCORPIO'] },
+  MERCURY: { dom: ['GEMINI', 'VIRGO'], exalt: ['VIRGO'], det: ['SAGITTARIUS', 'PISCES'], fall: ['PISCES'] },
+  VENUS:   { dom: ['TAURUS', 'LIBRA'], exalt: ['PISCES'], det: ['ARIES', 'SCORPIO'], fall: ['VIRGO'] },
+  MARS:    { dom: ['ARIES', 'SCORPIO'], exalt: ['CAPRICORN'], det: ['LIBRA', 'TAURUS'], fall: ['CANCER'] },
+  JUPITER: { dom: ['SAGITTARIUS', 'PISCES'], exalt: ['CANCER'], det: ['GEMINI', 'VIRGO'], fall: ['CAPRICORN'] },
+  SATURN:  { dom: ['CAPRICORN', 'AQUARIUS'], exalt: ['LIBRA'], det: ['CANCER', 'LEO'], fall: ['ARIES'] },
+  URANUS:  { dom: ['AQUARIUS'], exalt: [], det: ['LEO'], fall: [] },
+  NEPTUNE: { dom: ['PISCES'], exalt: [], det: ['VIRGO'], fall: [] },
+  PLUTO:   { dom: ['SCORPIO'], exalt: [], det: ['TAURUS'], fall: [] }
+};
+const DIGNITY_LEVELS = {
+  dom:   { label: '廟', score: 100 },
+  exalt: { label: '旺', score: 80 },
+  det:   { label: '落', score: 50 },
+  fall:  { label: '陷', score: 30 }
+};
+// 手札裡的說明
+const DIGNITY_NOTES = {
+  SUN:     { dom: '霸氣做自己', exalt: '能夠展現太陽', det: '不會那麼自我霸氣', fall: '容易以對方意見為意見' },
+  MOON:    { dom: '回到自己守護的星座，情感自在', exalt: '情緒穩定', det: '情緒容易抽離、不知道情緒在哪', fall: '靈魂想經歷最困難的課題，需要滋養自己的內在' },
+  VENUS:   { dom: '愛錢／愛漂亮，懂得享受', exalt: '美的最高境界是藝術，愛的最高境界是慈悲大愛', det: '比較沒耐性、不夠細緻', fall: '對愛與美要求多，需要放鬆' },
+  MARS:    { dom: '有運動員的潛質，行動力強', exalt: '欲望和野心很強', det: '行動力容易猶豫或拖延', fall: '行動受情緒牽動' },
+  JUPITER: { dom: '幸運加倍', exalt: '特別有貴人；滋養別人，被幫助的人會回來幫他', det: '比較難呈現宗教哲學的高度', fall: '在事業上有遠見，木星會緩和魔羯的小氣' },
+  SATURN:  { dom: '責任與結構回到家', exalt: '懂得衡量責任', det: '感覺多，較難忍耐壓力', fall: '容易自我優越、不顧責任' },
+  MERCURY: { dom: '思考與表達靈活', exalt: '思考精準', det: '想法較發散，需要聚焦', fall: '理性與直覺容易混在一起' }
+};
+
+function getDignity(planetKey, signKey) {
+  const t = DIGNITY_TABLE[planetKey];
+  if (!t) return null;
+  for (const lv of ['dom', 'exalt', 'det', 'fall']) {
+    if ((t[lv] || []).includes(signKey)) {
+      return { level: lv, ...DIGNITY_LEVELS[lv], note: (DIGNITY_NOTES[planetKey] || {})[lv] || '' };
+    }
+  }
+  return { level: 'peregrine', label: '平', score: null, note: '' };
+}
+
+// 手札的相位容許度：合 ±9、六合 ±4、四分 ±7、三合 ±8、對分 ±8；150° 取 ±2
+const NOTES_ASPECTS = [
+  { angle: 0,   orb: 9, name: '合相 (0°)',   type: 'conjunction' },
+  { angle: 60,  orb: 4, name: '六合 (60°)',  type: 'harmonious' },
+  { angle: 90,  orb: 7, name: '四分 (90°)',  type: 'challenging' },
+  { angle: 120, orb: 8, name: '三合 (120°)', type: 'harmonious' },
+  { angle: 150, orb: 2, name: '150°',        type: 'challenging' },
+  { angle: 180, orb: 8, name: '對分 (180°)', type: 'challenging' }
+];
+
+function notesAspect(lon1, lon2, orbScale) {
+  let diff = Math.abs(norm360(lon1) - norm360(lon2));
+  if (diff > 180) diff = 360 - diff;
+  const scale = orbScale || 1;
+  for (const a of NOTES_ASPECTS) {
+    const orb = Math.abs(diff - a.angle);
+    if (orb <= a.orb * scale) return { ...a, orbVal: orb };
+  }
+  return null;
+}
+
+const PLANET_NAME = {
+  SUN: '日', MOON: '月', MERCURY: '水', VENUS: '金', MARS: '火',
+  JUPITER: '木', SATURN: '土', URANUS: '天', NEPTUNE: '海', PLUTO: '冥'
+};
+
+// ---------------------------------------------------------------- 格局偵測
+function detectAspectPatterns(planets) {
+  const ps = planets.slice(0, 10);
+  const n = ps.length;
+  const A = [];
+  for (let i = 0; i < n; i++) {
+    A[i] = [];
+    for (let j = 0; j < n; j++) A[i][j] = i === j ? null : notesAspect(ps[i].lon, ps[j].lon);
+  }
+  const is = (i, j, angle) => A[i][j] && A[i][j].angle === angle;
+  const nm = (idx) => idx.map(i => PLANET_NAME[ps[i].key]).join('');
+  const found = [];
+  const seen = new Set();
+  const add = (type, idx, extra) => {
+    const key = type + ':' + [...idx].sort((a, b) => a - b).join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+    found.push({ type, idx, ...extra });
+  };
+
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) {
+    if (is(a, b, 120) && is(b, c, 120) && is(a, c, 120)) {
+      add('grandTrine', [a, b, c], { element: ps[a].sign.element });
+    }
+    const tri = [[a, b, c], [a, c, b], [b, c, a]];
+    for (const [x, y, apex] of tri) {
+      if (is(x, y, 180) && is(apex, x, 90) && is(apex, y, 90)) add('tSquare', [x, y, apex], { apex });
+      if (is(x, y, 60) && is(apex, x, 150) && is(apex, y, 150)) add('yod', [x, y, apex], { apex });
+    }
+  }
+  // 四點格局：兩組對分
+  const opps = [];
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (is(a, b, 180)) opps.push([a, b]);
+  for (let i = 0; i < opps.length; i++) for (let j = i + 1; j < opps.length; j++) {
+    const [a, c] = opps[i], [b, d] = opps[j];
+    if (new Set([a, b, c, d]).size < 4) continue;
+    if (is(a, b, 90) && is(b, c, 90) && is(c, d, 90) && is(d, a, 90)) {
+      add('grandCross', [a, b, c, d], { modality: SIGN_MODALITY[ps[a].sign.key] });
+    } else {
+      const soft = (x, y) => is(x, y, 60) || is(x, y, 120);
+      if (soft(a, b) && soft(b, c) && soft(c, d) && soft(d, a)) add('mysticRect', [a, b, c, d], {});
+    }
+  }
+  // 風箏：大三角 + 一顆星與其中一角對分、與另兩角六合
+  found.filter(f => f.type === 'grandTrine').forEach(gt => {
+    for (let k = 0; k < n; k++) {
+      if (gt.idx.includes(k)) continue;
+      for (const t of gt.idx) {
+        const others = gt.idx.filter(x => x !== t);
+        if (is(k, t, 180) && others.every(o => is(k, o, 60))) add('kite', [...gt.idx, k], { axis: [t, k] });
+      }
+    }
+  });
+
+  // 大格局已包含的小格局不重複列出（大十字內的 T 三角、風箏內的大三角與神秘四角）
+  const subset = (small, big) => small.every(i => big.includes(i));
+  const bigOnes = found.filter(f => f.type === 'grandCross' || f.type === 'kite');
+  const filtered = found.filter(f => {
+    if (f.type === 'tSquare') return !bigOnes.some(b => b.type === 'grandCross' && subset(f.idx, b.idx));
+    if (f.type === 'grandTrine' || f.type === 'mysticRect') return !bigOnes.some(b => b.type === 'kite' && subset(f.idx, b.idx));
+    return true;
+  });
+  return filtered.map(f => ({ ...f, names: nm(f.idx), apexName: f.apex !== undefined ? ps[f.apex].name : '' }));
+}
+
+const PATTERN_TEXT = {
+  grandTrine: (f) => `大三角（${f.names}，${ELEMENT_LABEL[f.element] || ''}象）：真的有修行，等同 3 個木星，水到渠成。${f.element === 'water' ? '水象大三角很能發揮情感。' : f.element === 'fire' ? '火象大三角有直覺創造與活力。' : ''}`,
+  tSquare: (f) => `T 三角（${f.names}，頂點：${f.apexName}）：大器晚成。解法是先找頂點${f.apexName}的輔助相位；沒有輔助線就往頂點的對面發展。`,
+  grandCross: (f) => `${MODALITY_LABEL[f.modality] || ''}大十字（${f.names}）：${f.modality === 'cardinal' ? '開創性強，一直想滾動做點什麼。' : f.modality === 'fixed' ? '看起來很穩，其實能量很固著，需要鬆動。' : '很忙、很浮動，需要找到重心。'}相較神秘四角，大十字比較辛苦。`,
+  mysticRect: (f) => `神秘四角（${f.names}）：四個頂點形成一個氣場，會互相牽制也會解套；由好角度組成，比較不會傷害自己。`,
+  kite: (f) => `風箏（${f.names}）：大三角加上一條對分軸，關鍵是把箏尾的能量往箏頭發展，讓天賦有具體的出口。`,
+  yod: (f) => `上帝之指（${f.names}，指頭：${f.apexName}）：兩條 150° 包夾，指頭是此生要完成的地方，也隱藏著失衡；要找輔助線解套，或用時間讓它慢慢發酵。`
+};
+
+// ---------------------------------------------------------------- 文字庫
+const HOUSE_PEOPLE_NOTES = {
+  1: '1 宮人：自我意識強、自帶魅力；婚戀要年紀大一點。',
+  2: '2 宮人：重視自我價值與錢財，賺錢與守財能力強。',
+  3: '3 宮人：學習、溝通、媒體與教學是人生重心。',
+  4: '4 宮人：以家庭為重，家、店面或內在的根是人生核心。',
+  5: '5 宮人：創造、表達、戀愛與子女是人生重心。',
+  6: '6 宮人：工作與健康是人生重心，擅長服務與實作。',
+  7: '7 宮人：注重伴侶與合作，一對一關係非常重要。',
+  8: '8 宮人：戀情與合作容易和金錢、權力糾葛；適合研究深層議題。',
+  9: '9 宮人：高等教育、遠行、國外與信仰是人生重心。',
+  10: '10 宮人：事業與外在舞台很強，適合當老闆，也比較愛面子。',
+  11: '11 宮人：社群與朋友是重心，容易愛上好朋友。',
+  12: '12 宮人：前世業力較重，容易犧牲、隱藏自己；適合幕後、修行與療癒。'
+};
+const EMPTY_HOUSE_NOTES = {
+  2: '財帛宮空宮：錢財不是重心，看守護星落在哪一宮就是錢的來源。',
+  5: '5 宮空宮：戀愛與玩樂看宮頭守護星飛到哪裡。',
+  7: '7 宮空宮：比較晚婚（36 或 40 歲後），或比較不在意婚姻，重心不在這裡。',
+  10: '10 宮空宮：比較不會想要被別人看見；事業看守護星飛到哪裡。'
+};
+const ASC_HEALTH_NOTES = {
+  ARIES: '頭部是生來的載具；工作細膩緊張時，腸道容易打結。需要效率和速度。',
+  TAURUS: '要活出自己的價值，否則喉嚨、甲狀腺容易出問題；合作關係失衡會影響腎臟、皮膚。',
+  GEMINI: '工作偏高難度、秘密，壓力大時私密處容易發炎。',
+  CANCER: '跟情緒、安全感有關；工作失衡時影響上消化道、胃。',
+  LEO: '做事心裡要開心；容易過勞、不願下班，30 歲後狀況較多。',
+  VIRGO: '注重細節、要求完美，緊張會影響大腸；注意呼吸與循環。',
+  LIBRA: '求平衡和諧；沒有目標、感覺失衡時容易生病（淋巴、腳）。',
+  SCORPIO: '拚命三郎，富貴險中求；注意頭部、眼睛、血液與肌肉系統。',
+  SAGITTARIUS: '容易不好意思說出自己的價值，注意喉嚨、甲狀腺。',
+  CAPRICORN: '工作狂，注意牙齒、骨骼、膝蓋，以及肩膀、雙臂。',
+  AQUARIUS: '工作常遇到情緒相關的人事物，情緒要說出來才不會傷身（胃、胸部）。',
+  PISCES: '平常軟爛、工作起來就有活力；注意血液循環與心臟。'
+};
+const VENUS_HOUSE_NOTES = {
+  1: '金 1 宮：自帶桃花。', 2: '金 2 宮：財星，懂得用美感變現。', 5: '金 5 宮：戀愛與創作很強。',
+  6: '金 6 宮：容易有職場戀情（要分辨是工作人緣還是私人桃花）。', 7: '金 7 宮：伴侶緣佳，重視關係。',
+  8: '金 8 宮：性魅力強，容易吸引別人投資。', 10: '金 10 宮：桃花變成事業人脈（嫁給事業）。',
+  12: '金 12 宮：容易暗戀，或有不公開的戀情。'
+};
+const MARS_HOUSE_NOTES = {
+  1: '火 1 宮：性感有魅力，但精力常被轉移去做別的事。', 4: '火 4 宮：精力用在家庭，家裡活動多。',
+  6: '火 6 宮：工作上很拚，累積的怒氣要找出口。', 8: '火 8 宮：慾望強，也很會爭取資源。',
+  12: '火 12 宮：很多活動在檯面下進行。'
+};
+
+// ---------------------------------------------------------------- 主分析
+function analyzeChartByNotes(natal) {
+  const ps = natal.planets.slice(0, 10); // 日～冥
+  const byHouse = {};
+  ps.forEach(p => { (byHouse[p.house] = byHouse[p.house] || []).push(p); });
+  const nameList = (arr) => arr.map(p => p.name).join('、');
+  const sections = [];
+
+  // 1. 盤面結構
+  const structure = [];
+  const strong = Object.entries(byHouse).filter(([, arr]) => arr.length >= 3).map(([h, arr]) => [Number(h), arr]);
+  strong.forEach(([h, arr]) => structure.push(`第 ${h} 宮有 ${arr.length} 顆星（${nameList(arr)}）→ 宮位逆轉人生，${HOUSE_PEOPLE_NOTES[h]}`));
+
+  const emptyHouses = [];
+  for (let h = 1; h <= 12; h++) if (!byHouse[h]) emptyHouses.push(h);
+  if (emptyHouses.length) {
+    const details = emptyHouses.map(h => {
+      const sign = ZODIAC_SIGNS[Math.floor(norm360(natal.cusps[h - 1]) / 30)];
+      const ruler = natal.planets.find(p => p.key === SIGN_RULER_MODERN[sign.key]);
+      return { h, sign, ruler };
+    });
+    structure.push(`空宮：${details.map(d => `${d.h} 宮（${d.sign.name}，守護星${d.ruler ? d.ruler.name + '落第 ' + d.ruler.house + ' 宮' : ''}）`).join('、')}。空宮由外圍主導，看宮頭守護星飛去哪一宮。`);
+    details.filter(d => EMPTY_HOUSE_NOTES[d.h]).forEach(d => structure.push(EMPTY_HOUSE_NOTES[d.h]));
+  }
+
+  const angles = [
+    { name: '上升點', lon: natal.asc.lon, pair: '12／1 宮' },
+    { name: '天底', lon: natal.cusps[3], pair: '3／4 宮' },
+    { name: '下降點', lon: norm360(natal.asc.lon + 180), pair: '6／7 宮' },
+    { name: '天頂', lon: natal.mc.lon, pair: '9／10 宮' }
+  ];
+  ps.forEach(p => angles.forEach(a => {
+    let d = Math.abs(norm360(p.lon) - norm360(a.lon)); if (d > 180) d = 360 - d;
+    if (d <= 4) structure.push(`${p.name}落在${a.name}附近（${d.toFixed(1)}°）→ 始線 ±4° 內，${a.pair}要一起看。`);
+  }));
+
+  const aspectCount = ps.map((p, i) => ({ p, count: ps.filter((q, j) => j !== i && notesAspect(p.lon, q.lon)).length }));
+  const maxCount = Math.max(...aspectCount.map(x => x.count));
+  const rulers = aspectCount.filter(x => x.count === maxCount && maxCount > 0).map(x => x.p.name);
+  if (rulers.length) structure.push(`相位最多的星：${rulers.join('、')}（${maxCount} 個相位）→ 課題最多，也是盤上真正的主宰。`);
+  const lonely = aspectCount.filter(x => x.count === 0).map(x => x.p.name);
+  if (lonely.length) structure.push(`孤星：${lonely.join('、')}沒有主要相位 → 能量較不彰顯，需要刻意去啟動。`);
+
+  const sun = ps[0];
+  ps.slice(1, 5).forEach(p => {
+    let d = Math.abs(norm360(p.lon) - norm360(sun.lon)); if (d > 180) d = 360 - d;
+    if (d <= 8) structure.push(`日${PLANET_NAME[p.key]}合相（${d.toFixed(1)}°）→ 太陽會灼傷${p.name}，被蓋住的星不容易顯現。`);
+  });
+
+  const east = ps.filter(p => [10, 11, 12, 1, 2, 3].includes(p.house)).length;
+  const upper = ps.filter(p => p.house >= 7).length;
+  if (east >= 7) structure.push(`行星多在左半邊（${east}/10）→ 自我導向。`);
+  if (east <= 3) structure.push(`行星多在右半邊（${10 - east}/10）→ 他人導向。`);
+  if (upper >= 7) structure.push(`行星多在上半部（${upper}/10）→ 外在導向。`);
+  if (upper <= 3) structure.push(`行星多在下半部（${10 - upper}/10）→ 內在導向。`);
+
+  const elem = { fire: 0, earth: 0, air: 0, water: 0 };
+  const mod = { cardinal: 0, fixed: 0, mutable: 0 };
+  ps.forEach(p => { elem[p.sign.element]++; mod[SIGN_MODALITY[p.sign.key]]++; });
+  structure.push(`四元素：火 ${elem.fire}、土 ${elem.earth}、風 ${elem.air}、水 ${elem.water}；三特質：基本 ${mod.cardinal}、固定 ${mod.fixed}、變動 ${mod.mutable}。`);
+  const topMod = Object.entries(mod).sort((a, b) => b[1] - a[1])[0][0];
+  structure.push({ cardinal: '基本星座多 → 創造力強，適合創業。', fixed: '固定星座多 → 穩定，適合管理。', mutable: '變動星座多 → 喜歡學習，適合業務。' }[topMod]);
+  if (elem.earth === 0) {
+    const earthHouses = [2, 6, 10].filter(h => byHouse[h]);
+    structure.push(`十大行星沒有土象 → 看 2、6、10 宮${earthHouses.length ? `（第 ${earthHouses.join('、')} 宮有星，仍有務實面）` : '（也都是空宮，看守護星）'}。`);
+  }
+  sections.push({ icon: '🧭', title: '盤面結構', lines: structure });
+
+  // 2. 廟旺落陷
+  const dignityLines = ps.slice(0, 7).map(p => {
+    const d = getDignity(p.key, p.sign.key);
+    if (!d || d.level === 'peregrine') return null;
+    return `${p.name}${p.sign.name.replace('座', '')}：${d.label}（${d.score} 分）${d.note ? '，' + d.note : ''}`;
+  }).filter(Boolean);
+  const moon = ps[1], venus = ps[3];
+  if (moon.sign.key === 'SCORPIO') dignityLines.push('月天蠍是手札中最難的課題：需要好好滋養自己的內在。');
+  if (venus.sign.key === 'SCORPIO') dignityLines.push('金天蠍是第二難的課題：愛恨分明，需要學習放下佔有。');
+  if (!dignityLines.length) dignityLines.push('日到土七顆行星都不在廟旺落陷的位置，能量表現平均。');
+
+  // 定位星（古典守護星，不看天海冥）
+  const classic = ps.slice(0, 7);
+  const finalOf = (start) => {
+    const visited = [];
+    let cur = start;
+    while (!visited.includes(cur.key)) {
+      visited.push(cur.key);
+      const rulerKey = SIGN_RULER_CLASSIC[cur.sign.key];
+      if (rulerKey === cur.key) return cur.key;
+      cur = classic.find(p => p.key === rulerKey);
+    }
+    return null;
+  };
+  const finals = new Set(classic.map(finalOf));
+  if (finals.size === 1 && !finals.has(null)) {
+    const fk = [...finals][0];
+    const fp = classic.find(p => p.key === fk);
+    dignityLines.push(`最終定位星：${fp.name}（落${fp.sign.name}第 ${fp.house} 宮）→ 七顆古典行星最後都歸到${fp.name}，是生命的焦點。`);
+  }
+  sections.push({ icon: '🏛️', title: '廟旺落陷與定位星', lines: dignityLines });
+
+  // 3. 格局
+  const patterns = detectAspectPatterns(natal.planets);
+  const order = ['grandTrine', 'kite', 'tSquare', 'grandCross', 'mysticRect', 'yod'];
+  patterns.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+  const patternLines = patterns.slice(0, 6).map(f => PATTERN_TEXT[f.type](f));
+  if (!patternLines.length) patternLines.push('沒有偵測到大三角、T 三角、大十字、上帝之指等主要格局，能量比較分散，可以從相位最多的星找重點。');
+  sections.push({ icon: '🔺', title: '格局', lines: patternLines });
+
+  // 4. 工作金錢
+  const money = [];
+  const wealthHits = ps.filter(p => ['VENUS', 'JUPITER', 'PLUTO'].includes(p.key) && [2, 8].includes(p.house));
+  if (wealthHits.length) {
+    const hardOnWealth = wealthHits.some(w => ps.some(q => q.key !== w.key && (() => { const a = notesAspect(w.lon, q.lon); return a && [90, 180].includes(a.angle); })()));
+    money.push(`${wealthHits.map(p => `${p.name}落${p.house}宮`).join('、')} → 2、8 宮有金木冥，叫做「錢財保證班」${hardOnWealth ? '，但有剋相，要留意錢財的波動' : ''}。金的格局數百到千萬，木千萬到億，冥億以上。`);
+  }
+  if (ps.some(p => ['VENUS', 'JUPITER', 'PLUTO'].includes(p.key) && p.house === 2)) money.push('2 宮有金木冥：不會安於只領薪水，會想要創業。');
+  const ura = ps.find(p => p.key === 'URANUS');
+  if ([1, 2, 6, 10].includes(ura.house)) money.push(`天王星落 ${ura.house} 宮 → 適合斜槓、兼職或自由財。`);
+  if (byHouse[10]) money.push(`10 宮有星（${nameList(byHouse[10])}）→ 做老闆的通常 10 宮有星；10 宮強也比較愛面子。`);
+  const risky8 = (byHouse[8] || []).filter(p => ['MERCURY', 'URANUS', 'NEPTUNE'].includes(p.key));
+  if (risky8.length) money.push(`${nameList(risky8)}落 8 宮 → 手札提醒不要跟人合夥，也不要做投資理財。`);
+  if (byHouse[9]) money.push('9 宮有星 → 適合高等教育、國外或出版相關的發展。');
+  const inner = ps.slice(0, 5);
+  const innerStrong = inner.filter(p => [1, 2, 6, 10].includes(p.house));
+  if (innerStrong.length) money.push(`內行星落在工作宮位（${innerStrong.map(p => `${p.name}${p.house}宮`).join('、')}）→ 這些能量會優先在工作上展現。`);
+  if (!money.length) money.push('工作宮位（1、2、6、10）沒有特別的星群，先從日月水金火的落點找擅長的領域，40 歲後再看外行星。');
+  sections.push({ icon: '💼', title: '工作與金錢', lines: money });
+
+  // 5. 戀愛婚姻
+  const love = [];
+  if (VENUS_HOUSE_NOTES[venus.house]) love.push(VENUS_HOUSE_NOTES[venus.house]);
+  const saturn = ps[6];
+  const cusp7Sign = ZODIAC_SIGNS[Math.floor(norm360(natal.cusps[6]) / 30)];
+  if ([5, 7].includes(saturn.house) || cusp7Sign.key === 'CAPRICORN') {
+    love.push(`${[5, 7].includes(saturn.house) ? `土 ${saturn.house} 宮` : '7 宮宮頭魔羯'} → 婚姻帶著責任與磨練，建議晚婚。`);
+  }
+  const twelveLove = (byHouse[12] || []).filter(p => ['VENUS', 'MARS'].includes(p.key));
+  if (twelveLove.length && venus.house !== 12) love.push(`${nameList(twelveLove)}落 12 宮 → 容易有不公開的戀情。`);
+  const ura7 = ps.find(p => p.key === 'URANUS');
+  if (ura7.house === 7) love.push('天 7 宮 → 關係需要很多自由與空間。');
+  if (moon.sign.element === 'water') love.push('月亮水象 → 容易遇到心靈契合的感覺。');
+  const venusAspects = ps.filter(q => ['SATURN', 'URANUS', 'NEPTUNE', 'PLUTO'].includes(q.key))
+    .map(q => ({ q, a: notesAspect(venus.lon, q.lon) }))
+    .filter(x => x.a && [0, 90, 180].includes(x.a.angle));
+  if (venusAspects.length) love.push(`金${venusAspects.map(x => PLANET_NAME[x.q.key]).join('、金')}有 0°／90°／180° → 感情帶有業力，是來修行的課題。`);
+  love.push('只談戀愛看金、火、5 宮；要結婚則日、月、4 宮、10 宮都要看。更多星際戀人分析請到「💞 戀愛合盤」。');
+  sections.push({ icon: '💞', title: '戀愛與婚姻', lines: love });
+
+  // 6. 健康
+  const health = [];
+  const cusp6Sign = ZODIAC_SIGNS[Math.floor(norm360(natal.cusps[5]) / 30)];
+  health.push(`上升${natal.asc.sign.name}、6 宮宮頭${cusp6Sign.name}：${ASC_HEALTH_NOTES[natal.asc.sign.key]}`);
+  const mars = ps[4];
+  health.push(`火星落第 ${mars.house} 宮 → 本命火星所在的地方容易發炎，也是精力最多的地方，記得找到發洩的出口。`);
+  if (MARS_HOUSE_NOTES[mars.house]) health.push(MARS_HOUSE_NOTES[mars.house]);
+  const q150 = [];
+  for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) {
+    const a = notesAspect(ps[i].lon, ps[j].lon);
+    if (a && a.angle === 150) q150.push(`${PLANET_NAME[ps[i].key]}${PLANET_NAME[ps[j].key]}`);
+  }
+  if (q150.length) health.push(`150° 相位：${q150.join('、')} → 慢慢磨損，長期累積可能影響健康，需要定期調整。`);
+  health.push('健康以 1、6 宮為主，日、月輔助：火是發炎，土是慢性病，海是過敏或上癮。本內容僅供自我覺察，身體不適請就醫。');
+  sections.push({ icon: '🩺', title: '健康', lines: health });
+
+  return { sections, patterns };
+}
+
+function renderNotesInsights(natal) {
+  const el = document.getElementById('natalNotesInsights');
+  if (!el) return null;
+  let result;
+  try {
+    result = analyzeChartByNotes(natal);
+  } catch (e) {
+    console.error('手札解讀失敗:', e);
+    el.innerHTML = '';
+    return null;
+  }
+  el.innerHTML = result.sections.map((s, i) => `
+    <div class="wiki-card ${i === 0 ? 'open' : ''}">
+      <div class="wiki-card-header" onclick="this.parentElement.classList.toggle('open')">
+        <div><div class="wiki-card-title">${s.icon} ${s.title}</div></div>
+        <div class="wiki-card-arrow">▼</div>
+      </div>
+      <div class="wiki-card-body">
+        <ul class="wiki-ul" style="margin-top:10px;">${s.lines.map(l => `<li style="margin-bottom:4px;">${l}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `).join('');
+  return result;
+}
+
+// ---------------------------------------------------------------- 流年手札補充
+const TRANSIT_ORB_BY_PLANET = { JUPITER: 2, SATURN: 2, URANUS: 4, NEPTUNE: 4, PLUTO: 4 };
+
+function transitAspectNote(tpKey, npKey, angle) {
+  const hard = [0, 90, 180].includes(angle);
+  const soft = [60, 120].includes(angle);
+  if (angle === 150) {
+    return ['URANUS', 'NEPTUNE', 'PLUTO'].includes(tpKey)
+      ? '手札：流年天海冥的 150° 比較危險，會慢慢磨損，留意身心健康。'
+      : '手札：150° 是慢慢磨損；流木的 150° 還好。';
+  }
+  if (tpKey === 'PLUTO' && npKey === 'JUPITER' && angle === 0) return '手札：流冥合相本命木，是流冥唯一相對好的合相。';
+  if (tpKey === 'SATURN' && npKey === 'NEPTUNE' && hard) return '手札：流土與本命海的 0°／90°／180° 最需要留意，情緒容易低落、走不出來；多找人聊聊、維持規律作息。';
+  if (['URANUS', 'NEPTUNE', 'PLUTO'].includes(tpKey) && angle === 0) return '手札：三王星的合相比較像課題；從內在成長來看，則是很好的轉化時機。';
+  if (tpKey === 'JUPITER') return soft ? '手札：流木好相位會擴張、帶來好運。' : '手札：流木的硬相位也會有成果，只是要拖延或花費較多。';
+  if (tpKey === 'SATURN') return soft ? '手札：流土好相位是責任、抗壓，經過時間得到成熟，大器晚成。' : '手札：流土硬相位是壓力、限制、收縮，影響至少半年；月、金被剋時容易不想社交、花錢。';
+  if (tpKey === 'URANUS') return soft ? '手札：流天好相位帶來創新改革。' : '手札：流天硬相位是叛逆、分裂、切割，接受改變會比較輕鬆。';
+  if (tpKey === 'NEPTUNE') return soft ? '手札：流海只有 60°／120° 是好的，夢想、想像力與藝術可以發揮。' : '手札：流海硬相位容易迷茫、委屈、逃避，保持清醒、留意上癮傾向。';
+  if (tpKey === 'PLUTO') return soft ? '手札：流冥好相位帶來專業、掌權與蛻變的力量。' : '手札：流冥硬相位是毀滅重生的課題，需要輔助線或修行把危機變轉機。';
+  return '';
+}
+
+const TRANSIT_HOUSE_NOTES = {
+  JUPITER: {
+    1: '流木進 1 宮：自己擴大了，適合開創，好的運勢會帶來錢，也適合換工作。',
+    2: '流木進 2 宮：適合換工作或升遷，有機會增加收入。',
+    3: '流木進 3 宮：學習與交流擴大，桃花通常比較短暫。',
+    4: '流木進 4 宮：家被擴大，搬家、置產或家中喜事；常見於生小孩的時期。',
+    5: '流木進 5 宮：戀愛、創意、娛樂擴大；也常見於生小孩的時期。',
+    6: '流木進 6 宮：工作擴大忙碌，適合換工作或升遷。',
+    7: '流木進 7 宮：伴侶與合作擴大，常見於結婚的時期（正緣期需無負相位）。',
+    8: '流木進 8 宮：他人財、投資、合資的機會。',
+    9: '流木進 9 宮：出國、進修，往外擴張視野。',
+    10: '流木進 10 宮：人生美好的時刻，絕對的吉星；事業舞台被照亮，適合換工作或升遷。',
+    11: '流木進 11 宮：社群、朋友與貴人網絡擴大。',
+    12: '流木進 12 宮：適合沉澱、修行，貴人在幕後。'
+  },
+  SATURN: {
+    1: '流土進 1 宮：意識到對自己的責任，變得成熟；有好相位容易找到好工作。',
+    2: '流土進 2 宮：金錢較拮据或有貸款，用錢保守；要看本命土星落在哪裡。',
+    3: '流土進 3 宮：學習或手足方面的責任與磨練，慢慢學習會有所成。',
+    4: '流土進 4 宮：家庭責任加重。',
+    5: '流土進 5 宮：對子女的責任加重，戀愛比較辛苦。',
+    6: '流土進 6 宮：工作辛苦、壓力大，注意健康。',
+    7: '流土進 7 宮：有好相位時，容易遇到成熟穩定、負責任的對象。',
+    8: '流土進 8 宮：資源收縮，貸款或他人財的責任；土星帶來的投資不太適合。',
+    10: '流土進 10 宮：長輩注意到你，被賦予重任。',
+    12: '流土進 12 宮：適合沉潛整理，壓力容易藏在潛意識裡。'
+  },
+  URANUS: {
+    1: '流天進 1 宮：自己突然改變；要看本命天王星的性格（保守的會突然不保守）。',
+    3: '流天進 3 宮：學習的宮位，帶來新的視野與想法。',
+    4: '流天進 4 宮：家中變動，搬家或居家兼工作室。',
+    5: '流天進 5 宮：單身容易有突然的戀情；有小孩會比較叛逆；藝術家創造更多。',
+    6: '流天進 6 宮：工作上的變化與創新，可能斜槓或換跑道。',
+    7: '流天進 7 宮：要更獨立、需要空間；已婚者要多經營，合夥關係可能變動；一對一諮詢會突然有客人。',
+    9: '流天進 9 宮：學習的宮位，適合進修、旅行、拓展信念。',
+    11: '流天進 11 宮：社群與朋友突然變動，需要自己的空間。',
+    12: '流天進 12 宮：沒有力道，隱藏起來不容易察覺。'
+  },
+  NEPTUNE: {
+    2: '流海進 2 宮：容易想助人或把錢花在夢想上，留意財務界線。',
+    4: '流海進 4 宮：對家庭有理想化的期待。',
+    7: '流海進 7 宮：關係容易模糊、拖棚，保持清醒與界線。',
+    9: '流海進 9 宮：信仰與旅行的嚮往，留意不切實際的損耗。',
+    10: '流海進 10 宮：流海不喜歡 10 宮，外在舞台容易模糊。',
+    12: '流海進 12 宮：沉潛修行、靈性的好時機。'
+  },
+  PLUTO: {
+    2: '流冥進 2 宮：自己的錢或價值觀被擴大增強；不要借錢、擴大投資。',
+    4: '流冥進 4 宮：對家庭的重視、投入與控制都會加強。',
+    5: '流冥進 5 宮：戀愛與子女議題變得濃烈，需要放下控制。',
+    7: '流冥進 7 宮：合作時間要短、要拆帳；伴侶關係可能有權力課題，重點在療癒自己。',
+    10: '流冥進 10 宮：外在權威與專業的考驗，也可能掌權。'
+  }
+};
+
+function transitHouseNote(key, house) {
+  const byPlanet = TRANSIT_HOUSE_NOTES[key];
+  let note = byPlanet && byPlanet[house] ? byPlanet[house] : '';
+  if (key === 'PLUTO' && !note) {
+    note = [3, 6, 9, 12].includes(house)
+      ? `流冥在第 ${house} 宮（變動宮位）：有輔助相位時，過程比較舒服。`
+      : `流冥在第 ${house} 宮：毀滅重生的長期課題，需要輔助線或修行把危機變轉機。`;
+  }
+  return note;
+}
+
+// ---------------------------------------------------------------- 合盤相位表
+const SYNASTRY_CATEGORY = {
+  main:    { label: '💚 愛戀主要', pairs: ['SUN-MOON', 'SUN-VENUS', 'MOON-MOON', 'MOON-VENUS', 'VENUS-VENUS', 'MOON-MARS', 'VENUS-MARS'] },
+  minor:   { label: '💙 愛戀次要', pairs: ['SUN-MARS', 'MOON-MERCURY', 'MOON-JUPITER', 'VENUS-MERCURY', 'VENUS-JUPITER', 'MARS-MERCURY', 'MARS-JUPITER'] },
+  lasting: { label: '❤️ 可延長結果', pairs: ['SUN-SATURN', 'SUN-PLUTO', 'MOON-SATURN', 'MOON-PLUTO', 'VENUS-SATURN', 'VENUS-PLUTO'] },
+  karmic:  { label: '💜 前世業力', pairs: ['MOON-SATURN', 'MOON-NEPTUNE', 'MOON-PLUTO', 'VENUS-SATURN', 'VENUS-NEPTUNE', 'VENUS-PLUTO'] }
+};
+const SYNASTRY_CATEGORY_NOTE = {
+  main: '愛戀關係的主要連結，相處愉悅、彼此共感。',
+  minor: '愛戀的次要連結，溝通、行動與資源上互相加分。',
+  lasting: '關係可以延長、有結果、可修復；要走得長遠，要看月與土冥。',
+  karmic: '前世姻緣或業力情緣，會讓兩人糾葛在一起；好相位相處愉快，最怕對衝。'
+};
+
+function synastryCategories(aKey, bKey) {
+  const pair1 = `${aKey}-${bKey}`, pair2 = `${bKey}-${aKey}`;
+  return Object.entries(SYNASTRY_CATEGORY)
+    .filter(([, c]) => c.pairs.includes(pair1) || c.pairs.includes(pair2))
+    .map(([k]) => k);
+}
+
 function spreadPlanetAngles(planets) {
   const sorted = planets.map((p, idx) => ({ ...p, origIdx: idx, displayLon: p.lon }))
     .sort((a, b) => a.lon - b.lon);
@@ -1246,7 +1755,7 @@ function toggleHouseFieldDetail(domId) {
   if (el) el.classList.toggle('hidden');
 }
 
-function buildPlanetRowWithHouseDrawer(p, isTransit, natalHouseNum) {
+function buildPlanetRowWithHouseDrawer(p, isTransit, natalHouseNum, extraNote) {
   const hInfo = HOUSE_FIELD_LIBRARY[natalHouseNum] || HOUSE_FIELD_LIBRARY[1];
   const detailId = `hf-${isTransit ? 't' : 'n'}-${p.key}`;
   const houseTagText = isTransit ? `進本命第 ${natalHouseNum} 宮 ▾` : `第 ${natalHouseNum} 宮 ▾`;
@@ -1259,6 +1768,7 @@ function buildPlanetRowWithHouseDrawer(p, isTransit, natalHouseNum) {
         <span class="planet-house">${houseTagText}</span>
       </div>
       <div class="house-field-detail hidden" id="${detailId}">
+        ${extraNote ? `<p style="color:#d8b4fe;">📒 ${extraNote}</p>` : ''}
         <p><span class="field-tag">${hInfo.name}</span></p>
         <p><span class="field-tag">關鍵字：</span>${hInfo.keywords}</p>
         <p><span class="field-tag">象徵場域：</span>${hInfo.venues}</p>
@@ -1358,6 +1868,8 @@ async function renderCurrentAstroView() {
   `;
 
   if (astroSubMode === 'natal') {
+    renderNotesInsights(natal);
+
     document.getElementById('natalPlanetList').innerHTML =
       natal.planets.map(p => buildPlanetRowWithHouseDrawer(p, false, p.house)).join('') +
       buildPlanetRowWithHouseDrawer({ key: 'ASC', name: '上升 (ASC)', symbol: '⬆', sign: natal.asc.sign, degText: natal.asc.degText }, false, 1) +
@@ -1415,10 +1927,19 @@ async function renderCurrentAstroView() {
 
     const aspectHits = [];
     transitAllPlanets.slice(0, 10).forEach(tp => {
+      // 手札容許度：流木、流土 ±2°，流天海冥 ±4°；外行星另外看 150° 磨損（±2°）
+      const orb = TRANSIT_ORB_BY_PLANET[tp.key] || 2;
       natalTargets.forEach(np => {
-        const asp = calcAspectBetween(tp.lon, np.lon, 2.8);
+        let asp = calcAspectBetween(tp.lon, np.lon, orb);
+        if (!asp && TRANSIT_ORB_BY_PLANET[tp.key]) {
+          let d = Math.abs(norm360(tp.lon) - norm360(np.lon));
+          if (d > 180) d = 360 - d;
+          if (Math.abs(d - 150) <= 2) {
+            asp = { angle: 150, name: '150° (磨損)', type: 'challenging', vibe: '慢慢磨損與調整', orb: Math.abs(d - 150).toFixed(1) };
+          }
+        }
         if (asp) {
-          aspectHits.push({ tp, np, asp });
+          aspectHits.push({ tp, np, asp, note: transitAspectNote(tp.key, np.key, asp.angle) });
         }
       });
     });
@@ -1442,6 +1963,7 @@ async function renderCurrentAstroView() {
             流年${hit.tp.name} × 本命${hit.np.name}（誤差 ${hit.asp.orb}°）
           </h4>
           <p>流年${hit.tp.name}位於${hit.tp.sign.name}，與你的本命${hit.np.name}形成「${hit.asp.vibe}」，是近期在相關領域做出回應的重要星象提示。</p>
+          ${hit.note ? `<p style="margin-top:4px; color:#d8b4fe;">📒 ${hit.note}</p>` : ''}
         </div>
       `).join('');
     }
@@ -1456,7 +1978,7 @@ async function renderCurrentAstroView() {
         <h4>⏳ 生命週期檢視（${esc(currentChart.profile_name)} 於 ${transitDate} 約 ${ageAtTransit ?? '—'} 歲）</h4>
         ${activeMilestones.length > 0
           ? activeMilestones.map(m => `<p style="margin-bottom:6px;"><strong style="color:var(--gold);">【${m.title}】</strong>${m.desc}</p>`).join('')
-          : `<p>目前年齡未落在 29–30 土星回歸、36–41 冥冥尅、40–43 海海尅、42–44 天天衝或 43–45 土土衝等主要關鍵週期區間內，可聚焦當下流年推運與日常節奏校準。</p>`
+          : `<p>目前年齡未落在 29–30 土星回歸、35–36 木星回歸、36–41 冥冥剋、40–43 海海剋、42–44 天天衝或 43–45 土土衝等主要關鍵週期區間內，可聚焦當下流年推運與日常節奏校準。</p>`
         }
       </div>
       ${TRANSIT_FIVE_GUIDES.map(g => {
@@ -1468,6 +1990,7 @@ async function renderCurrentAstroView() {
             <h4>${getIconHtml(g.key, g.symbol, 22)}<span>${g.name}（${posText}）</span></h4>
             <p><span class="aspect-badge aspect-harmonious">軟相位</span>${g.soft}</p>
             <p style="margin-top:4px;"><span class="aspect-badge aspect-challenging">硬相位</span>${g.hard}</p>
+            ${transitHouseNote(g.key, hNum) ? `<p style="margin-top:4px; color:#d8b4fe;">📒 ${transitHouseNote(g.key, hNum)}</p>` : ''}
           </div>
         `;
       }).join('')}
@@ -1476,7 +1999,7 @@ async function renderCurrentAstroView() {
 
     document.getElementById('transitPlanetList').innerHTML = transitAllPlanets.map(tp => {
       const natalHouse = natal.getHouseForLongitude(tp.lon);
-      return buildPlanetRowWithHouseDrawer(tp, true, natalHouse);
+      return buildPlanetRowWithHouseDrawer(tp, true, natalHouse, transitHouseNote(tp.key, natalHouse));
     }).join('');
 
     const topHitLines = aspectHits.slice(0, 3).map(h =>
@@ -1646,11 +2169,14 @@ function renderLoveAndSynastry() {
     keyPlanetsB.forEach(pb => {
       const asp = calcAspectBetween(pa.lon, pb.lon, 3.5);
       if (asp) {
-        synastryHits.push({ pa, pb, asp });
+        synastryHits.push({ pa, pb, asp, cats: synastryCategories(pa.key, pb.key) });
       }
     });
   });
-  synastryHits.sort((a, b) => parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
+  // 手札的配對相位表：有分類的相位優先，再依誤差排序
+  synastryHits.sort((a, b) => (b.cats.length > 0) - (a.cats.length > 0) || parseFloat(a.asp.orb) - parseFloat(b.asp.orb));
+  const catCount = { main: 0, minor: 0, lasting: 0, karmic: 0 };
+  synastryHits.forEach(h => h.cats.forEach(c => { catCount[c]++; }));
 
   const nodeHits = [];
   const nodeA = chartA.planets.find(p => p.key === 'NODE');
@@ -1672,20 +2198,27 @@ function renderLoveAndSynastry() {
       <p>• 金星飛入對方第 ${venusInBHouse} 宮、火星飛入第 ${marsInBHouse} 宮、太陽飛入第 ${sunInBHouse} 宮（1/5/7/8 宮強化吸引力與關係投入，12 宮則帶隱密或前世連結感）。</p>
       ${nodeHits.length > 0 ? nodeHits.map(t => `<p style="margin-top:4px;">• ${t}</p>`).join('') : '<p style="margin-top:4px;">• 交點與軸線無精準重疊，重點看雙方日、月、金、火、土、冥的互動角度。</p>'}
     </div>
-    ${synastryHits.slice(0, 6).map(h => `
+    <div class="reading-card love-card">
+      <h4>📒 配對相位表（上課手札）</h4>
+      <p>${Object.entries(SYNASTRY_CATEGORY).map(([k, c]) => `${c.label} ${catCount[k]} 組`).join('｜')}</p>
+      <p style="margin-top:4px; font-size:0.8rem; color:var(--text-muted);">月、金看愛戀；要結婚看月；要走得長遠看土、冥。兩人的月同星座會很親密。</p>
+    </div>
+    ${synastryHits.slice(0, 8).map(h => `
       <div class="reading-card love-card">
         <h4>
           <span class="aspect-badge aspect-${h.asp.type}">${h.asp.name}</span>
           ${esc(currentChart.profile_name)} ${h.pa.name} × ${esc(partnerObj.profile_name)} ${h.pb.name}（誤差 ${h.asp.orb}°）
         </h4>
+        ${h.cats.length ? `<p style="margin-bottom:4px;">${h.cats.map(c => `<span class="aspect-badge" style="background:rgba(244,114,182,0.16); color:#f9a8d4;">${SYNASTRY_CATEGORY[c].label}</span>`).join('')}</p>` : ''}
         <p>${h.asp.vibe}；合盤中 120°／60° 帶來順暢共鳴，90°／180° 則凸顯需要磨合與學習的差異點。</p>
+        ${h.cats.length ? `<p style="margin-top:4px; color:#d8b4fe;">📒 ${h.cats.map(c => SYNASTRY_CATEGORY_NOTE[c]).join('')}</p>` : ''}
       </div>
     `).join('')}
   `;
   document.getElementById('synastryResults').innerHTML = synastryHtml;
 
   const topTwoText = scored.slice(0, 2).map(s => `${s.name}(${s.pts}分)`).join('、');
-  const topSynText = synastryHits.slice(0, 3).map(h => `• ${h.pa.name} ${h.asp.name} ${h.pb.name}`).join('\n') || '• 互動相位平穩，重在日常溝通與宮位落點';
+  const topSynText = synastryHits.slice(0, 3).map(h => `• ${h.pa.name} ${h.asp.name} ${h.pb.name}${h.cats.length ? '（' + h.cats.map(c => SYNASTRY_CATEGORY[c].label.slice(2).trim()).join('、') + '）' : ''}`).join('\n') || '• 互動相位平穩，重在日常溝通與宮位落點';
 
   lastLoveShareSummary =
     `【✦ 星語占卜 ✦ 星際戀人與雙人合盤】\n` +
@@ -1730,6 +2263,51 @@ const DICE_HOUSES = [
 
 let lastDiceResult = null;
 
+
+// 占星骰子：手札規則（廟旺落陷判斷過度或不足、南交點追問、問法提醒）
+function diceDignityText(p, s, dignity) {
+  if (!dignity) return '';
+  const signName = s.name.replace('座', '');
+  if (dignity.level === 'dom' || dignity.level === 'exalt') {
+    return `${p.name}${signName}是「${dignity.label}」（${dignity.score} 分）：能量可以充分發揮${dignity.note ? '，' + dignity.note : ''}。也要留意是否用力過度。`;
+  }
+  if (dignity.level === 'det' || dignity.level === 'fall') {
+    return `${p.name}${signName}是「${dignity.label}」（${dignity.score} 分）：能量不足或受阻${dignity.note ? '，' + dignity.note : ''}。這件事需要多一點調整與耐心。`;
+  }
+  return `${p.name}${signName}不在廟旺落陷的位置，能量平穩，看你怎麼運用。`;
+}
+
+function diceExtraReadingsHtml(p, s, dignity, question) {
+  const cards = [];
+  const dText = diceDignityText(p, s, dignity);
+  if (dText) {
+    cards.push(`
+      <div class="reading-card">
+        <h4><span>⚖️ 能量狀態：${dignity.level === 'peregrine' ? '平' : dignity.label}</span></h4>
+        <p>${dText}</p>
+        <p style="margin-top:4px; font-size:0.8rem; color:var(--text-muted);">📒 骰子沒有正逆位，用廟旺落陷判斷行星發展到什麼狀態：過度或不足。</p>
+      </div>
+    `);
+  }
+  if (p.key === 'SOUTH_NODE') {
+    cards.push(`
+      <div class="reading-card">
+        <h4><span>🔁 擲出南交點</span></h4>
+        <p>啟動了過去的什麼。建議繼續追問：「這件事對我的幫助是什麼？」</p>
+      </div>
+    `);
+  }
+  if (question && /(會不會|是不是|是否|能不能|可不可以|有沒有|要不要|嗎[？?]?$)/.test(question)) {
+    cards.push(`
+      <div class="reading-card">
+        <h4><span>💡 問法小提醒</span></h4>
+        <p>占星骰子沒有「是否」的答案，只有「如何」。可以改問：「如何被完成？」「如何才能做到？」「他對我感覺如何？」</p>
+      </div>
+    `);
+  }
+  return cards.join('');
+}
+
 function rollAstroDice() {
   const btn = document.getElementById('rollBtn');
   const diceEls = ['die-planet', 'die-sign', 'die-house'].map(id => document.getElementById(id));
@@ -1752,7 +2330,8 @@ function rollAstroDice() {
     document.getElementById('name-house').textContent = h.name;
 
     const q = document.getElementById('diceQuestion').value.trim();
-    lastDiceResult = { question: q, planet: p, sign: s, house: h };
+    const dignity = getDignity(p.key, s.key);
+    lastDiceResult = { question: q, planet: p, sign: s, house: h, dignity };
 
     document.getElementById('diceReadings').innerHTML = `
       <div class="reading-card">
@@ -1767,6 +2346,7 @@ function rollAstroDice() {
         <h4><span>${h.num} 發生領域：${h.name}</span></h4>
         <p>${h.desc}</p>
       </div>
+      ${diceExtraReadingsHtml(p, s, dignity, q)}
     `;
     document.getElementById('diceResultBox').classList.remove('hidden');
   }, 650);
@@ -2449,7 +3029,11 @@ function buildDiceFlex(r) {
     { type: 'separator', margin: 'md', color: '#2a3152' },
     flexText(`${r.planet.name}：${r.planet.desc}`, { margin: 'md' }),
     flexText(`${r.sign.name}：以「${r.sign.trait}」的方式呈現`, { margin: 'sm' }),
-    flexText(`${r.house.name}：${r.house.desc}`, { margin: 'sm' })
+    flexText(`${r.house.name}：${r.house.desc}`, { margin: 'sm' }),
+    (r.dignity && r.dignity.level !== 'peregrine')
+      ? flexText(`⚖️ 能量狀態：${r.planet.name}${r.sign.name.replace('座', '')}「${r.dignity.label}」（${r.dignity.score} 分）`, { margin: 'md', color: FLEX_COLORS.gold, size: 'xs' })
+      : null,
+    r.planet.key === 'SOUTH_NODE' ? flexText('🔁 南交點：啟動了過去的什麼，可以再追問「對我的幫助是什麼」。', { margin: 'sm', size: 'xs' }) : null
   ], null, 'mega');
   return {
     type: 'flex',
@@ -2481,7 +3065,10 @@ async function shareToLine(type) {
       `【✦ 星語占卜 ✦ 占星骰子】\n` +
       qLine +
       `結果：${lastDiceResult.planet.symbol}${lastDiceResult.planet.name} ＋ ${lastDiceResult.sign.symbol}${lastDiceResult.sign.name} ＋ ${lastDiceResult.house.name}\n` +
-      `提示：${lastDiceResult.planet.desc}`;
+      `提示：${lastDiceResult.planet.desc}` +
+      (lastDiceResult.dignity && lastDiceResult.dignity.level !== 'peregrine'
+        ? `\n能量狀態：${lastDiceResult.planet.name}${lastDiceResult.sign.name.replace('座', '')}「${lastDiceResult.dignity.label}」（${lastDiceResult.dignity.score} 分）`
+        : '');
   } else if (type === 'tarot' && lastTarotResult) {
     const qLine = lastTarotResult.question ? `問題：${lastTarotResult.question}\n` : '';
     const ratioLine = lastTarotResult.majorRatioText ? `${lastTarotResult.majorRatioText}\n` : '';
@@ -2658,9 +3245,21 @@ function renderWikiMeta(meta) {
   return `<div class="wiki-subbox" style="color:var(--gold); margin-top:10px;">${lines.join('<br>')}</div>`;
 }
 
+// 依 _order 欄位排列物件的鍵（jsonb 會打亂順序）；_order 本身不顯示
+function orderedEntries(obj) {
+  if (!obj || typeof obj !== 'object') return [];
+  const keys = Object.keys(obj).filter(k => k !== '_order');
+  if (Array.isArray(obj._order)) {
+    const ordered = obj._order.filter(k => keys.includes(k));
+    keys.forEach(k => { if (!ordered.includes(k)) ordered.push(k); });
+    return ordered.map(k => [k, obj[k]]);
+  }
+  return keys.map(k => [k, obj[k]]);
+}
+
 function renderWikiJsonContent(obj) {
   if (!obj || typeof obj !== 'object') return '';
-  return Object.entries(obj).map(([key, val]) => {
+  return orderedEntries(obj).map(([key, val]) => {
     const label = WIKI_FIELD_LABELS[key] || key;
     let innerHtml = '';
 
@@ -2672,14 +3271,14 @@ function renderWikiJsonContent(obj) {
       } else {
         innerHtml = val.map(item => {
           if (typeof item !== 'object') return `<div>${item}</div>`;
-          const rows = Object.entries(item)
+          const rows = orderedEntries(item)
             .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
             .join('<br>');
           return `<div class="wiki-subbox">${rows}</div>`;
         }).join('');
       }
     } else if (typeof val === 'object') {
-      const rows = Object.entries(val)
+      const rows = orderedEntries(val)
         .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
         .join('<br>');
       innerHtml = `<div class="wiki-subbox">${rows}</div>`;
