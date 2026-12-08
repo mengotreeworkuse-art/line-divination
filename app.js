@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6 主程式（app.js）
+// 星語占卜 v3.7 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2434,6 +2434,612 @@ const FULL_TAROT_DECK = [
   )
 ];
 
+// =========================================================================
+// 【v3.7 偉特塔羅：實戰班課堂筆記深入解讀】
+// 依課堂講義整理後，用自己的話濃縮改寫：圖像象徵、關鍵字、占星對應、正位深入、逆位提醒。
+// 數字牌的占星對應採黃金黎明系統（與情色藝術塔羅的對應一致）。
+// key：大牌 M0～M21；小牌 = 花色(W 權杖 / C 聖杯 / S 寶劍 / P 錢幣) + 等級(A,2～10,P 侍者,N 騎士,Q 皇后,K 國王)
+// =========================================================================
+const WAITE_NOTES = {
+  M0: { kw: '純真、信任、冒險、新開始、活在當下',
+    sym: '向上的紅羽毛是對新事物的渴望；包袱裝著過去經驗與四元素潛能；白玫瑰是天真，小狗是提醒危險的本能，腳下懸崖則是未知的風險。',
+    astro: '天王星・風元素：自由靈魂與出其不意的轉變',
+    up: '帶著好奇心踏出第一步，適合搬家、轉換跑道、學新東西；感情上是隨緣、不急著定義的關係。',
+    rev: '天真變成魯莽、只說不做；或反過來太怕犯錯而錯失時機。先看清腳下再跳。' },
+  M1: { kw: '行動、創造力、溝通、資源到位',
+    sym: '頭上無限符號代表源源不絕的靈感；一手指天一手指地，把想法落實到現實；桌上四元素道具代表動機、計畫、執行與熱情都已備齊。',
+    astro: '水星：溝通、傳訊、技巧與心智',
+    up: '你手上的工具已經足夠，主動出擊、表達清楚，事情就能成形。',
+    rev: '能量用錯方向，才華變成話術；也可能被很有魅力的人誤導，看似得到其實是一場表演。' },
+  M2: { kw: '直覺、奧秘、內在智慧、靜觀',
+    sym: '黑白雙柱代表陰陽二元，她坐在中間保持平衡；身後石榴是渴望的種子；月亮頭冠呼應月相週期，手中半掩的經卷代表尚未公開的知識。',
+    astro: '月亮：直覺、陰性週期與潮汐律動',
+    up: '答案在心裡，不必急著表態；先觀察、聽直覺。感情偏向心靈交流或尚未說破的關係。',
+    rev: '忽略直覺、聽信不適合你的建議，或選錯了方向；也可能情緒壓抑、變得多疑。' },
+  M3: { kw: '豐盛、滋養、創造力、享受',
+    sym: '頭冠十二顆星對應黃道十二宮；衣上石榴象徵愛與生育；身旁麥田、樹林和流水都是大地的豐沃；心形盾牌上的金星符號點出愛與美。',
+    astro: '金星：愛情、溫暖、美感與富足',
+    up: '付出會有收成，適合經營感情、家庭、創作與需要耐心培育的計畫；也可能與懷孕、母親有關。',
+    rev: '財務吃緊或家人爭執；情感表達受阻、付出失衡，或反過來只憑感覺做事、過度依賴。' },
+  M4: { kw: '秩序、權威、安全感、領導',
+    sym: '石座上的羊頭呼應牡羊座；長袍下的盔甲表示隨時備戰；背後荒山代表意志與決心；手中權杖與寶球象徵掌控世界的能力。',
+    astro: '牡羊座（守護星火星）：熱情與決斷的領導力',
+    up: '建立規則與結構，用理性做決定、扛起責任；也代表父親、上司或可靠的男性力量。',
+    rev: '控制慾過強、專斷蠻橫或貪權；也可能是缺乏紀律、撐不起局面。' },
+  M5: { kw: '傳統、教育、信仰、指引',
+    sym: '三重王冠與三重權杖代表身、心、靈的層次；交叉的金銀鑰匙開啟外在與內在的知識；跪著的兩位修士代表傳承與受教。',
+    astro: '金牛座（守護星金星）：承諾、忠誠與穩固根基',
+    up: '向有經驗的人請益、走正規的路，適合進修、考試、婚約或加入組織。',
+    rev: '打破框架、走自己的路；也提醒：引導你的人可能並不可靠或只顧自己。' },
+  M6: { kw: '愛情、關係、選擇、價值觀',
+    sym: '天使拉斐爾在上方祝福，象徵溝通的重要；夏娃身後的知識樹與蛇代表慾望與誘惑；亞當看夏娃、夏娃望天使，意指意識、潛意識與高我的連結。',
+    astro: '雙子座：一體兩面、溝通與選擇',
+    up: '真誠的吸引與契合，也是一個需要聽從內心價值做出的重要決定。',
+    rev: '關係失衡、溝通斷線或價值觀分歧；若落在過去位置，可能還放不下舊情。' },
+  M7: { kw: '意志、決心、勝利、旅程',
+    sym: '星空頂篷代表天命加持；黑白兩隻人面獅身是對立的力量，駕駛者不靠韁繩而是靠意志掌控；肩上的月亮呼應巨蟹座的保護殼。',
+    astro: '巨蟹座（守護星月亮）：保護、防衛與情感的盔甲',
+    up: '集中意志往前衝，可以克服阻力取勝；也可能是一趟旅行或交通相關的事。',
+    rev: '方向失控、急躁冒進、太自我；事情太多或侵略性太強而翻車。' },
+  M8: { kw: '耐心、勇氣、溫柔的力量',
+    sym: '白衣女子以溫柔而非蠻力馴服獅子；頭上的無限符號是取之不盡的內在力量；花圈與花園代表以愛馴服本能。',
+    astro: '獅子座：勇氣、自信與心的力量',
+    up: '以柔克剛，用耐心與信念面對難題；你比自己以為的更有力量。',
+    rev: '自我懷疑、畏懼衝突、做不了決定；或是情緒與本能失控。' },
+  M9: { kw: '內省、獨處、尋找真相、療癒',
+    sym: '灰袍象徵謹慎與低調；燈中的六芒星是水火合一的智慧之光；手杖是內在的支撐，引導他在啟蒙之路上前行。',
+    astro: '處女座：分析、精練與自我修整',
+    up: '暫時退一步，獨自整理思緒、做研究或向內探索；也可能遇到一位指引者。',
+    rev: '覺得孤單、沒有支持，或在逃避別人的幫助；也可能固守舊習慣放不下。' },
+  M10: { kw: '命運、轉機、循環、時機',
+    sym: '輪上的人面獅身代表智慧，下沉的蛇與上升的阿努比斯象徵起落；四個角落的天使、老鷹、獅子、公牛是四元素，也是四個固定星座。',
+    astro: '木星：好運、擴展與信念',
+    up: '情勢開始轉動，順勢而為，抓住突然出現的機會。',
+    rev: '運氣暫時下滑，但也代表這一輪的低谷即將結束；別硬抗趨勢，先蓄力。' },
+  M11: { kw: '公平、平衡、因果、理性判斷',
+    sym: '右手的劍能斬斷虛假，左手的天秤正在衡量；紫色布幔代表內在智慧；兩根石柱象徵中立與客觀。',
+    astro: '天秤座：秋分晝夜平分，追求平衡與公正',
+    up: '種什麼因得什麼果，適合處理合約、法律與需要公正裁決的事。',
+    rev: '工作、感情或金錢失去平衡；可能遭遇不公平，或自己逃避責任。' },
+  M12: { kw: '等待、換位思考、犧牲、領悟',
+    sym: '紅褲是身體與慾望，藍衣是心智，頭上光環是靈性；倒吊的雙腿交叉成十字，代表願意暫停，用顛倒的角度看世界。',
+    astro: '海王星：靈感、想像與超越',
+    up: '事情暫時懸著，與其硬推不如換個角度；短暫的放下會帶來新的理解。',
+    rev: '思考僵化、白白犧牲，或期待的事可能不會照原樣實現；該調整期待了。' },
+  M13: { kw: '結束、轉化、蛻變、重生',
+    sym: '騎白馬的骷髏代表無可避免的結束；黑旗上的白玫瑰象徵新生；倒地的國王、跪著的教士與孩童，各自以抗拒或接受面對改變；遠方的太陽在雙塔間升起。',
+    astro: '天蠍座：死亡與重生、深層轉化',
+    up: '一個階段真的結束了，清掉舊的才能迎接新的；通常不是指肉體死亡。',
+    rev: '牌義與正位相近，差別在於抗拒改變、不肯放手，因此感到焦慮與無力。' },
+  M14: { kw: '調和、適度、療癒、耐心',
+    sym: '大天使米迦勒一腳踩地、一腳踏水，平衡意識與潛意識；在兩杯之間倒水代表調和陰陽；小徑盡頭的光冠是循序漸進抵達的目標。',
+    astro: '射手座：結合對立、精準與遠見',
+    up: '找到中間路線，慢慢磨合；適合協調、療癒與需要恰到好處的分寸。',
+    rev: '關係或付出不對等、財務失衡；可能太極端，或抗拒必要的調整。' },
+  M15: { kw: '慾望、束縛、誘惑、執著',
+    sym: '倒五芒星代表熱情蓋過理智；手心的土星符號是限制與惰性；鎖鏈其實很鬆，兩人隨時可以自己取下。',
+    astro: '魔羯座（守護星土星）：物質、慾望與限制',
+    up: '看清讓你上癮或依賴的東西；可能是金錢、慾望或一段難以離開的關係。',
+    rev: '少數帶有希望的逆位：鎖鏈鬆了，情況沒想像中糟，正是掙脫的時候。' },
+  M16: { kw: '突變、瓦解、覺醒、打破假象',
+    sym: '閃電擊中高塔，代表突如其來的啟示；被打落的王冠象徵靠不住的成就；墜落的兩人是被推翻的舊信念；四周火花呼應二十二張大牌。',
+    astro: '火星：衝擊、破壞後的釋放與突破',
+    up: '舊結構無預警崩塌，雖然震撼，但能讓你重建更真實的基礎。',
+    rev: '可能在為不是自己的錯自責；或堅持的計畫、關係根基不穩，拖得越久越痛。' },
+  M17: { kw: '希望、療癒、靈感、信任',
+    sym: '裸身女子展現真實的自己，一腳跪在地上、一腳踏進池水，同時連結現實與潛意識；八角星代表再生與療癒；樹上的鳥是智慧之神的象徵。',
+    astro: '水瓶座：理想、遠見與療癒',
+    up: '風暴過後的平靜與希望，相信方向、慢慢修復，靈感會自然湧現。',
+    rev: '信心流失、輕易放棄，或沉溺在幻想裡忽略實際細節。' },
+  M18: { kw: '不安、幻象、潛意識、直覺',
+    sym: '月亮在雙塔之間，代表意識與潛意識的門；狗與狼是被馴化與未馴化的本能；從水中爬出的螯蝦是更深層的情緒；小路通往未知。',
+    astro: '雙魚座：直覺、慈悲與模糊的邊界',
+    up: '事情看不清楚、容易胡思亂想；相信直覺但別急著下定論，留意隱瞞與誤會。',
+    rev: '在逃避負面情緒，需要被看見的傷沒有被處理；也可能迷霧漸散、真相浮現。' },
+  M19: { kw: '成功、活力、喜悅、坦率',
+    sym: '騎白馬的孩子象徵純真與新生；頭上的紅羽毛與愚人、死神是同一根，表示已越過死亡獲得重生；向日葵與太陽代表光明與生命力。',
+    astro: '太陽：自我、光明與外在表現',
+    up: '幾乎沒有負面意義：好消息、身體健康、關係明朗，適合公開與慶祝。',
+    rev: '即使逆位也偏正面，只是延遲一些（例如旅行或計畫晚一點實現）。' },
+  M20: { kw: '覺醒、召喚、評估、放下過去',
+    sym: '天使加百列吹響號角，喚醒棺木中的人；紅十字旗代表時間交會與業力平衡；海水象徵潛意識。',
+    astro: '冥王星：深層轉化與再生',
+    up: '回顧過去、做出決定，過去的努力得到回應；是重新出發的時刻。',
+    rev: '卡在過去、拒絕學新課題，用舊模式處理新問題而走不出來。' },
+  M21: { kw: '圓滿、完成、整合、成就',
+    sym: '舞者在桂冠花圈中，代表持久的成功；雙手各持一根權杖掌握二元；四角的四活物代表四元素和諧共處。',
+    astro: '土星：努力耕耘後的收成與完成',
+    up: '一個循環圓滿結束，你值得這份成就；也可能是出國或跨入更大的舞台。',
+    rev: '差臨門一腳、收尾不完整；或覺得自己不配擁有成果。' },
+
+  // ── 權杖（火）──
+  WA: { kw: '靈感、熱情、新計畫開始',
+    sym: '雲中伸出的手握著發芽的權杖，飄落的葉片代表希望；遠方城堡是可以抵達的目標。',
+    astro: '火元素之根源', up: '新的點子、計畫或冒險起跑；也可能有新生命誕生。', rev: '創意卡住、計畫或旅行延期。' },
+  W2: { kw: '規劃、遠見、做決定',
+    sym: '男子站在城堡高處，手捧地球眺望遠方，已有成就但想要更多。',
+    astro: '火星在牡羊', up: '目標已定、勇敢規劃下一步，需要做出選擇。', rev: '才華被浪費，考慮換個懂得欣賞你的舞台。' },
+  W3: { kw: '拓展、合作、等待成果',
+    sym: '男子背對我們望向海上的船隻，等待投資或計畫的回報。',
+    astro: '太陽在牡羊', up: '商業眼光與合作拓展，事業往外延伸。', rev: '溝通出問題、計畫延宕，難以表達真實想法。' },
+  W4: { kw: '慶祝、安定、和諧、家',
+    sym: '花環搭成的拱門下，人們舉起花束慶祝，像是婚禮或喬遷。',
+    astro: '金星在牡羊', up: '努力有了成果，適合慶祝、成家或談戀愛。', rev: '計畫被打斷，無法專心做喜歡的事。' },
+  W5: { kw: '競爭、摩擦、磨合',
+    sym: '五個年輕人各拿棍杖互相比劃，看起來混亂，其實更像練習與交流意見。',
+    astro: '土星在獅子', up: '意見衝突與良性競爭，需要磨合。', rev: '小心錯誤訊息與誇大說法，先查證再下結論。' },
+  W6: { kw: '勝利、肯定、好消息',
+    sym: '騎士頭戴桂冠凱旋而歸，群眾舉杖護送。',
+    astro: '木星在獅子', up: '努力得到公開肯定，願望實現。', rev: '期待的回報沒有出現，或功勞被搶走。' },
+  W7: { kw: '捍衛、堅持立場、以寡敵眾',
+    sym: '男子站在高處，以一敵六守住陣地。',
+    astro: '火星在獅子', up: '面對挑戰時堅守立場，有優勢就別退。', rev: '對目標產生懷疑，聲音難被聽見而心累。' },
+  W8: { kw: '快速、消息、進展、移動',
+    sym: '八根權杖劃過天空，畫面沒有人物，代表事情正在加速。',
+    astro: '水星在射手', up: '消息、旅行或進展很快到來，把握速度。', rev: '延遲、等待決策，手邊事情卡著。' },
+  W9: { kw: '防備、韌性、最後一關',
+    sym: '頭上帶傷的男子緊握權杖、戒備四周，身後八根權杖像柵欄。',
+    astro: '月亮在射手', up: '雖然疲憊但快到終點，撐住並做好防備。', rev: '遭遇強烈反對或不公平的處境，防衛過頭。' },
+  W10: { kw: '重擔、壓力、責任過多',
+    sym: '男子抱著十根權杖、低頭吃力前行，看不清前方的路。',
+    astro: '土星在射手', up: '責任太多、壓力很大，但難題不久會解決；學習分擔。', rev: '有些負擔其實是想像出來的，或該放下了。' },
+  WP: { kw: '熱情的新消息、探索、學習',
+    sym: '年輕人仰望發芽的權杖，想法比經驗大，卻因此勇於嘗試。',
+    astro: '火中之風・射手座', up: '帶來好消息的人或新機會；也代表熱情的年輕人。', rev: '事情延宕、溝通變複雜。' },
+  WN: { kw: '衝勁、冒險、出發',
+    sym: '騎士在沙漠中策馬揚蹄，紅色鬃毛與羽飾都是火的象徵。',
+    astro: '火中之火・牡羊座＆射手座', up: '說走就走的行動力，可能有搬遷或旅行。', rev: '創意受阻、訊息漏接，或衝動壞事。' },
+  WQ: { kw: '自信、魅力、熱情溫暖',
+    sym: '皇后手持向日葵與權杖，腳邊黑貓代表直覺與獨立。',
+    astro: '火中之水・獅子座', up: '溫暖有魅力、熱心助人的女性，或你需要展現自信。', rev: '被無意義的干涉弄得煩躁，覺得被控制。' },
+  WK: { kw: '遠見、領導、號召力',
+    sym: '寶座上的獅子與蠑螈都與火有關，國王側身而坐，隨時準備行動。',
+    astro: '火中之土・獅子座', up: '有遠見、誠實可靠的領導者，或你需要帶頭。', rev: '觀點不被看見；若方向不對，請放下壓力、保持開放。' },
+
+  // ── 聖杯（水）──
+  CA: { kw: '新感情、情感湧現、滿溢',
+    sym: '雲中之手捧著滿溢的聖杯，鴿子銜著聖餅降下，五道水流象徵五感。',
+    astro: '水元素之根源', up: '新戀情、感情或靈感的開始，也與懷孕有關。', rev: '感情落空、付出得不到回應，或沒有空間培養感情。' },
+  C2: { kw: '相愛、結合、互相吸引',
+    sym: '兩人交換杯子立誓，上方的雙蛇杖與獅頭象徵協調與熱情。',
+    astro: '金星在巨蟹', up: '心意相通、穩定的愛、合作或和好。', rev: '期待落空，關係出現緊張與誤解。' },
+  C3: { kw: '慶祝、友誼、團聚',
+    sym: '三位女子在豐收中舉杯共舞，既能付出也能接受。',
+    astro: '水星在巨蟹', up: '朋友聚會、喜事、難題解決後的歡慶。', rev: '過度玩樂或放縱，留意第三者或情緒失控。' },
+  C4: { kw: '倦怠、不滿、錯過機會',
+    sym: '男子雙手交叉坐在樹下，看不見雲中遞來的第四個杯子。',
+    astro: '月亮在巨蟹', up: '對現狀提不起勁，容易忽略眼前的新機會。', rev: '不滿的程度更高，該主動做出改變了。' },
+  C5: { kw: '失落、遺憾、悲傷',
+    sym: '黑袍人哀悼倒下的三個杯子，沒注意到身後還有兩杯完好。',
+    astro: '火星在天蠍', up: '有損失與後悔，但不是全部；轉身看見還擁有的。', rev: '走過谷底，開始放下並恢復元氣。' },
+  C6: { kw: '回憶、童真、舊情、善意',
+    sym: '像童話般的畫面，孩子遞出盛著花的杯子，讓人想起過去時光。',
+    astro: '太陽在天蠍', up: '舊人舊事重現、懷舊、單純的善意。', rev: '被回憶綁住，把過去美化了。' },
+  C7: { kw: '幻想、選擇太多、白日夢',
+    sym: '雲中七個杯子各裝不同的誘惑，都是想像出來的倒影。',
+    astro: '金星在天蠍', up: '選項很多卻不切實際，需要分辨幻想與現實。', rev: '與正位相近，情緒可能更極端。' },
+  C8: { kw: '離開、放下、尋找更深的意義',
+    sym: '紅衣人拄杖在月光下離開排好的八個杯子，走向山中。',
+    astro: '土星在雙魚', up: '不再滿足，選擇離開去尋找真正想要的。', rev: '判斷失準：走得太快或該走卻不走。' },
+  C9: { kw: '願望成真、滿足、享受',
+    sym: '男子雙臂交抱，坐在一排聖杯前，神情滿意，像宴會主人。',
+    astro: '木星在雙魚', up: '心想事成的「願望牌」，物質與情感都滿足。', rev: '自我中心、自滿或與他人情感脫節。' },
+  C10: { kw: '家庭圓滿、幸福、和樂',
+    sym: '一家人在彩虹下的十個聖杯前歡欣舞蹈。',
+    astro: '火星在雙魚', up: '情感上的圓滿，家庭和睦、關係長久。', rev: '大致仍好，但家人或朋友間有細微的情感變化。' },
+  CP: { kw: '敏感、浪漫、好消息',
+    sym: '侍者看著杯中探出頭的魚，代表突如其來的靈感或情感訊息。',
+    astro: '水中之風・雙魚座', up: '溫柔體貼的人、感情上的好消息或告白。', rev: '情緒化、不成熟，付出沒有成果。' },
+  CN: { kw: '邀請、浪漫、追求',
+    sym: '騎士緩步前進、雙手捧杯，像是送上邀約的使者。',
+    astro: '水中之火・巨蟹座', up: '邀請、告白或提議即將到來。', rev: '看似完美的提議落空，讓人失望。' },
+  CQ: { kw: '同理、溫柔、直覺強',
+    sym: '皇后坐在海邊凝視一只華麗而緊閉的杯子，象徵深藏的情感與直覺。',
+    astro: '水中之水・巨蟹座', up: '溫暖體貼、善解人意的女性，或需要傾聽內心。', rev: '情緒或財務壓力，小心嫉妒與不忠。' },
+  CK: { kw: '情緒成熟、包容、穩定',
+    sym: '國王坐在海中的寶座上，波濤中仍神色平靜。',
+    astro: '水中之土・天蠍座', up: '能照顧別人的成熟男性，情感深厚但沉穩。', rev: '情感脆弱、容易受傷，或用情緒操控。' },
+
+  // ── 寶劍（風）──
+  SA: { kw: '突破、真相、清晰的決定',
+    sym: '雲中之手高舉直立的寶劍，劍尖戴著王冠，象徵心智的力量與勝利。',
+    astro: '風元素之根源', up: '想清楚了，果斷切入，帶來突破。', rev: '衝突與爭執，可能吃敗仗；先防守、療傷。' },
+  S2: { kw: '僵持、猶豫、刻意不看',
+    sym: '蒙眼女子雙手交叉持劍，坐在海前，問題還沒浮上水面。',
+    astro: '月亮在天秤', up: '兩難、暫時維持表面平衡，遲遲不做決定。', rev: '可能被欺騙或蒙蔽，跟著直覺多觀察。' },
+  S3: { kw: '心碎、傷痛、真相刺人',
+    sym: '三把劍刺穿一顆心，背景是雨雲。',
+    astro: '土星在天秤', up: '分離、失望、痛苦的真相，但說開了才會放晴。', rev: '伴隨爭吵與戲劇化，卻也比正位更接近釋放。' },
+  S4: { kw: '休息、復原、暫停',
+    sym: '騎士雙手合十躺在教堂裡，像在養精蓄銳。',
+    astro: '木星在天秤', up: '暫時停火，好好休養再出發。', rev: '被迫休息，或該暫時放下某項責任。' },
+  S5: { kw: '輸贏、衝突、不擇手段',
+    sym: '得意的年輕人撿起三把劍，兩名落敗者背對離開。',
+    astro: '金星在水瓶', up: '贏了面子輸了裡子，思考這場爭執值不值得。', rev: '捲入別人的戰場，衝突根本沒必要。' },
+  S6: { kw: '過渡、離開、往平靜前進',
+    sym: '擺渡人載著母子駛向對岸，船上插著六把劍。',
+    astro: '水星在水瓶', up: '帶著傷離開困境，往較好的地方移動，也可能是旅行。', rev: '需要離開卻走不了，或計畫延宕。' },
+  S7: { kw: '策略、隱瞞、取巧',
+    sym: '男子躡手躡腳抱走五把劍，回頭得意地看著營地。',
+    astro: '月亮在水瓶', up: '有計畫但未必光明，小心欺瞞，也可能只是部分成功。', rev: '選擇放棄而不是堅持立場。' },
+  S8: { kw: '受困、自我設限、無力感',
+    sym: '女子被蒙眼綑綁，八把劍圍成半圈，但其實沒有完全封死。',
+    astro: '木星在雙子', up: '覺得走投無路，其實多半是自己的念頭困住自己。', rev: '強烈的罪惡感、憤怒或懊悔浮現。' },
+  S9: { kw: '焦慮、失眠、擔憂',
+    sym: '女子從床上坐起掩面，牆上掛著九把劍。',
+    astro: '火星在雙子', up: '想太多、半夜睡不著，恐懼多半大於現實。', rev: '更深的絕望感，但也代表跌到谷底即將翻轉。' },
+  S10: { kw: '結束、谷底、徹底了結',
+    sym: '倒地的人背上插著十把劍，遠方天邊卻已泛光。',
+    astro: '太陽在雙子', up: '最糟的已經發生，事情到此為止，接下來只會往上。', rev: '更沉重的影響，可能反覆自責而加深痛苦。' },
+  SP: { kw: '觀察、好奇、蒐集資訊',
+    sym: '年輕人雙手舉劍、警覺地環顧四周，風吹動雲層。',
+    astro: '風中之風・雙子座', up: '機靈、愛探聽的年輕人；要多觀察、查證。', rev: '變得狡猾或愛操控，接收的資訊可能不可靠。' },
+  SN: { kw: '急進、直接、衝鋒',
+    sym: '騎士逆風高舉寶劍全速衝刺，樹木被吹彎。',
+    astro: '風中之火・雙子座', up: '說到做到的行動力，快速解決問題。', rev: '把壓力誇大，或可靠的人讓你失望。' },
+  SQ: { kw: '理性、獨立、看穿真相',
+    sym: '皇后側身坐著，右手直舉寶劍、左手伸出，冷靜而警覺。',
+    astro: '風中之水・水瓶座', up: '聰明敏銳、說話直接的女性，也可能經歷過分離。', rev: '替不當行為找藉口，或變得尖酸報復。' },
+  SK: { kw: '權威、專業、理性判斷',
+    sym: '國王正面坐著、持劍如正義牌，寶座上刻著蝴蝶與新月。',
+    astro: '風中之土・天秤座', up: '專業、講理的權威者，如律師、主管；事情可尋求專業協助。', rev: '冷酷苛刻、玩心理戰，帶來不合理的壓力。' },
+
+  // ── 錢幣（土）──
+  PA: { kw: '新財源、機會、穩固基礎',
+    sym: '雲中之手托著刻有五芒星的金幣，下方花園通往拱門外的世界。',
+    astro: '土元素之根源', up: '收入增加、新工作或可落實的機會。', rev: '財務機會延遲或判斷錯誤，別貪快。' },
+  P2: { kw: '兼顧、彈性、周轉',
+    sym: '年輕人以無限符號般的帶子耍著兩枚金幣，背後船隻在大浪中起伏。',
+    astro: '木星在魔羯', up: '同時處理多件事，需要靈活調度；也可能卡在兩個選擇之間。', rev: '理財失誤、揮霍或自大造成拮据。' },
+  P3: { kw: '專業、合作、手藝被看見',
+    sym: '工匠在教堂裡工作，修士與建築師在旁討論設計圖。',
+    astro: '火星在魔羯', up: '技術受肯定，團隊合作把事情做好。', rev: '對工作倦怠，不想做基本功。' },
+  P4: { kw: '保守、守財、控制',
+    sym: '男子緊抱胸前的金幣，頭頂與腳下也各壓一枚，不讓任何東西流出。',
+    astro: '太陽在魔羯', up: '穩住資產、守住安全感，但別太緊抓。', rev: '過度物質主義或佔有慾，吝嗇、愛吃醋。' },
+  P5: { kw: '匱乏、困頓、被排拒',
+    sym: '兩人在風雪中走過亮著燈的教堂窗外，沒察覺援助就在身邊。',
+    astro: '水星在金牛', up: '經濟或健康上的困難，記得開口求助。', rev: '檢視自己是否因害怕改變而逃避問題。' },
+  P6: { kw: '施與受、慷慨、互助',
+    sym: '商人一手持秤、一手施捨給跪著的人，代表分配與平衡。',
+    astro: '月亮在金牛', up: '得到幫助或資助，也適合回饋他人。', rev: '錢來了卻守不住，或付出與回報不對等。' },
+  P7: { kw: '耕耘、等待收成、評估',
+    sym: '農夫倚著鋤頭，看著藤上的金幣，盤算未來的收成。',
+    astro: '土星在金牛', up: '努力有成長，但還需要耐心；適合檢視投入是否值得。', rev: '進度拖延，可能在考慮換工作或轉換跑道。' },
+  P8: { kw: '專注、練習、精進技能',
+    sym: '學徒在工作台前一枚一枚雕刻金幣。',
+    astro: '太陽在處女', up: '踏實學習、累積實力，靠技術賺錢。', rev: '覺得被困住，選的課程或工作不適合你。' },
+  P9: { kw: '自給自足、優雅、富足',
+    sym: '女子獨自在葡萄園中，手上停著獵鷹，身旁滿是金幣。',
+    astro: '金星在處女', up: '靠自己達成的富足與安適，享受成果。', rev: '虛榮、愛面子、揮霍。' },
+  P10: { kw: '家族、傳承、長久財富',
+    sym: '三代同堂在拱門下，十枚金幣排成生命之樹，象徵家族的穩固與傳承。',
+    astro: '水星在處女', up: '家庭、遺產、房產等長期穩定的財富。', rev: '家庭溝通不良、代溝或為財產爭執。' },
+  PP: { kw: '踏實學習、好消息、務實',
+    sym: '年輕人站在田野中，專注地端詳手中的金幣。',
+    astro: '土中之風・處女座', up: '認真的學生、獎學金，或工作與財務上的好消息。', rev: '財務或房產的壞消息，揮霍不負責。' },
+  PN: { kw: '穩健、負責、按部就班',
+    sym: '四位騎士中唯一停下的一位，馬匹像耕田的馬，象徵長期耕耘。',
+    astro: '土中之火・魔羯座', up: '可靠勤奮、慢慢來但一定做完。', rev: '別太自滿，重新檢查財務規劃。' },
+  PQ: { kw: '照顧、務實、富足的滋養',
+    sym: '皇后在花園中捧著金幣，身旁有兔子與茂盛植物，代表豐饒。',
+    astro: '土中之水・金牛座', up: '慷慨務實、會照顧人也會理財的女性。', rev: '收入中斷或資金被挪用，可能需要替別人扛債。' },
+  PK: { kw: '成功、富有、穩定事業',
+    sym: '國王身穿葡萄藤圖樣的長袍，坐在城堡前，寶座刻有公牛頭。',
+    astro: '土中之土・金牛座', up: '事業有成、懂理財的可靠人物。', rev: '貪婪、不可靠，或只看錢的工作狂。' }
+};
+
+// 把資料庫裡的牌名轉成 WAITE_NOTES 的 key（大牌用編號，小牌解析花色與等級）
+function waiteNotesKey(card) {
+  if (!card) return null;
+  if (card.is_major) return 'M' + Number(card.card_id);
+  const s = `${card.name || ''} ${card.name_en || ''} ${card.category || ''}`;
+  let suit = null;
+  if (/權杖|Wand/i.test(s)) suit = 'W';
+  else if (/聖杯|Cup/i.test(s)) suit = 'C';
+  else if (/寶劍|Sword/i.test(s)) suit = 'S';
+  else if (/錢幣|金幣|星幣|Pentacle|Coin/i.test(s)) suit = 'P';
+  if (!suit) return null;
+  const name = `${card.name || ''} ${card.name_en || ''}`;
+  const rankMap = [
+    [/侍者|侍從|Page/i, 'P'], [/騎士|Knight/i, 'N'], [/皇后|王后|Queen/i, 'Q'], [/國王|King/i, 'K'],
+    [/王牌|Ace|一(?!.*[二三四五六七八九十])/i, 'A'],
+    [/十|\b10\b|Ten/i, '10'], [/九|\b9\b|Nine/i, '9'], [/八|\b8\b|Eight/i, '8'], [/七|\b7\b|Seven/i, '7'],
+    [/六|\b6\b|Six/i, '6'], [/五|\b5\b|Five/i, '5'], [/四|\b4\b|Four/i, '4'], [/三|\b3\b|Three/i, '3'], [/二|\b2\b|Two/i, '2']
+  ];
+  for (const [re, r] of rankMap) if (re.test(name)) return suit + r;
+  return null;
+}
+
+function getWaiteNotes(card) {
+  const k = waiteNotesKey(card);
+  return k ? WAITE_NOTES[k] || null : null;
+}
+
+function waiteNotesHtml(card, isReversed) {
+  const n = getWaiteNotes(card);
+  if (!n) return '';
+  const rows = [
+    `<div class="osho-dim-row"><strong>🔑 關鍵字：</strong>${n.kw}</div>`,
+    `<div class="osho-dim-row"><strong>✨ 占星對應：</strong>${n.astro}</div>`,
+    isReversed ? `<div class="osho-dim-row notes-rev"><strong>🔄 逆位提醒：</strong>${n.rev}</div>` : `<div class="osho-dim-row"><strong>☀️ 正位深入：</strong>${n.up}</div>`,
+    `<div class="osho-dim-row"><strong>🖼️ 圖像象徵：</strong>${n.sym}</div>`,
+    isReversed ? `<div class="osho-dim-row"><strong>☀️ 正位參考：</strong>${n.up}</div>` : `<div class="osho-dim-row"><strong>🔄 逆位參考：</strong>${n.rev}</div>`
+  ];
+  return `<details class="notes-details"><summary>📖 實戰班筆記深入解讀</summary><div class="osho-dim-box">${rows.join('')}</div></details>`;
+}
+
+// =========================================================================
+// 【v3.7 情色藝術塔羅（The Erotic Tarot, Milo Manara）】實戰班講義
+// 78 張：22 張主牌 + 水／土／火／空氣 四組各 14 張。本牌組課堂只用正位。
+// 牌卡圖片：上傳到 GitHub 的 erotic/ 資料夾（m00.jpg～m21.jpg、water01.jpg…water14.jpg 等），
+// 系統偵測到 erotic/m00.jpg 存在就自動改用圖片；沒有圖片時顯示符號。
+// =========================================================================
+const EROTIC_MAJORS = [
+  ['0', '愚者', 'The Fool', '魔術、驚奇、驚訝、慾望', '天王星', '無法預期、狂野或革命性的改變'],
+  ['I', '魔術師', 'The Magician', '發明、聰明才智、目的、恆久不變、心理資源', '水星', '溝通、心理的計畫、焦慮的反應'],
+  ['II', '女祭司', 'The Priestess', '秘密、奧秘、知識、隱藏的寶物、純潔', '月亮', '變遷、感情化、容易反應'],
+  ['III', '女皇', 'The Empress', '指揮的性向、真誠、多產、權力', '金星', '和諧、愛、美'],
+  ['IV', '國王', 'The Emperor', '安全、權威、秩序、尊嚴、多產', '牡羊座', '我是、權威'],
+  ['V', '高階教士', 'The High Priest', '誘惑、形式主義、外表、階級、經驗', '金牛座', '我有、擁有、韌性'],
+  ['VI', '愛人', 'The Lover', '感情、神入、選擇、連結、鍾愛、慷慨', '雙子座', '我想、溝通'],
+  ['VII', '戰車', 'The Chariot', '勝利、虛榮、自我廣告、傲慢、征服', '巨蟹座', '我覺得、保護、謹慎'],
+  ['VIII', '正義', 'Justice', '清醒、公正、超然、任務、責任、不偏心', '獅子座', '我要、創造性、喜悅'],
+  ['IX', '隱士', 'The Hermit', '孤獨、靜心、沉思、研究、隔離', '處女座', '我分析、注重細節、批判'],
+  ['X', '鏡子', 'The Mirror', '反映、想像、週期性的行為', '木星', '擴展、樂觀、保存'],
+  ['XI', '力量', 'Strength', '力量、活力、勇氣、美德、戰勝野蠻、野心', '天秤座', '我平衡、和諧、聯合'],
+  ['XII', '懲罰', 'The Punishment', '犧牲、嚴酷的考驗、懲罰、痛苦、對照的觀點', '海王星', '朦朧、易受感動、啟發'],
+  ['XIII', '死亡', 'Death', '蛻變、改變、無法預期、著魔', '天蠍座', '我要、穿透力、熱情、祕而不宣'],
+  ['XIV', '節制', 'Temperance', '平衡、和平、關心、治療', '射手座', '我渴望、慷慨、深度、哲學'],
+  ['XV', '魔鬼', 'The Devil', '過度、熱情、奢侈、佔有、嫉妒', '魔羯座', '我使用、謹慎、熱望'],
+  ['XVI', '塔', 'The Tower', '道德、計謀、僵硬的思考、庇護、監獄', '火星', '能量、溫暖、進入行動'],
+  ['XVII', '星星', 'The Star', '美、跳舞、熱心、純潔、魅力', '水瓶座', '疏離、科學的態度、冷淡'],
+  ['XVIII', '月亮', 'The Moon', '想像、耳語與沒說出口的事、迷戀', '雙魚座', '我相信、朦朧、啟發、混亂'],
+  ['XIX', '太陽', 'The Sun', '生命、慾望、自由、傲慢、清晰、方向', '太陽', '力量、活力、自我表達'],
+  ['XX', '審判', 'Judgement', '復活、同感、通告、靈魂、高潮', '冥王星', '更新、再生、淘汰'],
+  ['XXI', '世界', 'The World', '全部、不可侵犯、成功', '土星', '限制、收縮、堅定']
+];
+
+// 每組：[等級, 牌義, 占星, 占星說明]；1～10 為數字牌，之後依序為男僕、騎士、皇后、國王
+const EROTIC_SUITS = [
+  { key: 'water', name: '水', en: 'Water', icon: '💧', equiv: '聖杯', theme: '想像：視覺、感情與心靈的領域，白日夢與浪漫慾望的吸引', cards: [
+    ['1', '肉慾、墜入情網、沒有終點的合流', '水元素', '感情狀態'],
+    ['2', '浪漫故事、浪漫的熱情、當下這個片刻', '金星巨蟹', '小心掌管金錢，以個人化的態度'],
+    ['3', '宣布、自由、自由表達個人的感覺', '水星巨蟹', '需要溝通，小心而個人的態度'],
+    ['4', '拒絕、害羞、缺乏自信、害怕自己的感情', '月亮巨蟹', '需要發動改變，小心而獨斷'],
+    ['5', '恐懼、避免面對不愉快的事、需要再保證', '火星天蠍', '需要奮鬥，強烈而秘密地抗爭'],
+    ['6', '簡單、聰明才智、安詳', '太陽天蠍', '需要秘密、強烈、熱情地生活'],
+    ['7', '想像、異想天開、看不到的危險', '金星天蠍', '需要很熱烈、很秘密的愛'],
+    ['8', '拋棄、責任、更正錯誤', '土星雙魚', '帶著創造性集中精神，理想而微妙'],
+    ['9', '幸福、充足、滿足、表現主義', '木星雙魚', '傾聽內在聲音來發展自己'],
+    ['10', '忠實、情況達到完美、和諧、純化', '火星雙魚', '以超然、科學的方式奮鬥與發展'],
+    ['男僕', '傳訊者、有魅力的王子、旅行的同伴', '夏初', ''],
+    ['騎士', '神秘、騎士遊俠、純潔、貞潔', '雙魚座', '了解、溫和、仁慈、高敏感度'],
+    ['皇后', '愛人、忠誠的朋友、誠實', '巨蟹座', '感情化、具有接受性'],
+    ['國王', '誘惑者、邀請、創造、力量、膚淺', '天蠍座', '僵硬、洞察力、懷疑的本性']
+  ] },
+  { key: 'earth', name: '土', en: 'Earth', icon: '🌿', equiv: '金幣', theme: '本能：觸覺與物質的領域，身體、本能與一個人內在本質', cards: [
+    ['1', '磁力、狂喜、成功、完美', '土元素', '生產和想像的狀態'],
+    ['2', '興奮、玩耍、享受、無傷大雅的玩笑', '木星魔羯', '帶著野心靜靜地發展自己'],
+    ['3', '技巧、很有能力、名流、物質的目標', '火星魔羯', '帶著野心強力奮鬥'],
+    ['4', '貪婪、奢侈、自我主義', '太陽魔羯', '帶著野心強烈地生活'],
+    ['5', '困難、匱乏、沒有出路、辭職', '水星金牛', '以持續的方式溝通'],
+    ['6', '禮物、美麗、物質公平分配、平衡、慷慨', '月亮金牛', '帶來持久的改變'],
+    ['7', '生意、交易、自己工作的成果', '土星金牛', '持續地集中精神'],
+    ['8', '巧手的能力、承諾、奉獻、特殊天賦', '太陽處女', '以講究細節、藝術的方式生活'],
+    ['9', '幸福、物質的安全、優越感、安詳', '金星處女', '小心理財、注重細節的愛'],
+    ['10', '舒適、繼承、收入', '水星處女', '講究細節的溝通'],
+    ['男僕', '學生、應用、好奇心、想學習的慾望', '初冬', ''],
+    ['騎士', '專業人士、嚴肅、小心而負責的幫助', '處女座', '洞察力、方法、嚴肅'],
+    ['皇后', '女繼承人、財富、富裕、華麗、肉慾', '魔羯座', '外交、勤奮、集中精神'],
+    ['國王', '生意人、野心、實際的聰明才智、成功', '金牛座', '決心、獨立、穩定']
+  ] },
+  { key: 'fire', name: '火', en: 'Fire', icon: '🔥', equiv: '權杖', theme: '熱情：味覺與創造的領域，慾望、野心與追求超越', cards: [
+    ['1', '熱情、創造、起點、發芽', '火元素', '浮躁、衝動'],
+    ['2', '不確定、缺乏刺激或展望、挫折', '火星牡羊', '以獨斷的方式奮鬥與發展'],
+    ['3', '探索、發現、採取主動', '太陽牡羊', '衝動、充分展現自我'],
+    ['4', '一致、和諧、親密', '金星牡羊', '帶著權威去愛或理財'],
+    ['5', '訓練、準備、刺激', '土星獅子', '以藝術的方式集中精神'],
+    ['6', '榮耀、建議、對抗', '木星獅子', '以喜悅、創造的方式發展'],
+    ['7', '奮鬥、挑戰、爭論、面對更強的敵人', '火星獅子', '外在的奮鬥與成長'],
+    ['8', '頂點、努力走向目標、活動', '水星射手', '敞開而自由地溝通'],
+    ['9', '警戒、防衛、限度、注意', '月亮射手', '面對改變時需要自由、沒有負擔'],
+    ['10', '壓抑、口是心非、疲勞、重擔', '土星射手', '在各層面集中精神'],
+    ['男僕', '伴侶、愛人、幫助', '春初', ''],
+    ['騎士', '旅行者、離開、不在、距離、冒險', '射手座', '愉快、慷慨、樂觀、野心'],
+    ['皇后', '太太、性、慾望、挑起、擾亂', '牡羊座', '豐富的能量、浮躁、洞察力'],
+    ['國王', '巫師、蠱惑者、發明者、經驗', '獅子座', '決心、堅毅、獨立']
+  ] },
+  { key: 'air', name: '空氣', en: 'Air', icon: '🌬️', equiv: '寶劍', theme: '勾引：嗅覺與頭腦的領域，聰明才智、理性與追求的遊戲', cards: [
+    ['1', '美、思想、感官的興奮', '空氣元素', '理智狀態'],
+    ['2', '選擇、平衡、概念', '月亮天秤', '以和諧、社交的方式帶動改變'],
+    ['3', '寒冷、風、動盪、等待', '土星天秤', '和諧地集中精神'],
+    ['4', '清醒、靜心、反省、達不到', '木星天秤', '和諧地發展'],
+    ['5', '放逐、挫敗、缺乏尊嚴、障礙、後悔', '金星水瓶', '不執著的愛，理性處理金錢'],
+    ['6', '好奇心、旅行、未知的挑戰', '水星水瓶', '以超然的方式溝通'],
+    ['7', '權宜、隱藏的計畫、秘密活動、誘餌、分心', '月亮水瓶', '以超然的方式帶來改變'],
+    ['8', '陷阱、壞消息、障礙', '木星雙子', '在心智與溝通上發展'],
+    ['9', '夢、驚奇、奇怪的心理狀態、危險', '火星雙子', '在心智與溝通上奮鬥'],
+    ['10', '眼淚、淒涼、空、研究、不完整', '太陽雙子', '以溝通的方式生活'],
+    ['男僕', '幫助者、啟示的來源、注意、恩典', '初秋', ''],
+    ['騎士', '戰士、勇氣、英勇、權威、力量', '雙子座', '愛、仁慈、善良的心'],
+    ['皇后', '未婚妻、挑撥、誘惑、嫉妒、幻想', '天秤座', '歡樂、優雅、正直'],
+    ['國王', '父親、力量、個人特質、秩序、決定、責任', '水瓶座', '激動、沒有耐心、決心']
+  ] }
+];
+
+const EROTIC_DECK = [
+  ...EROTIC_MAJORS.map(([roman, name, en, kw, astro, astroKw], i) => ({
+    deck_id: 'erotic_art', card_id: i, name: `${roman} ${name}`, name_en: en, category: '主牌', is_major: true,
+    icon: '🌹', img: `erotic/m${String(i).padStart(2, '0')}.jpg`,
+    core_meaning: `${kw}。`,
+    reversed_meaning: '',
+    details: { astro: `${astro}：${astroKw}` }
+  })),
+  ...EROTIC_SUITS.flatMap((s, si) => s.cards.map(([rank, kw, astro, astroKw], ri) => ({
+    deck_id: 'erotic_art', card_id: 22 + si * 14 + ri,
+    name: `${s.name}之${/^\d+$/.test(rank) ? '一二三四五六七八九十'[Number(rank) - 1] : rank}`,
+    name_en: /^\d+$/.test(rank) ? `${rank} of ${s.en}` : `${{ 男僕: 'Knave', 騎士: 'Knight', 皇后: 'Queen', 國王: 'King' }[rank]} of ${s.en}`,
+    category: `${s.name}牌（${s.equiv}）`, is_major: false, is_court: !/^\d+$/.test(rank), suit: s.key,
+    icon: s.icon, img: `erotic/${s.key}${String(ri + 1).padStart(2, '0')}.jpg`,
+    core_meaning: `${kw}。`,
+    reversed_meaning: '',
+    details: { astro: astroKw ? `${astro}：${astroKw}` : astro, element: s.theme }
+  })))
+];
+
+// 天宮圖牌陣：每個星座在情色藝術塔羅對應的主牌編號
+const EROTIC_SIGN_CARD = { 牡羊座: 4, 金牛座: 5, 雙子座: 6, 巨蟹座: 7, 獅子座: 8, 處女座: 9, 天秤座: 11, 天蠍座: 13, 射手座: 14, 魔羯座: 15, 水瓶座: 17, 雙魚座: 18 };
+const ZODIAC_LIST = Object.keys(EROTIC_SIGN_CARD);
+
+let eroticImagesReady = null; // null＝尚未偵測
+function detectEroticImages() {
+  if (eroticImagesReady !== null) return;
+  eroticImagesReady = false;
+  const probe = new Image();
+  probe.onload = () => {
+    eroticImagesReady = true;
+    EROTIC_DECK.forEach(c => { c.icon = c.img; });
+  };
+  probe.src = 'erotic/m00.jpg';
+}
+
+// 天宮圖牌陣抽牌：依講義步驟模擬
+// 1. 洗牌後找出太陽星座那張牌，取它後面的 4 張；2. 剩下的再洗，找出上升星座那張，取後面 4 張；
+// 3. 第三次洗牌取最上面 4 張；4. 12 張一起洗勻排進 1～12 宮；第 13 張（建議）取剩下牌堆的頂牌。
+function drawEroticHoroscope(cards, sunSign, ascSign) {
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  let pile = shuffle([...cards]);
+  const takeAfter = (sign) => {
+    const id = EROTIC_SIGN_CARD[sign];
+    let idx = pile.findIndex(c => c.card_id === id);
+    if (idx < 0) idx = -1; // 該牌已被取走：從頭開始取
+    const taken = [];
+    for (let k = 1; k <= 4; k++) taken.push(pile[(idx + k) % pile.length]);
+    pile = pile.filter(c => !taken.includes(c));
+    return taken;
+  };
+  const a = takeAfter(sunSign);
+  pile = shuffle(pile);
+  const b = takeAfter(ascSign);
+  pile = shuffle(pile);
+  const c = pile.splice(0, 4);
+  const twelve = shuffle([...a, ...b, ...c]);
+  return [...twelve, pile[0]];
+}
+
+// v3.7 偉特塔羅牌陣（含實戰班全部牌陣）
+// group：下拉選單分組；ratioMode：主牌比例規則；readingOrder：講義的解牌順序；
+// monthly：前 6 個位置自動換成「本月起算的 6 個月」；needsTheme：半年運勢主題；keyPositions：重點牌位置（從 0 算）
+const WAITE_SPREADS = [
+  { group: '基本', id: 'waite_1', name: '單張指引（1 張）', count: 1, positions: ['核心指引'], ratioMode: null },
+  { group: '基本', id: 'waite_3', name: '聖三角：過去・現在・未來（3 張）', count: 3,
+    positions: ['過去（事情過去的發生）', '現在（現在的狀態或問題）', '未來（可能的發展）'], ratioMode: 'triangle3' },
+  { group: '基本', id: 'waite_3_qa', name: '聖三角：問題・建議・結果（3 張）', count: 3,
+    positions: ['問題', '建議', '結果'], ratioMode: 'triangle3' },
+  { group: '基本', id: 'waite_4', name: '四元素陣（4 張）', count: 4, positions: ['現況核心', '建議行動', '潛在阻力', '最終結果'], ratioMode: null },
+
+  { group: '過去・現在・未來＋建議', id: 'waite_ppf_mind', name: '頭腦想法的過去・現在・未來（4 張）', count: 4,
+    positions: ['過去的想法', '現在的想法', '未來的想法', '建議'], ratioMode: 'highlight' },
+  { group: '過去・現在・未來＋建議', id: 'waite_ppf_work', name: '工作能量狀態的過去・現在・未來（4 張）', count: 4,
+    positions: ['過去的工作能量', '現在的工作能量', '未來的工作能量', '建議'], ratioMode: 'highlight' },
+  { group: '過去・現在・未來＋建議', id: 'waite_ppf_love', name: '自己（和某人）感情能量的過去・現在・未來（6 張）', count: 6,
+    positions: ['過去的感情能量', '現在的感情能量', '未來的感情能量', '自己的狀態', '對方的狀態', '建議'], ratioMode: 'highlight' },
+  { group: '過去・現在・未來＋建議', id: 'waite_ppf_money', name: '金錢狀況的過去・現在・未來（4 張）', count: 4,
+    positions: ['過去的金錢狀況', '現在的金錢狀況', '未來的金錢狀況', '建議'], ratioMode: 'highlight', pentacleHint: true },
+
+  { group: '關係・感情', id: 'waite_7_mirror', name: '鏡子牌陣：雙方看法（7 張）', count: 7,
+    positions: ['自己對對方的看法', '對方對自己的看法', '自己對兩人目前關係的看法', '對方對兩人目前關係的看法', '你期望兩人的未來發展', '對方期望兩人的未來發展', '建議'],
+    ratioMode: 'highlight', readingOrder: '先看對方（2→4→6），再看自己（1→3→5），最後看建議 7。' },
+  { group: '關係・感情', id: 'waite_15_gypsy', name: '吉普賽牌陣：特定關係（15 張）', count: 15,
+    positions: ['對方狀態・輔助', '對方狀態・輔助', '對方現在的心情 ★', '對方狀態・輔助', '對方狀態・輔助',
+      '二人情況・輔助', '兩人目前的情況 ★', '兩人關係的預測 ★', '自己應採的對策 ★', '對策建議・輔助',
+      '自己狀態・輔助', '自己狀態・輔助', '自己現在的心情 ★', '自己狀態・輔助', '自己狀態・輔助'],
+    keyPositions: [2, 6, 7, 8, 12], ratioMode: 'highlight',
+    readingOrder: '先讀 ★ 重點牌：3（對方心情）→ 13（自己心情）→ 7（兩人情況）→ 9（對策）→ 8（預測），其餘為輔助。' },
+  { group: '關係・感情', id: 'waite_love_now', name: '感情（有對象）：現在與未來發展（5 張）', count: 5,
+    positions: ['兩人感情的現在狀況', '兩人感情的未來發展', '自己的狀況', '對方的狀況', '建議'], ratioMode: 'highlight' },
+  { group: '關係・感情', id: 'waite_love_degree', name: '感情（有對象）：愛的程度（8 張）', count: 8,
+    positions: ['兩人感情的現在狀況', '兩人感情的未來發展', '自己的狀況', '對方的狀況', '整體走向', '自己的狀態', '對方的狀態', '建議'],
+    ratioMode: 'prob5of8', probLabel: '愛的程度' },
+  { group: '關係・感情', id: 'waite_8_reunion', name: '感情（有對象）：半年內復合機會（8 張）', count: 8,
+    positions: ['問題', '二人內在狀況', '二人外在狀況', '二人實際狀況', '結果', '自己的狀況', '對象的狀況', '建議'],
+    ratioMode: 'prob5of8', probLabel: '復合機會' },
+  { group: '關係・感情', id: 'waite_love_monthly', name: '感情（有對象）：未來半年每月發展（9 張）', count: 9, monthly: true,
+    positions: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', '自己的狀況', '對方的狀況', '建議'], ratioMode: 'highlight' },
+  { group: '關係・感情', id: 'waite_8_crush', name: '感情（曖昧對象）：在一起的機會（8 張）', count: 8,
+    positions: ['問題', '內心狀況', '外在狀況', '兩人狀況', '結果', '自己的狀況', '對象的狀況', '建議'],
+    ratioMode: 'prob5of8', probLabel: '在一起的機會' },
+  { group: '關係・感情', id: 'waite_8_newlove', name: '感情（沒有對象）：半年內新戀情機會（8 張）', count: 8,
+    positions: ['問題', '內心狀況', '外在環境', '自己對感情的想法', '結果', '自己的狀況', '未來的對象', '建議'],
+    ratioMode: 'prob5of8', probLabel: '新戀情機會', courtHint: true },
+  { group: '關係・感情', id: 'waite_peach_monthly', name: '感情（沒有對象）：半年桃花何時出現（8 張）', count: 8, monthly: true,
+    positions: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', '自己的狀況', '建議'], ratioMode: 'highlight', courtHint: true },
+  { group: '關係・感情', id: 'waite_7_triangle', name: '三角關係牌陣（7 張）', count: 7,
+    positions: ['自己的狀況', '現在對象的狀況', '對象伴侶的狀況（現況）', '第三者的狀況', '現在二人的關係狀況', '地下情（他們兩人）的關係狀況', '建議'],
+    ratioMode: 'highlight' },
+
+  { group: '選擇', id: 'waite_7_choice', name: '二擇一牌陣（7 張）', count: 7,
+    positions: ['自己的狀態', '選擇 A 的狀態', '選擇 B 的狀態', '選擇 A 的結果', '選擇 B 的結果', '對方／環境的狀態', '建議'], ratioMode: 'highlight' },
+  { group: '選擇', id: 'waite_8_multi', name: '多擇一牌陣：三個選項（8 張）', count: 8,
+    positions: ['自己的狀態', '選擇 A 的狀態', '選擇 A 的結果', '選擇 B 的狀態', '選擇 B 的結果', '選擇 C 的狀態', '選擇 C 的結果', '建議'], ratioMode: 'highlight' },
+
+  { group: '事件局勢', id: 'waite_9_horseshoe', name: '馬蹄形牌陣：局勢與應對（9 張）', count: 9,
+    positions: ['過去', '現在', '未來', '建議', '環境', '阻礙', '結果', '自己的狀態', '對方（公司）的狀態'],
+    ratioMode: 'highlight', highlightWord: '影響力比較大' },
+  { group: '事件局勢', id: 'waite_11_celtic', name: '凱爾特牌陣：看清特定狀況（11 張）', count: 11,
+    positions: ['問題（當下的問題）', '阻礙', '內在狀態', '過去（不久之前的狀態）', '外在狀態', '未來（較近的未來）', '自己', '環境（環境的能量）', '希望或恐懼', '結果（未來的結果）', '建議'],
+    ratioMode: 'highlight', highlightWord: '影響力比較大', readingOrder: '1 → 2 → 3、5（內外）→ 4、6（過去未來）→ 7 → 8 → 9 → 10 → 11。' },
+
+  { group: '工作', id: 'waite_work_now', name: '工作：現在狀況與未來（5 張）', count: 5,
+    positions: ['工作現在狀況', '未來發展', '自己的狀況', '公司的狀況', '建議'], ratioMode: 'highlight' },
+  { group: '工作', id: 'waite_8_newjob', name: '工作：半年內新工作機會（8 張）', count: 8,
+    positions: ['問題', '內心狀況', '外在環境', '自己對新工作的想法', '結果', '自己的狀況', '未來的工作', '建議'],
+    ratioMode: 'prob5of8', probLabel: '新工作機會' },
+  { group: '工作', id: 'waite_work_monthly', name: '工作：半年運勢每月發展（9 張）', count: 9, monthly: true,
+    positions: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', '自己的狀況', '公司的狀況', '建議'], ratioMode: 'highlight' },
+  { group: '工作', id: 'waite_8_prob', name: '機率測算（通用・8 張）', count: 8,
+    positions: ['問題核心', '內在狀況', '外在狀況', '實際狀況', '可能結果', '自己的狀態', '對方／目標狀態', '行動建議'],
+    ratioMode: 'prob5of8', probLabel: '成功／發展機率' },
+
+  { group: '運勢', id: 'waite_halfyear', name: '半年運勢：選主題（8 張）', count: 8, monthly: true, needsTheme: true,
+    positions: ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', '自己的狀況', '建議'], ratioMode: 'highlight' },
+  { group: '運勢', id: 'waite_year_theme', name: '年度人生主題（6 張）', count: 6,
+    positions: ['人際', '家庭', '自己', '財運', '感情', '事業'], ratioMode: 'highlight' },
+  { group: '運勢', id: 'waite_year_14', name: '全年運勢：12 個月＋綜觀＋建議（14 張）', count: 14,
+    positions: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月', '全年綜觀', '建議'],
+    ratioMode: 'highlight', readingOrder: '先看 13（全年綜觀），再依序看 1～12 月，最後看 14（建議）。', tip: '講義建議：全年運勢在當年 11 月到隔年 2 月之間抽最合適。' }
+];
+
+const HALFYEAR_THEMES = ['感情', '工作', '財運（業績、投資）', '學業', '健康', '懷孕'];
+
+const EROTIC_SPREADS = [
+  { group: '情色藝術塔羅', id: 'erotic_1', name: '單張指引（1 張）', count: 1, positions: ['核心指引'], ratioMode: null },
+  { group: '情色藝術塔羅', id: 'erotic_lover', name: '愛人牌陣（5 張）', count: 5,
+    positions: ['自己所經驗到的愛', '對方所經驗到的愛', '自己所想要的愛', '將來的對象', '將來會成為的愛'], ratioMode: 'highlight' },
+  { group: '情色藝術塔羅', id: 'erotic_desire4', name: '我和某人的情慾狀況（4 張）', count: 4,
+    positions: ['自己的情慾狀況', '對方的情慾狀況', '兩人的情慾狀況', '建議'], ratioMode: 'highlight' },
+  { group: '情色藝術塔羅', id: 'erotic_desire5', name: '我和某人情慾的現在與未來（5 張）', count: 5,
+    positions: ['兩人情慾的現在狀況', '兩人情慾的未來發展', '自己的情慾狀況', '對方的情慾狀況', '建議'], ratioMode: 'highlight' },
+  { group: '情色藝術塔羅', id: 'erotic_horoscope', name: '天宮圖牌陣（13 張）', count: 13, needsSigns: true, tip: '請先選好你的太陽星座與上升星座（可在「星盤」查到）。',
+    positions: ['第 1 宮・人格', '第 2 宮・記憶', '第 3 宮・心理傾向', '第 4 宮・情緒', '第 5 宮・心事', '第 6 宮・健康',
+      '第 7 宮・社會', '第 8 宮・結論', '第 9 宮・心靈傾向', '第 10 宮・工作', '第 11 宮・希望', '第 12 宮・困難', '建議'],
+    ratioMode: 'highlight',
+    tip: '系統依講義步驟抽牌：找出太陽星座牌取後面 4 張；再洗找出上升星座牌取後面 4 張；第三次洗牌取最上面 4 張；12 張洗勻後排進 12 宮，再抽 1 張當建議。' }
+];
+
+// 把 M0～M5 換成實際月份（從本月起算）
+function resolveSpreadPositions(spread) {
+  if (!spread.monthly) return spread.positions;
+  const now = new Date();
+  return spread.positions.map(p => {
+    const m = /^M(\d)$/.exec(p);
+    if (!m) return p;
+    const d = new Date(now.getFullYear(), now.getMonth() + Number(m[1]), 1);
+    return `${d.getFullYear() !== now.getFullYear() ? d.getFullYear() + ' 年 ' : ''}${d.getMonth() + 1} 月${m[1] === '0' ? '（當月）' : ''}`;
+  });
+}
+
 // 6 副牌卡擴充架構設定（目前啟用 osho_zen 與 waite，其餘預留擴充）
 const DECK_CONFIGS = [
   {
@@ -2483,55 +3089,22 @@ const DECK_CONFIGS = [
     enabled: true,
     allowReversed: true,
     defaultSymbol: '🃏',
-    spreads: [
-      {
-        id: 'waite_1',
-        name: '單張指引（1 張・今日運勢 / 抉擇）',
-        count: 1,
-        positions: ['核心指引'],
-        ratioMode: null
-      },
-      {
-        id: 'waite_3',
-        name: '聖三角牌陣（3 張・過去・現在・未來｜含主牌比例）',
-        count: 3,
-        positions: ['過去成因', '現在處境', '未來趨勢'],
-        ratioMode: 'triangle3'
-      },
-      {
-        id: 'waite_4',
-        name: '四元素陣（4 張・現況・行動・阻力・結果）',
-        count: 4,
-        positions: ['現況核心', '建議行動', '潛在阻力', '最終結果'],
-        ratioMode: null
-      },
-      {
-        id: 'waite_7_mirror',
-        name: '鏡子牌陣（7 張・雙方看法與關係期望）',
-        count: 7,
-        positions: ['我對對方的看法', '對方對我的看法', '我對關係的看法', '對方對關係的看法', '我期望的未來', '對方期望的未來', '關係建議'],
-        ratioMode: 'highlight'
-      },
-      {
-        id: 'waite_7_choice',
-        name: '二擇一牌陣（7 張・選擇 A/B 狀態與結果）',
-        count: 7,
-        positions: ['自己的狀態', '選擇 A 的狀態', '選擇 B 的狀態', '選擇 A 的結果', '選擇 B 的結果', '對方／環境狀態', '綜合建議'],
-        ratioMode: 'highlight'
-      },
-      {
-        id: 'waite_8_prob',
-        name: '機率測算牌陣（8 張・愛／復合／曖昧／新工作 20%～100%）',
-        count: 8,
-        positions: ['問題核心', '內在狀況', '外在狀況', '實際狀況', '可能結果', '自己的狀態', '對方／目標狀態', '行動建議'],
-        ratioMode: 'prob5of8'
-      }
-    ]
+    spreads: WAITE_SPREADS
+  },
+  {
+    id: 'erotic_art',
+    label: '🌹 情色藝術塔羅',
+    badge: '78 張・正位',
+    desc: 'Manara 情色藝術塔羅：水／土／火／空氣四元素，含愛人與天宮圖牌陣',
+    enabled: true,
+    allowReversed: false,
+    defaultSymbol: '🌹',
+    spreads: EROTIC_SPREADS
   },
   { id: 'lenormand', label: '🕊️ 雷諾曼', badge: '即將推出', enabled: false },
   { id: 'angel', label: '👼 守護天使卡', badge: '即將推出', enabled: false },
-  { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false },
-  { id: 'erotic_art', label: '🌹 情色藝術塔羅', badge: '即將推出', enabled: false }
+  { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false }
+
 ];
 
 let currentDeckId = 'osho_zen';
@@ -2570,9 +3143,19 @@ function selectDeck(deckId) {
   `;
 
   const spreadSel = document.getElementById('tarotSpread');
-  spreadSel.innerHTML = cfg.spreads.map((sp, idx) =>
-    `<option value="${sp.id}" ${idx === 0 ? 'selected' : ''}>${sp.name}</option>`
+  const groups = [];
+  cfg.spreads.forEach(sp => {
+    const g = sp.group || '牌陣';
+    let grp = groups.find(x => x.name === g);
+    if (!grp) { grp = { name: g, items: [] }; groups.push(grp); }
+    grp.items.push(sp);
+  });
+  spreadSel.innerHTML = groups.map(g =>
+    `<optgroup label="${g.name}">${g.items.map(sp => `<option value="${sp.id}">${sp.name}</option>`).join('')}</optgroup>`
   ).join('');
+  spreadSel.value = cfg.spreads[0].id;
+  onSpreadChange();
+  if (deckId === 'erotic_art') detectEroticImages();
 
   document.getElementById('tarotGrid').innerHTML = '';
   document.getElementById('tarotResultBox').classList.add('hidden');
@@ -2584,6 +3167,7 @@ function selectDeck(deckId) {
 }
 
 async function fetchDeckCards(deckId) {
+  if (deckId === 'erotic_art') return EROTIC_DECK;
   if (deckCardsCache[deckId] && deckCardsCache[deckId].length > 0) {
     return deckCardsCache[deckId];
   }
@@ -2613,6 +3197,36 @@ async function fetchDeckCards(deckId) {
   return [];
 }
 
+// v3.7：選牌陣時顯示額外選項（半年運勢主題、天宮圖星座）與牌陣說明
+function getSelectedSpread() {
+  const cfg = getCurrentDeckConfig();
+  const sel = document.getElementById('tarotSpread');
+  return cfg.spreads.find(s => s.id === (sel && sel.value)) || cfg.spreads[0];
+}
+
+function onSpreadChange() {
+  const box = document.getElementById('spreadExtraBox');
+  if (!box) return;
+  const sp = getSelectedSpread();
+  const html = [];
+  if (sp.needsTheme) {
+    html.push(`<label for="spreadTheme">半年運勢主題</label>
+      <select id="spreadTheme">${HALFYEAR_THEMES.map(t => `<option value="${t}">${t}</option>`).join('')}</select>`);
+  }
+  if (sp.needsSigns) {
+    const savedSun = safeSession('get', 'eroticSun') || '牡羊座';
+    const savedAsc = safeSession('get', 'eroticAsc') || '牡羊座';
+    const opts = v => ZODIAC_LIST.map(z => `<option value="${z}" ${z === v ? 'selected' : ''}>${z}</option>`).join('');
+    html.push(`<div class="spread-extra-row">
+      <div><label for="spreadSun">太陽星座</label><select id="spreadSun">${opts(savedSun)}</select></div>
+      <div><label for="spreadAsc">上升星座</label><select id="spreadAsc">${opts(savedAsc)}</select></div>
+    </div>`);
+  }
+  const posList = resolveSpreadPositions(sp);
+  html.push(`<div class="spread-hint">📍 ${sp.count} 張位置：${posList.map((p, i) => `${i + 1}. ${p}`).join('　')}${sp.readingOrder ? `<br>📖 解牌順序：${sp.readingOrder}` : ''}${sp.tip ? `<br>💡 ${sp.tip}` : ''}</div>`);
+  box.innerHTML = html.join('');
+}
+
 function handleCardImgFallback(imgEl, fallbackSymbol) {
   const wrap = imgEl && imgEl.parentElement;
   if (!wrap) return;
@@ -2636,8 +3250,10 @@ function renderCardVisualHtml(card, defaultSymbol) {
   return `<div class="tarot-art">${iconVal || defaultSymbol || '🃏'}</div>`;
 }
 
-function renderCardDetailsHtml(deckId, card) {
-  if (!card || !card.details || typeof card.details !== 'object') return '';
+function renderCardDetailsHtml(deckId, card, isReversed) {
+  if (!card) return '';
+  const notes = deckId === 'waite' ? waiteNotesHtml(card, isReversed) : '';
+  if (!card.details || typeof card.details !== 'object') return notes;
   const d = card.details;
   const rows = [];
 
@@ -2651,9 +3267,55 @@ function renderCardDetailsHtml(deckId, card) {
     if (d.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${d.love}</div>`);
     if (d.work) rows.push(`<div class="osho-dim-row"><strong>💼 事業與金錢：</strong>${d.work}</div>`);
     if (d.advice) rows.push(`<div class="osho-dim-row"><strong>💡 核心提醒：</strong>${d.advice}</div>`);
+  } else if (deckId === 'erotic_art') {
+    if (d.astro) rows.push(`<div class="osho-dim-row"><strong>✨ 占星對應：</strong>${d.astro}</div>`);
+    if (d.element) rows.push(`<div class="osho-dim-row"><strong>🜂 元素領域：</strong>${d.element}</div>`);
   }
 
-  return rows.length > 0 ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
+  return (rows.length > 0 ? `<div class="osho-dim-box">${rows.join('')}</div>` : '') + notes;
+}
+
+// v3.7：實戰班的補充判讀（宮廷牌＝人物、錢幣＝財運、解牌順序）
+function isCourtCard(card) {
+  if (!card || card.is_major) return false;
+  if (card.is_court) return true;
+  return /侍者|侍從|騎士|皇后|王后|國王|男僕|Page|Knight|Queen|King|Knave/i.test(`${card.name || ''} ${card.name_en || ''}`);
+}
+
+function buildSpreadHints(cfg, spread, drawn, theme) {
+  const blocks = [];
+  const summary = [];
+  if (spread.readingOrder) blocks.push(`<div>📖 解牌順序：${spread.readingOrder}</div>`);
+
+  const wantCourt = spread.courtHint || theme === '感情';
+  if (wantCourt) {
+    const courts = drawn.filter(d => isCourtCard(d.card));
+    if (courts.length === 0) {
+      blocks.push('<div>👤 宮廷牌：沒有出現，近期還看不到明確的對象。</div>');
+    } else {
+      const list = courts.map(d => `「${d.position}」${d.card.name}${cfg.allowReversed ? (d.isReversed ? '（逆位：可能有人，但還隱藏著）' : '（正位：有這個人，而且明顯）') : ''}`).join('、');
+      blocks.push(`<div>👤 宮廷牌代表人物：${list}。可以再用左手抽牌問「認識或不認識」，再問是朋友、同學、同事、鄰居或其他。</div>`);
+      summary.push(`宮廷牌 ${courts.length} 張`);
+    }
+  }
+
+  const wantMoney = spread.pentacleHint || (theme && theme.startsWith('財運'));
+  if (wantMoney && cfg.id === 'waite') {
+    const pents = drawn.filter(d => !d.card.is_major && (waiteNotesKey(d.card) || '').startsWith('P'));
+    if (pents.length === 0) {
+      blocks.push('<div>🪙 錢幣牌：沒有出現，財運不是這段時間的重點。</div>');
+    } else {
+      const up = pents.filter(d => !d.isReversed).length;
+      const down = pents.length - up;
+      blocks.push(`<div>🪙 錢幣牌 ${pents.length} 張：正位 ${up} 張（有財運進帳）、逆位 ${down} 張（財運受阻或要守住）。</div>`);
+      summary.push(`錢幣正 ${up}／逆 ${down}`);
+    }
+  }
+
+  return {
+    summary,
+    html: blocks.length ? `<div class="major-ratio-banner spread-hints">${blocks.join('')}</div>` : ''
+  };
 }
 
 function buildMajorRatioBanner(spread, drawn) {
@@ -2681,14 +3343,15 @@ function buildMajorRatioBanner(spread, drawn) {
     const coreFive = drawn.slice(0, 5);
     const majorCount = coreFive.filter(d => Boolean(d.card.is_major)).length;
     const pct = majorCount * 20;
+    const label = spread.probLabel || '成功／發展機率';
     const insight = majorCount === 0
-      ? '前 5 張核心位置未出現主牌（0%），代表目前緣分或機會尚未成熟，建議先觀望並參考第 8 張建議牌調整方向。'
-      : `前 5 張核心位置出現 ${majorCount} 張主牌，對應成功／發展機率約 ${pct}%（可搭配第 6～8 張雙方狀態與行動建議綜合解讀）。`;
+      ? `1～5 號位沒有主牌（0%），代表${label}目前還不成熟，先觀望，並參考最後一張建議牌調整方向。`
+      : `1～5 號位出現 ${majorCount} 張主牌，${label}約 ${pct}%（每張主牌 20%）。再搭配第 6～8 張的雙方狀態與建議綜合解讀。`;
     return {
-      summaryText: `核心 5 張主牌 ${majorCount}/5（約 ${pct}% 機率）`,
+      summaryText: `${label}：主牌 ${majorCount}/5（約 ${pct}%）`,
       html: `
         <div class="major-ratio-banner">
-          <div class="major-ratio-title">🎯 機率測算（1～5 號位主牌比例）：${majorCount} / 5 張（${pct}%）</div>
+          <div class="major-ratio-title">🎯 ${label}（1～5 號位主牌比例）：${majorCount} / 5 張（${pct}%）</div>
           <div style="color:#dce1f0;">${insight}</div>
         </div>
       `
@@ -2696,11 +3359,11 @@ function buildMajorRatioBanner(spread, drawn) {
   }
 
   if (spread.ratioMode === 'highlight') {
-    const majorItems = drawn.filter(d => Boolean(d.card.is_major));
-    const posNames = majorItems.map(d => `「${d.position}」`).join('、');
+    const majorItems = drawn.map((d, i) => ({ ...d, no: i + 1 })).filter(d => Boolean(d.card.is_major));
+    const posNames = majorItems.map(d => `「${d.no}. ${d.position}」`).join('、');
     const insight = majorItems.length === 0
-      ? '主牌未出現在任何位置上，代表目前只是階段性的過渡過程，尚未定局。'
-      : `主牌落在 ${posNames}，代表這些位置對整件事的影響力最重，請優先聚焦解讀。`;
+      ? '主牌沒有出現在任何位置上，代表這件事只是個過程，尚未定局。'
+      : `主牌落在 ${posNames}，代表這些位置${spread.highlightWord || '影響最重'}，請優先聚焦解讀。`;
     return {
       summaryText: majorItems.length > 0 ? `主牌重點：${posNames}` : '無主牌（過渡過程）',
       html: `
@@ -2752,15 +3415,31 @@ async function drawTarotCards() {
       return;
     }
 
-    const deckCopy = [...cards];
-    for (let i = deckCopy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+    const positions = resolveSpreadPositions(spread);
+    const themeEl = document.getElementById('spreadTheme');
+    const theme = spread.needsTheme && themeEl ? themeEl.value : '';
+    let picked;
+    let signsText = '';
+    if (spread.needsSigns) {
+      const sun = (document.getElementById('spreadSun') || {}).value || '牡羊座';
+      const asc = (document.getElementById('spreadAsc') || {}).value || '牡羊座';
+      safeSession('set', 'eroticSun', sun);
+      safeSession('set', 'eroticAsc', asc);
+      picked = drawEroticHoroscope(cards, sun, asc);
+      signsText = `太陽${sun}・上升${asc}`;
+    } else {
+      const deckCopy = [...cards];
+      for (let i = deckCopy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+      }
+      picked = deckCopy.slice(0, spread.count);
     }
 
-    const drawn = deckCopy.slice(0, spread.count).map((card, idx) => ({
-      position: spread.positions[idx],
+    const drawn = picked.map((card, idx) => ({
+      position: positions[idx],
       card,
+      isKey: Array.isArray(spread.keyPositions) && spread.keyPositions.includes(idx),
       isReversed: cfg.allowReversed ? (Math.random() < 0.45) : false
     }));
 
@@ -2785,15 +3464,16 @@ async function drawTarotCards() {
     }
 
     const ratioInfo = buildMajorRatioBanner(spread, drawn);
+    const hints = buildSpreadHints(cfg, spread, drawn, theme);
 
     lastTarotResult = {
       deckId: cfg.id,
       deckLabel: cfg.label,
       allowReversed: cfg.allowReversed,
       spreadId: spread.id,
-      spreadName: spread.name,
+      spreadName: spread.name + (theme ? `・${theme}` : '') + (signsText ? `（${signsText}）` : ''),
       question,
-      majorRatioText: ratioInfo ? ratioInfo.summaryText : '',
+      majorRatioText: [ratioInfo ? ratioInfo.summaryText : '', ...hints.summary].filter(Boolean).join('｜'),
       drawn
     };
 
@@ -2809,7 +3489,7 @@ async function drawTarotCards() {
       }
 
       return `
-        <div class="tarot-card revealed ${item.isReversed ? 'reversed' : ''} ${isMajor ? 'is-major-card' : ''}" onclick="openCardLightbox(${idx})" title="點擊放大檢視完整解讀">
+        <div class="tarot-card revealed ${item.isReversed ? 'reversed' : ''} ${isMajor ? 'is-major-card' : ''} ${item.isKey ? 'is-key-pos' : ''}" onclick="openCardLightbox(${idx})" title="點擊放大檢視完整解讀">
           <div class="tarot-pos">${item.position}</div>
           ${renderCardVisualHtml(item.card, cfg.defaultSymbol)}
           <div class="tarot-title">${item.card.name}</div>
@@ -2821,7 +3501,7 @@ async function drawTarotCards() {
     }).join('');
 
     document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
-    document.getElementById('tarotMajorRatioBox').innerHTML = ratioInfo ? ratioInfo.html : '';
+    document.getElementById('tarotMajorRatioBox').innerHTML = (ratioInfo ? ratioInfo.html : '') + hints.html;
 
     document.getElementById('tarotReadings').innerHTML = drawn.map(item => {
       const c = item.card;
@@ -2836,7 +3516,7 @@ async function drawTarotCards() {
         <div class="reading-card">
           <h4>【${item.position}】${c.name}${orientTag}</h4>
           <p>${mainText}</p>
-          ${renderCardDetailsHtml(cfg.id, c)}
+          ${renderCardDetailsHtml(cfg.id, c, item.isReversed)}
         </div>
       `;
     }).join('');
@@ -2879,7 +3559,7 @@ function openCardLightbox(idx) {
     ? (c.reversed_meaning || c.core_meaning || '')
     : (c.core_meaning || '');
 
-  document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${renderCardDetailsHtml(lastTarotResult.deckId, c)}`;
+  document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${renderCardDetailsHtml(lastTarotResult.deckId, c, item.isReversed)}`;
   document.getElementById('cardLightboxModal').classList.remove('hidden');
 }
 
@@ -2982,11 +3662,17 @@ function buildTarotFlex(r) {
     r.majorRatioText || null,
     '👉 往左滑看每一張牌'
   ].filter(Boolean));
-  return {
-    type: 'flex',
-    altText: clipText(`✦ 星語占卜 ✦ ${r.deckLabel}：${r.drawn.map(d => d.card.name).join('、')}`, 300),
-    contents: { type: 'carousel', contents: [summary, ...cards].slice(0, 12) }
-  };
+  // 一則輪播最多 12 張：超過時（吉普賽 15 張、全年運勢 14 張等）分成第二則
+  const all = [summary, ...cards];
+  const msgs = [];
+  for (let i = 0; i < all.length && msgs.length < 5; i += 12) {
+    msgs.push({
+      type: 'flex',
+      altText: clipText(`✦ 星語占卜 ✦ ${r.deckLabel}${i ? '（續）' : ''}：${r.drawn.map(d => d.card.name).join('、')}`, 300),
+      contents: { type: 'carousel', contents: all.slice(i, i + 12) }
+    });
+  }
+  return msgs.length === 1 ? msgs[0] : msgs;
 }
 
 function buildPsFlex(r) {
@@ -3116,7 +3802,7 @@ async function shareViaPicker(type, text) {
   const safeText = text.length > 4990 ? text.slice(0, 4980) + '\n…（內容過長已截斷）' : text;
   const attempts = [];
   const flexMsg = buildShareFlex(type);
-  if (flexMsg) attempts.push([flexMsg]);
+  if (flexMsg) attempts.push([].concat(flexMsg));
   attempts.push([{ type: 'text', text: safeText }]);
   for (const msgs of attempts) {
     try {
@@ -3184,7 +3870,7 @@ async function shareToLine(type, mode) {
     const flexMsg = buildShareFlex(type);
     if (flexMsg) {
       try {
-        await liff.sendMessages([flexMsg]);
+        await liff.sendMessages([].concat(flexMsg));
         showToast(`已${getShareSetup().label}（圖文版）`);
         return;
       } catch (err) {
@@ -3222,7 +3908,8 @@ const WIKI_CATEGORIES = [
   { key: 'aspect_patterns', label: '相位與格局' },
   { key: 'transit_crises', label: '流年與危機' },
   { key: 'topic_guides', label: '專題諮詢' },
-  { key: 'moon_electional', label: '月亮擇日' }
+  { key: 'moon_electional', label: '月亮擇日' },
+  { key: 'tarot_practice', label: '塔羅實戰' }
 ];
 
 const WIKI_FIELD_LABELS = {
@@ -4125,6 +4812,8 @@ async function calculatePersonalitySoulCards() {
       psCardsData.push({
         role: c.role,
         id: c.num,
+        card_id: c.num,
+        is_major: true,
         name: (dbCard && dbCard.name) || base.name,
         name_en: (dbCard && dbCard.name_en) || '',
         icon: (dbCard && dbCard.icon) || base.icon,
@@ -4203,6 +4892,8 @@ function openPsLightbox(idx) {
     <p style="margin-top:6px;"><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>
     ${renderCardDetailsHtml('waite', c)}
   `;
+  const det = document.querySelector('#lightboxBody details.notes-details');
+  if (det) det.open = true;
   document.getElementById('cardLightboxModal').classList.remove('hidden');
 }
 
