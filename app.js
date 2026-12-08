@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.5 主程式（app.js）
+// 星語占卜 v3.6 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -123,6 +123,7 @@ function safeSession(op, key, val) {
 let lastLoginAt = 0;
 
 function applyApprovedLogin(res) {
+  setupShareButtons();
   lastLoginAt = Date.now();
   safeSession('del', 'star_relogin_tried');
   supabaseClient = makeSupabaseClient(res.session) || supabaseClient;
@@ -3053,7 +3054,83 @@ function buildShareFlex(type) {
   return null;
 }
 
-async function shareToLine(type) {
+
+// =========================================================================
+// 【傳送按鈕：依開啟的位置顯示會傳到哪裡 ＋ 分享給好友】
+// liff.sendMessages 會傳到「打開本系統的那個聊天室」；
+// liff.shareTargetPicker 讓使用者自己挑好友或群組。
+// =========================================================================
+let shareSetupCache = null;
+
+function getShareSetup() {
+  if (shareSetupCache) return shareSetupCache;
+  let inClient = false, ctxType = 'none', canPick = false;
+  try {
+    if (typeof liff !== 'undefined') {
+      inClient = liff.isInClient();
+      const ctx = typeof liff.getContext === 'function' ? liff.getContext() : null;
+      ctxType = (ctx && ctx.type) || 'unknown';
+      canPick = typeof liff.isApiAvailable === 'function' && liff.isApiAvailable('shareTargetPicker');
+    }
+  } catch (e) {}
+  const LABELS = {
+    group: '傳送至目前的群組',
+    room: '傳送至目前的群組',
+    square_chat: '傳送至目前的社群聊天室',
+    utou: '傳送至目前的一對一聊天室',
+    unknown: '傳送至 LINE 聊天室'  // 取不到開啟位置時，沿用原本的行為
+  };
+  const canSend = inClient && Boolean(LABELS[ctxType]);
+  shareSetupCache = {
+    canSend,
+    canPick,
+    ctxType,
+    label: canSend ? LABELS[ctxType] : '複製結果文字'
+  };
+  return shareSetupCache;
+}
+
+function setupShareButtons() {
+  shareSetupCache = null;
+  const setup = getShareSetup();
+  document.querySelectorAll('button.line-share-btn[onclick^="shareToLine("]').forEach(btn => {
+    const type = (btn.getAttribute('onclick').match(/shareToLine\('(\w+)'/) || [])[1];
+    if (!type || btn.dataset.shareReady) return;
+    btn.dataset.shareReady = '1';
+    btn.textContent = (setup.canSend ? '📤 ' : '📋 ') + setup.label;
+    if (setup.canPick) {
+      const pick = document.createElement('button');
+      pick.className = 'line-share-btn line-share-alt';
+      pick.textContent = '👥 分享給好友';
+      pick.onclick = () => shareToLine(type, 'picker');
+      btn.insertAdjacentElement('afterend', pick);
+    }
+  });
+}
+
+async function shareViaPicker(type, text) {
+  if (!getShareSetup().canPick) {
+    showToast('目前無法使用「分享給好友」');
+    return;
+  }
+  const safeText = text.length > 4990 ? text.slice(0, 4980) + '\n…（內容過長已截斷）' : text;
+  const attempts = [];
+  const flexMsg = buildShareFlex(type);
+  if (flexMsg) attempts.push([flexMsg]);
+  attempts.push([{ type: 'text', text: safeText }]);
+  for (const msgs of attempts) {
+    try {
+      const res = await liff.shareTargetPicker(msgs, { isMultiple: true });
+      showToast(res ? '已分享給好友 ✦' : '已取消分享');
+      return;
+    } catch (err) {
+      console.warn('分享給好友失敗，改試文字版:', err);
+    }
+  }
+  showToast('分享失敗，請稍後再試');
+}
+
+async function shareToLine(type, mode) {
   let text = '';
   if (type === 'astro') {
     text = lastAstroShareSummary;
@@ -3093,15 +3170,22 @@ async function shareToLine(type) {
       lines;
   }
 
-  if (!text) return;
+  if (!text) {
+    showToast('請先完成占卜，再傳送結果');
+    return;
+  }
+  if (mode === 'picker') {
+    await shareViaPicker(type, text);
+    return;
+  }
 
-  if (typeof liff !== 'undefined' && liff.isInClient()) {
+  if (getShareSetup().canSend) {
     // 先試著傳圖文版；LINE 拒收（例如圖片不符規定）就改傳文字版
     const flexMsg = buildShareFlex(type);
     if (flexMsg) {
       try {
         await liff.sendMessages([flexMsg]);
-        showToast('已傳送占卜結果（圖文版）至 LINE 聊天室');
+        showToast(`已${getShareSetup().label}（圖文版）`);
         return;
       } catch (err) {
         console.warn('圖文訊息被拒收，改傳文字版:', err);
@@ -3111,7 +3195,7 @@ async function shareToLine(type) {
       // LINE 單則文字訊息上限 5000 字，過長時截斷
       const safeText = text.length > 4990 ? text.slice(0, 4980) + '\n…（內容過長已截斷）' : text;
       await liff.sendMessages([{ type: 'text', text: safeText }]);
-      showToast('已傳送占卜結果至 LINE 聊天室');
+      showToast(`已${getShareSetup().label}`);
     } catch (err) {
       console.error(err);
       showToast('傳送失敗，請確認已授權 chat_message.write');
@@ -3119,7 +3203,7 @@ async function shareToLine(type) {
   } else {
     try {
       await navigator.clipboard.writeText(text);
-      showToast('已複製占卜結果（在手機 LINE 開啟可直接發送）');
+      showToast('已複製占卜結果，可以貼到任何聊天室');
     } catch (e) {
       showToast('請在手機 LINE 中開啟以使用一鍵回傳');
     }
