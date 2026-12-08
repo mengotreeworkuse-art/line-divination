@@ -1410,3 +1410,11 @@ footer {
 .hidden {
   display: none !important;
 }
+
+/* v3.6 分享給好友按鈕 */
+.line-share-btn.line-share-alt {
+  margin-top: 8px;
+  background: transparent;
+  border: 1px solid var(--line-green);
+  color: #6ee7b7;
+}
