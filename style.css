@@ -1418,3 +1418,19 @@ footer {
   border: 1px solid var(--line-green);
   color: #6ee7b7;
 }
+
+/* v3.7 實戰牌陣與課堂筆記 */
+#tarotSpread optgroup { color: var(--gold); background: #14192d; font-style: normal; }
+#tarotSpread option { color: #f0f2f8; }
+.spread-extra-row { display: flex; gap: 10px; }
+.spread-extra-row > div { flex: 1; }
+.spread-hint { font-size: 0.78rem; line-height: 1.6; color: var(--text-muted); background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; margin: 8px 0 4px; }
+.spread-hints div + div { margin-top: 6px; }
+.spread-hints { color: #dce1f0; }
+.tarot-card.is-key-pos { box-shadow: 0 0 0 2px var(--gold); }
+.notes-details { margin-top: 10px; }
+.notes-details > summary { cursor: pointer; color: var(--gold); font-size: 0.85rem; font-weight: 600; padding: 4px 0; list-style: none; }
+.notes-details > summary::-webkit-details-marker { display: none; }
+.notes-details > summary::before { content: '▸ '; }
+.notes-details[open] > summary::before { content: '▾ '; }
+.osho-dim-row.notes-rev strong { color: #fca5a5; }
