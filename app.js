@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.8.2 主程式（app.js）
+// 星語占卜 v3.8.4 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2501,7 +2501,7 @@ const ANGEL_DECK = ANGEL_RAW.map(([name, en, msg, tip, work, love, health, study
 }));
 
 const ANGEL_TOPICS = [
-  { key: 'all', label: '全部面向' },
+  { key: 'all', label: '整體' },
   { key: 'work', label: '💼 工作' },
   { key: 'love', label: '💞 感情' },
   { key: 'health', label: '🌿 健康' },
@@ -3057,23 +3057,8 @@ async function drawTarotCards() {
     document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
     document.getElementById('tarotMajorRatioBox').innerHTML = ratioInfo ? ratioInfo.html : '';
 
-    document.getElementById('tarotReadings').innerHTML = drawn.map(item => {
-      const c = item.card;
-      const orientTag = cfg.allowReversed
-        ? `（${item.isReversed ? '逆位' : '正位'}${c.is_major ? '・✦ 主牌' : ''}）`
-        : (c.is_major ? '（✦ 主牌）' : (c.category ? `（${c.category}）` : ''));
-      const mainText = (cfg.allowReversed && item.isReversed)
-        ? (c.reversed_meaning || c.core_meaning || '')
-        : (c.core_meaning || '');
-
-      return `
-        <div class="reading-card">
-          <h4>【${item.position}】${c.name}${orientTag}</h4>
-          <p>${mainText}</p>
-          ${renderCardDetailsHtml(cfg.id, c)}
-        </div>
-      `;
-    }).join('');
+    // v3.8.4：下面只列簡短目錄，完整解讀在放大卡片裡（可以上一張／下一張翻閱）
+    renderTarotSummaryList();
 
     // v3.8.2：依牌陣陣型排列牌面（沒有設定陣型的牌陣維持原本的格狀排列）
     if (TAROT_LAYOUTS[spread.id]) {
@@ -3194,8 +3179,88 @@ function cardSignalsHtml(card, isReversed, allowReversed) {
   return `<div class="signal-box"><div class="signal-title">📋 牌義整理：這張牌可能代表的事</div>${rows.join('')}</div>`;
 }
 
+let lightboxIdx = null;
+
+// 解牌順序（直覺塔羅會依講義順序設定 readOrder；其他牌組照抽牌順序）
+function tarotReadOrder(r) {
+  if (r && Array.isArray(r.readOrder) && r.readOrder.length) return r.readOrder;
+  return r ? r.drawn.map((_, i) => i) : [];
+}
+
+function tarotOrientTag(r, c, isReversed) {
+  if (r.allowReversed) return `${isReversed ? '逆位' : '正位'}${c.is_major ? '・✦ 主牌' : ''}`;
+  if (c.is_major) return '✦ 主牌';
+  if (c.is_hard) return '難題牌';
+  return '';
+}
+
+function tarotKeyLine(r, item) {
+  const c = item.card;
+  if (r.deckId === 'intuitive') {
+    const d = c.details || {};
+    return clipText(d.theme ? `${d.theme}｜${d.essence}` : d.essence, 34);
+  }
+  const text = (r.allowReversed && item.isReversed) ? (c.reversed_meaning || c.core_meaning) : c.core_meaning;
+  return clipText(String(text || '').replace(/<[^>]+>/g, ''), 34);
+}
+
+function renderTarotSummaryList() {
+  const r = lastTarotResult;
+  const box = document.getElementById('tarotReadings');
+  if (!r || !box) return;
+  const sections = (r.readSections && r.readSections.length) ? r.readSections : [{ title: '', items: tarotReadOrder(r) }];
+  const order = tarotReadOrder(r);
+  const row = i => {
+    const item = r.drawn[i];
+    if (!item) return '';
+    const c = item.card;
+    const tag = tarotOrientTag(r, c, item.isReversed);
+    const tagCls = (tag.includes('逆位') || tag === '難題牌') ? 'warn' : (tag.includes('主牌') ? 'major' : '');
+    // 位置名稱本身有編號（例如「13 綜觀」「1-2 內在影響」）就用它當圓圈號碼，避免和解牌順序搞混
+    const m = /^(\d+(?:-\d+)?)\s*(.*)$/.exec(item.position);
+    const no = m ? m[1] : String(order.indexOf(i) + 1);
+    const posText = m ? m[2] : item.position;
+    return `
+      <button type="button" class="tr-row${c.is_major ? ' major' : ''}" onclick="openCardLightbox(${i})">
+        <span class="tr-no${no.length > 2 ? ' wide' : ''}">${esc(no)}</span>
+        <span class="tr-main">
+          <span class="tr-pos">${esc(posText)}</span>
+          <span class="tr-name">${esc(c.name)}${tag ? `<span class="tr-tag ${tagCls}">${esc(tag)}</span>` : ''}</span>
+          <span class="tr-key">${esc(tarotKeyLine(r, item))}</span>
+        </span>
+        <span class="tr-go">›</span>
+      </button>`;
+  };
+  box.innerHTML = `<div class="tr-tip">👆 點任一列或上面的牌，打開完整解讀；大卡片裡可以按「下一張」一路看下去</div>` +
+    sections.map(sec =>
+      (sec.title ? `<div class="intu-layer-head">${sec.dot !== undefined ? `<span class="intu-chakra-dot c${sec.dot}"></span>` : ''}${esc(sec.title)}</div>` : '') +
+      (sec.hint ? `<div class="intu-layer-hint">${esc(sec.hint)}</div>` : '') +
+      sec.items.map(row).join('')
+    ).join('');
+}
+
+function updateLightboxNav() {
+  const nav = document.getElementById('lightboxNav');
+  if (!nav || !lastTarotResult) return;
+  const order = tarotReadOrder(lastTarotResult);
+  const pos = order.indexOf(lightboxIdx);
+  nav.classList.toggle('hidden', order.length < 2 || pos < 0);
+  document.getElementById('lbCounter').textContent = `${pos + 1} / ${order.length}`;
+  document.getElementById('lbPrev').disabled = pos <= 0;
+  document.getElementById('lbNext').disabled = pos >= order.length - 1;
+}
+
+function stepCardLightbox(delta) {
+  if (!lastTarotResult || lightboxIdx === null) return;
+  const order = tarotReadOrder(lastTarotResult);
+  const pos = order.indexOf(lightboxIdx) + delta;
+  if (pos < 0 || pos >= order.length) return;
+  openCardLightbox(order[pos]);
+}
+
 function openCardLightbox(idx) {
   if (!lastTarotResult || !lastTarotResult.drawn[idx]) return;
+  lightboxIdx = idx;
   const item = lastTarotResult.drawn[idx];
   const c = item.card;
   const cfg = getCurrentDeckConfig();
@@ -3226,9 +3291,15 @@ function openCardLightbox(idx) {
     : (c.core_meaning || '');
 
   const signalHtml = lastTarotResult.deckId === 'waite' ? cardSignalsHtml(c, item.isReversed, lastTarotResult.allowReversed) : '';
-  const intuExtra = (lastTarotResult.deckId === 'intuitive' && typeof intuitiveLightboxExtra === 'function') ? intuitiveLightboxExtra(c) : '';
-  document.getElementById('lightboxBody').innerHTML = `<p>${lastTarotResult.deckId === 'intuitive' ? esc(mainText) : mainText}</p>${signalHtml}${renderCardDetailsHtml(lastTarotResult.deckId, c)}${intuExtra}`;
+  if (lastTarotResult.deckId === 'intuitive' && typeof intuitiveLightboxBody === 'function') {
+    document.getElementById('lightboxBody').innerHTML = intuitiveLightboxBody(c);
+  } else {
+    document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${signalHtml}${renderCardDetailsHtml(lastTarotResult.deckId, c)}`;
+  }
   document.getElementById('cardLightboxModal').classList.remove('hidden');
+  const lbBox = document.querySelector('#cardLightboxModal .card-lightbox-box');
+  if (lbBox) lbBox.scrollTop = 0;
+  updateLightboxNav();
 }
 
 function closeCardLightbox() {
@@ -3237,7 +3308,25 @@ function closeCardLightbox() {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeCardLightbox();
+  const open = !document.getElementById('cardLightboxModal').classList.contains('hidden');
+  if (open && e.key === 'ArrowRight') stepCardLightbox(1);
+  if (open && e.key === 'ArrowLeft') stepCardLightbox(-1);
 });
+
+// 放大卡片：手機左右滑動切換上一張／下一張
+(function () {
+  let sx = null, sy = null;
+  document.addEventListener('touchstart', e => {
+    if (!e.target.closest || !e.target.closest('#cardLightboxModal .card-lightbox-box')) { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepCardLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 
 // =========================================================================
 // 【LINE 聊天室結果回傳（相容多牌卡格式）】
