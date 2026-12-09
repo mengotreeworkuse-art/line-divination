@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.9.0 主程式（app.js）
+// 星語占卜 v3.9.1 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2452,6 +2452,124 @@ const FULL_TAROT_DECK = [
   )
 ];
 
+
+// =========================================================================
+// 【🃏 偉特塔羅：英文版（v3.9.1）】
+// 英文模式下，偉特牌名依花色＋等級（或大牌編號）換成英文，牌義用下面的英文版。
+// Supabase 牌庫裡的詳細解讀（元素／家庭／感情／事業／提醒）等使用者匯出資料後再補上英文。
+// =========================================================================
+const WAITE_MAJOR_NAMES_EN = ['The Fool', 'The Magician', 'The High Priestess', 'The Empress', 'The Emperor', 'The Hierophant', 'The Lovers', 'The Chariot', 'Strength', 'The Hermit', 'Wheel of Fortune', 'Justice', 'The Hanged Man', 'Death', 'Temperance', 'The Devil', 'The Tower', 'The Star', 'The Moon', 'The Sun', 'Judgement', 'The World'];
+const MAJOR_ARCANA_EN = [
+  { up: 'An innocent beginning, brave adventure, fearlessly exploring a new journey', rev: 'Blind impulse, lack of planning, being too naive' },
+  { up: 'Resources at hand, active creation, taking the lead in communication and action', rev: 'Scattered abilities, indecision, misleading communication' },
+  { up: 'Quiet intuition, inner wisdom, watching the situation without rushing to take a stand', rev: 'Suppressed emotions, too much suspicion, ignoring your inner voice' },
+  { up: 'Abundance and nurture, creativity in bloom, harmony in relationships and enjoying the fruits', rev: 'Over-dependence, stagnation and idleness, endless emotional demands' },
+  { up: 'Building order, rational decisions, steady control and taking responsibility', rev: 'Too much control, stubbornness, lack of flexibility' },
+  { up: 'Following tradition, guidance from a mentor, rules and spiritual heritage', rev: 'Breaking tradition, limited thinking, blindly following dogma' },
+  { up: 'A sincere match, an important choice, a partner who shares your values', rev: 'An unbalanced relationship, indecision, clashing values' },
+  { up: 'Firm will, overcoming resistance, pushing ahead fast and winning', rev: 'Losing direction, rushing recklessly, inner conflict' },
+  { up: 'Gentleness overcoming force, inner courage, patiently taming difficulties with confidence', rev: 'Self-doubt, losing patience, emotions out of control' },
+  { up: 'Quiet reflection, seeking the truth, stepping back for a while to sort things out', rev: 'Isolation, escaping reality, overthinking' },
+  { up: 'The wheel turns, going with the flow, a lucky cycle and a key turning point', rev: 'The time isn’t right, resisting change, repeating old cycles' },
+  { up: 'A fair judgment, cause and effect in balance, rational assessment and keeping agreements', rev: 'Bias and imbalance, avoiding responsibility, double standards' },
+  { up: 'Seeing from another angle, waiting for now, stepping back to move forward', rev: 'Pointless sacrifice, deadlock, unwilling to let go' },
+  { up: 'A complete ending of the old, clearing out, welcoming rebirth into a new stage', rev: 'Resisting goodbyes, delaying change, clinging to the past' },
+  { up: 'Blending and harmony, step-by-step progress, balance of body and mind, patient communication', rev: 'Imbalance and extremes, lack of moderation, out of step in communication' },
+  { up: 'Strong desire, material temptation, seeing the attachments that bind you', rev: 'Breaking the chains, awakening and independence, leaving unhealthy dependence' },
+  { up: 'Sudden upheaval, shattering illusions, rebuilding on firmer ground', rev: 'Barely holding things together, delaying a crisis, inner shake-up' },
+  { up: 'Hope and healing, inspiration flowing, calm trust in the future', rev: 'Shaken confidence, dashed expectations, too idealistic' },
+  { up: 'The unconscious surfacing, sharp intuition, staying aware in the fog', rev: 'The fog lifting, the truth coming out, releasing inner unease' },
+  { up: 'Bright success, openness and vitality, clear good news', rev: 'A brief cloud, over-optimism, energy a little drained' },
+  { up: 'A key awakening, past efforts answered, making a clear decision', rev: 'Hesitation and avoidance, self-criticism, missing the call' },
+  { up: 'Fulfilment, integrating a stage, crossing a threshold to a new level', rev: 'One last step to go, unfinished business, lack of closure' }
+];
+const WAITE_SUIT_EN = {
+  W: { name: 'Wands', domain: 'action, passion and career progress' },
+  C: { name: 'Cups', domain: 'feelings and the inner heart' },
+  S: { name: 'Swords', domain: 'thinking, decisions and communication challenges' },
+  P: { name: 'Pentacles', domain: 'practical money matters and work results' }
+};
+const WAITE_RANK_EN = {
+  A: { r: 'Ace', up: 'a new opportunity and energy sprouting', rev: 'a delayed start or scattered resources' },
+  2: { r: 'Two', up: 'balanced choices and early planning', rev: 'indecision or poor coordination' },
+  3: { r: 'Three', up: 'teamwork and expansion', rev: 'being out of step or blocked communication' },
+  4: { r: 'Four', up: 'a solid base and a brief rest', rev: 'being too cautious or stuck' },
+  5: { r: 'Five', up: 'competition, friction and testing adjustments', rev: 'conflict easing and coming out of a low' },
+  6: { r: 'Six', up: 'smooth progress and harmonious returns', rev: 'giving and receiving temporarily out of balance' },
+  7: { r: 'Seven', up: 'holding your ground and weighing strategy', rev: 'being too guarded or wavering' },
+  8: { r: 'Eight', up: 'focused effort and fast progress', rev: 'going in circles or progress blocked' },
+  9: { r: 'Nine', up: 'nearing maturity and independent confidence', rev: 'tension or over-defensiveness' },
+  10: { r: 'Ten', up: 'a full harvest and taking on responsibility', rev: 'too heavy a load, needing release' },
+  P: { r: 'Page', up: 'curious learning and news arriving', rev: 'inexperience or delayed news' },
+  N: { r: 'Knight', up: 'eager pursuit and clear action', rev: 'recklessness or going off course' },
+  Q: { r: 'Queen', up: 'mature nurturing and steady control', rev: 'emotional ups and downs or worrying too much' },
+  K: { r: 'King', up: 'professional leadership and big-picture decisions', rev: 'stubborn rule or losing flexibility' }
+};
+
+// 把偉特牌（Supabase 或內建）換成英文版；只在英文模式使用
+function waiteCardEn(card) {
+  const key = cardSignalKey(card);
+  if (!key) return card;
+  let name, up, rev, category;
+  if (key[0] === 'M') {
+    const n = Number(key.slice(1));
+    name = WAITE_MAJOR_NAMES_EN[n] || card.name;
+    up = MAJOR_ARCANA_EN[n] ? MAJOR_ARCANA_EN[n].up : card.core_meaning;
+    rev = MAJOR_ARCANA_EN[n] ? MAJOR_ARCANA_EN[n].rev : card.reversed_meaning;
+    category = 'Major Arcana';
+  } else {
+    const s = WAITE_SUIT_EN[key[0]];
+    const rk = WAITE_RANK_EN[key.slice(1)];
+    if (!s || !rk) return card;
+    name = `${rk.r} of ${s.name}`;
+    up = `In ${s.domain}: ${rk.up}.`;
+    rev = `In ${s.domain}, watch out for ${rk.rev}.`;
+    category = s.name;
+  }
+  return Object.assign({}, card, { name, name_en: '', category, core_meaning: up, reversed_meaning: rev, details: null });
+}
+
+// 個性＆靈魂牌：關鍵字、外在個性、靈魂課題
+const PS_MAJOR_TEXT_EN = {
+  0: { keyword: 'Free adventure', personality: 'Innocent and open, unbound by frameworks; you love to set off on a whim and embrace the unknown.', soul: 'Learn to trust the flow of life and take each step bravely with a beginner’s heart.' },
+  1: { keyword: 'Creating and manifesting', personality: 'Clever, nimble and expressive; good at pulling resources together to turn ideas into reality.', soul: 'Learn to focus your will and use your gifts for meaningful creation.' },
+  2: { keyword: 'Intuitive wisdom', personality: 'Quiet, perceptive and observant, with a rich inner world; you don’t take sides easily.', soul: 'Learn to trust your intuition and inner voice, and find answers in stillness.' },
+  3: { keyword: 'Abundance and nurture', personality: 'Warm, accepting and with a sense of beauty; you enjoy life and love caring for others.', soul: 'Learn to nourish and care for yourself as well as others.' },
+  4: { keyword: 'Order and responsibility', personality: 'Practical, steady and principled; good at building structure and taking responsibility.', soul: 'Learn to protect others with steady strength rather than trading control for security.' },
+  5: { keyword: 'Tradition and belief', personality: 'You value rules and values, love to learn and are suited to teaching others.', soul: 'Learn to find beliefs of your own and inspire those around you with wisdom.' },
+  6: { keyword: 'Relationship choices', personality: 'Affectionate and longing for a true match; you often choose between relationships and values.', soul: 'Learn to choose by your heart and stay whole within love.' },
+  7: { keyword: 'Willpower moving forward', personality: 'Clear goals and strong drive; you push on even against resistance.', soul: 'Learn to master inner conflict so will and feeling move forward together.' },
+  8: { keyword: 'Gentle strength', personality: 'Soft outside and strong inside, patient, able to defuse conflict gently.', soul: 'Learn to face inner fears and instincts with compassion and courage.' },
+  9: { keyword: 'Looking within for truth', personality: 'You like solitude and thinking and seek the truth, with the air of a sage.', soul: 'Learn to find your inner lamp in solitude and be willing to light the way for others.' },
+  10: { keyword: 'Riding the turns', personality: 'Many ups, downs and turning points; adaptable, and you often meet key opportunities.', soul: 'Learn to accept the cycles of change and see a bigger plan as the wheel turns.' },
+  11: { keyword: 'Balance and fairness', personality: 'Rational, objective and fair-minded; you weigh things carefully before deciding.', soul: 'Learn to take responsibility for your choices and find balance in cause and effect.' },
+  12: { keyword: 'Seeing from another side', personality: 'Willing to wait and give; you often see things from a different angle.', soul: 'Learn to surrender and let go, gaining a new view in the pause.' },
+  13: { keyword: 'Transformation and rebirth', personality: 'You have been through many endings and new starts and are very resilient.', soul: 'Learn to clear out and bravely say goodbye to old patterns to welcome new life.' },
+  14: { keyword: 'Harmony and blending', personality: 'A good coordinator with a steady pace, able to find the middle way between opposites.', soul: 'Learn to integrate the different sides of yourself and balance body and mind.' },
+  15: { keyword: 'Awareness of desire', personality: 'Charismatic and ambitious, with strong desires for material and emotional things.', soul: 'Learn to see the attachments that bind you and regain freedom from dependence.' },
+  16: { keyword: 'Breakthrough and rebuilding', personality: 'Direct and willing to shatter illusions; your life often has sudden turns.', soul: 'Learn to rebuild a truer, firmer foundation after upheaval.' },
+  17: { keyword: 'Hope and healing', personality: 'Idealistic, gentle and optimistic; you bring others hope and inspiration.', soul: 'Learn to keep believing after loss and become a healing light for others.' },
+  18: { keyword: 'Unconscious intuition', personality: 'Very sensitive and imaginative, with noticeable emotional ups and downs.', soul: 'Learn to pass through inner fog and unease and trust your feelings.' },
+  19: { keyword: 'Light and joy', personality: 'Cheerful, warm, confident and lively, with a natural infectious energy.', soul: 'Learn to let your true self shine while warming those around you.' },
+  20: { keyword: 'Awakening call', personality: 'A sense of mission; you often make major decisions at key moments.', soul: 'Learn to answer your inner call, forgive the past and move into a new stage.' },
+  21: { keyword: 'Wholeness and integration', personality: 'Broad-minded and seeking completeness; good at seeing things through to the end.', soul: 'Learn to integrate your life experience and cross the threshold to a higher level.' }
+};
+const PS_ROLE_EN = { '個性牌': 'Personality card', '靈魂牌': 'Soul card', '隱藏牌': 'Hidden card', '個性牌＝靈魂牌': 'Personality = Soul card' };
+function psRoleLabel(role) { return L(role, PS_ROLE_EN[role] || role); }
+function psText(num) { return LANG === 'en' ? PS_MAJOR_TEXT_EN[num] : PS_MAJOR_TEXT[num]; }
+
+// 牌義整理（工作篇／感情篇）的標籤
+const CARD_SIGNAL_LABEL_EN = {
+  '加薪': 'Raise', '升職': 'Promotion', '意外之財': 'Windfall', '小人': 'Someone working against you', '貴人': 'Helpful person',
+  '出差': 'Business trip', '出國': 'Going abroad', '離職／轉職': 'Leaving / changing jobs', '失業': 'Losing your job',
+  '減薪、破財': 'Pay cut / losing money', '有新工作': 'New job', '突然倒閉／被資遣': 'Sudden closure / being laid off', '欺騙': 'Deception',
+  '新戀情': 'New romance', '特殊愛': 'Special love', '曖昧': 'Flirting / undefined', '地下情': 'Secret affair', '結婚': 'Marriage',
+  '懷孕': 'Pregnancy', '離婚': 'Divorce', '分手': 'Break-up', '三角戀': 'Love triangle', '一夜情': 'One-night stand', '欺騙感情': 'Deception in love'
+};
+const CARD_SIGNAL_NOTE_EN = { '性': 'sexual', '精神、柏拉圖之愛': 'spiritual, platonic love', '用情深': 'deep feelings', '心靈': 'of the heart' };
+const COURT_LOVE_MEANING_EN = { S: 'only thinking about it, no action yet', W: 'taking action', C: 'wants a relationship', P: 'practical considerations' };
+const SUIT_LABEL_EN = { S: 'Swords', W: 'Wands', C: 'Cups', P: 'Pentacles' };
+
 // 6 副牌卡擴充架構設定（目前啟用 osho_zen 與 waite，其餘預留擴充）
 // =========================================================================
 // 【v3.6.5 守護天使指引卡】44 張（Daily Guidance from Your Angels）
@@ -2513,6 +2631,63 @@ const ANGEL_DECK = ANGEL_RAW.map(([name, en, msg, tip, work, love, health, study
   details: { tip, work, love, health, study }
 }));
 
+// =========================================================================
+// 【👼 守護天使卡：英文版（v3.9.1）】順序和 ANGEL_RAW 相同
+// 每張：[天使訊息, 課堂補充, 工作, 感情, 健康, 學業]；牌名用 ANGEL_RAW 第 2 欄的英文名
+// 文字是把中文版的濃縮改寫再翻成英文，不是卡片原文
+// =========================================================================
+const ANGEL_EN = [
+  ['See yourself and others with love and acceptance, and relationships will heal. When you feel like criticizing, send a blessing instead.', 'Don’t try to control or change others; let go of forcing things and you will get what you want (or better) more peacefully', 'Accept whatever is happening at work, and hand the difficulties over to the angels.', 'Accept your love life as it is now, or accept the other person as they really are.', 'Accept your body as it is now; if you are ill, accept your current treatment.', 'Accept where you are in your studies; even if your grades aren’t ideal, learn to accept it and ask the angels for help.'],
+  ['The angels respect your free will, so they need you to ask. Ideas, courage, money or health — big or small, you can ask them for help with anything.', 'Ask for support instead of complaining; you can also ask people around you, delegate, or hire help', 'Ask the angels to help with everything at work.', 'Ask the angels to help with the difficulties in your love life so things go more smoothly.', 'Ask the angels to help ease whatever is troubling your body.', 'Ask the angels to help with obstacles in your studies so you can improve.'],
+  ['You feel wronged because you haven’t made your needs clear yet. Ask the angels for courage to speak your truth, gently and directly.', 'Face the problem directly; handle conflict with honesty and love; this is a chance for spiritual growth', 'Decide how you want to handle your work — or whether to change jobs.', 'Decide what is best to do about this relationship.', 'Decide to take good care of your body, or to see a doctor and focus on treatment.', 'Decide to study properly and focus on your coursework or exams.'],
+  ['The angels gently remind you that you are avoiding your true feelings. Being honest may mean change, but it is the healthiest path.', 'Trust your own feelings even if others disagree; don’t hand your power to someone else', 'Be honest about the problems at work, and the angels will help you.', 'Be honest about the problems in your relationship, and the angels will help you improve things.', 'Be honest about your health problems, and the angels will help you get well.', 'Be honest about the problems in your studies, and the angels will help you improve.'],
+  ['The difficulty in front of you is actually part of the answer to your prayers; what you lost will be replaced by something better. There is no need to fear the future.', 'When one door closes another opens; let go of controlling the outcome and choose trust', 'The angels are bringing a hidden blessing in every situation at work.', 'The angels are bringing a hidden blessing in every situation in your love life.', 'The angels are bringing a hidden blessing in every health situation.', 'The angels are bringing a hidden blessing in every situation in your studies.'],
+  ['Your heart has changed, and your life is turning in a better direction. The angels will protect and guide you through this transition.', 'A new phase and new plans are taking shape; it may also relate to pregnancy, birth or adoption', 'You can change jobs, move to another department, or do a different kind of work.', 'You can change partners, or change the way you communicate with each other.', 'You can see a different doctor, or move to a new, healthier lifestyle.', 'You can change majors or schools, or try a new way of studying.'],
+  ['This is about children: perhaps your own child, wanting a child, or your own inner child — all of them need love and companionship.', 'Your life purpose may involve helping children; be simple like a child and look after your inner child', 'Work involving children suits you.', 'You are like a child in love: innocent, or not yet mature.', 'Look after your inner child; if there is a health issue, it may be linked to childhood hurts.', 'Fields related to children, such as early childhood education, suit you.'],
+  ['Your body and mind have become more sensitive. The angels ask you to cut down on caffeine, alcohol, sugar and other stimulants, and to clear the energy of your body and home.', 'You can ask Archangel Raphael to help release cravings and Archangel Michael to clear low energy; step away from harmful relationships', 'Clear your workplace and the negative energy work brings.', 'Clear the negative energy you bring to each other in the relationship.', 'Clear your surroundings to keep the energy good, or cleanse your body with some detox methods.', 'Clear your study space and any negative energy from classmates.'],
+  ['Your soul needs a creative outlet — writing, music, crafts or painting are all fine. What matters is letting your inner artist play freely.', 'Start the meaningful project you keep putting off, or take a creative class', 'Take a creative class outside work, or start some new creative projects at work.', 'Take a creative class together to deepen your connection.', 'Do something creative or some exercise to keep body and mind balanced and happy.', 'Join a club you love or take a creative class to boost your motivation to learn.'],
+  ['The angels see your longing for love. First awaken your own love of life, and you will naturally attract and experience more romance.', 'Bring more romance and beauty into daily life; give heartbreak to the angels; decide clearly what you want in love', 'Do work that you love.', 'Love yourself first and wait for new love. If you are with someone, Cupid has already embraced you both — love each other well.', 'Love yourself and take care of your health.', 'Your mind is all on romance, not on studying.'],
+  ['Daydreaming helps you receive inspiration. Relax, don’t force anything, and write down the ideas that come.', 'Welcome new opportunities and let yourself dream big; brainstorm alone or with others', 'Imagine your work going as successfully and smoothly as you hope.', 'Imagine you have already met the right person for you.', 'Imagine yourself healthy and well.', 'Imagine yourself doing well in your studies and passing everything.'],
+  ['You will benefit from energy healing such as Reiki or qigong, and your life purpose may involve energy work.', 'You are very sensitive to energy, so clear yourself and your home often; picture white or violet light protecting you', 'Work involving energy suits you.', 'Clear the negative energy between you so you can be together with good energy.', 'You are sensitive and need to clear negative energy from your body to stay healthy.', 'You can take energy-related classes to build a second skill.'],
+  ['Working for yourself suits you well. You have the ideas, the drive and the discipline; all that is left is to drop your self-doubt.', 'Your instinct to start a business is right; you can begin in your spare time and gradually move away from your current job', 'Starting your own business suits you.', 'You don’t need to spend time on romance right now; put more time into your own career.', 'Throw yourself into your new venture, and your health will be good too.', 'What you are studying now is preparation for starting your own business in the future.'],
+  ['This question is about family: a family relationship may need healing, or you may need more time together as a family.', 'A new family member may arrive; friends can be like family; forgive family members (and yourself) to break old patterns', 'You may work in a family business.', 'You want to marry and start a family.', 'Poor health may be influenced by someone in the family, or may be hereditary.', 'You are studying a subject your parents asked you to, or one that prepares you to take over the family business.'],
+  ['Don’t worry about income or what others think; focus on how you can contribute. Use your gifts to serve others, and your needs will be met.', 'Give money worries to the angels; follow your inner guidance; when you feel anxious, focus on service', 'Focus on your current job and work hard.', 'Focus on one relationship and nurture it well.', 'Focus on treating your illness, or on taking good care of your body.', 'Focus on your studies without distraction.'],
+  ['You have been indoors too long; your body and soul need fresh air. Open a window, go outside and get close to nature.', 'Exercise outdoors, get some sun, spend time near trees; also bring fresh air into stale situations or relationships', 'Put work aside for a while and go for a walk outside to refresh your energy.', 'Go outside with your partner to bring you closer. If you are single, go relax in nature on your own.', 'Exercise outdoors or breathe fresh air in nature to feel better physically.', 'Put your studies aside for a while, get some fresh air, then come back to your books.'],
+  ['Giving and receiving are out of balance. Give too much and you feel used; receive too much and you feel guilty — try to return to balance.', 'A relationship needs both giving and receiving; this may relate to the balance of masculine and feminine energy', 'Find a balance between giving and receiving at work, and work will go smoothly.', 'Keep giving and receiving in balance, and your relationship will last.', 'Relax and balance body and mind to stay healthy.', 'Study hard and review regularly, and your studies will improve.'],
+  ['Your prayers have been heard. Keep going on your current path, and the outcome will be good.', 'Don’t hesitate — now is the right time; your idea is divinely inspired', 'Go ahead with what you want to do at work; it will turn out well.', 'If you want to confess your feelings or pursue someone, go for it; it will turn out well.', 'Do whatever is good for your health; your body will benefit.', 'Whether it is transferring, taking a break, changing majors or applying for graduate school, do what you feel is best for you; it will turn out well.'],
+  ['Your attention has drifted too high and lost touch with the earth. Walk barefoot on the ground and eat root vegetables to ground yourself.', 'Spend time gardening; adjust your diet and habits; be practical in what you say and do', 'Keep your feet on the ground at work and do things responsibly.', 'Look at your relationship practically.', 'Adjust your diet, eat more food from the earth, and walk barefoot to ground yourself.', 'Study step by step and with care, and you will see results.'],
+  ['You can do it! You already have everything you need to complete this; even if you don’t yet know how, you will be guided along the way.', 'Live in the present and focus on one step at a time; give your worries to the angels', 'Have confidence in your work.', 'Have confidence in your relationship, and trust the other person.', 'Have confidence in your health.', 'Have confidence in your studies.'],
+  ['The answer is in your heart. The more you open it, the more love, joy and peace you will feel.', 'Picture pink light around your heart chakra or wear rose quartz; look after your heart health too; have heartfelt conversations', 'Ask your heart what kind of work you want and how you want to perform.', 'Ask your heart what kind of relationship and partner you want.', 'Watch your cardiovascular health.', 'Ask your heart what standard you want to reach in your studies, or whether to keep studying.'],
+  ['Everyone in this situation is innocent at heart. Let go of guilt and judgment, and see the goodness in each other.', 'Consider other people’s views; forgive yourself and let go of regrets; arguments may come from misunderstandings', 'Keep your original intention at work; if you are unhappy with people or things there, release the negative feelings and hand them to the angels.', 'Keep the innocent heart you had when you first fell in love.', 'Return to your innocent, original heart, and your body will be healthy too.', 'Keep the heart you had when you began learning, and don’t give up when you hit setbacks.'],
+  ['Joy is the highest-frequency energy. Your power comes from focusing on joy, and it will attract the future you want.', 'Choose the option that brings the most joy; imagine the happy feeling of your wish already coming true', 'Stay joyful at work and things will go smoothly.', 'Bring a joyful heart to any relationship.', 'Stay joyful and your body will be well too.', 'Learn with a joyful heart and you will learn better.'],
+  ['Thoughts attract things like themselves. Complaining and worrying only bring more problems; picture the situation already resolved every day.', 'Think about what you desire, not what you fear; as your energy rises, you will naturally move away from low-energy relationships and situations', 'Good things you imagine at work will happen, such as a promotion or a raise.', 'Picture your love life going well, and it will improve.', 'Picture yourself healthy, and you will be safe and well.', 'Picture good grades and getting into a good school, and your dreams will come true.'],
+  ['Baggage from the past is keeping you stuck and repeating the same patterns. Keep the lessons you learned and let the rest go.', 'Forgive those who hurt you, and forgive yourself; the worst is over', 'Let go of past setbacks and frustrations at work.', 'Let go of past relationships and lingering attachments.', 'Let go of all past knots, and your health will be fine.', 'Let go of past setbacks and pressure in your studies.'],
+  ['There is no need to struggle to find your life purpose. Focus on bringing happiness to yourself and others, and follow your talents and passions.', 'Give money or career worries to the angels; you are already on the path of your life purpose', 'Your current work is connected to your life purpose.', 'Put romance aside for now and focus on your life purpose.', 'Focus on your life purpose, and your health will improve.', 'What you are studying now is connected to your life purpose.'],
+  ['The angels have something to tell you — talk less and listen more. Quiet your mind and trust that your prayers have been heard.', 'Avoid noisy places and turn off the TV; your hearing is becoming more sensitive', 'Get quiet and listen to what you really want from your work.', 'Listen to what your inner self thinks about love.', 'Listen to your inner self about how to take care of your body.', 'Listen to your inner self about how to study well.'],
+  ['A new partner has arrived (or is about to) in answer to your prayers, perhaps in work, friendship or love.', 'It may be a soulmate; let others help you and consult experts; a new pet may also appear', 'A new manager or colleague may join your workplace soon.', 'The person you met recently is a soulmate.', 'Someone may soon recommend a good doctor or a good way to stay healthy.', 'You will soon meet new classmates and friends.'],
+  ['The feathers, coins, butterflies and other signs you keep seeing are real; the angels are using them to tell you they are near.', 'A loved one who has passed is saying “I love you”; follow the signs — they confirm you are on the right path', 'Pay attention to everything happening at work.', 'Pay attention to how your love life is going.', 'Pay attention to your health.', 'Pay attention to how your studies are going.'],
+  ['You have a special connection with the ocean. Spend some time by the sea; it will heal and inspire you.', 'Take sea-salt baths and drink plenty of water; you could also learn diving, rowing or other water activities', 'Take a break from work, drink more water, or take a day off to go to the beach.', 'Go for a walk by the sea to ease your mind; it will help your relationship.', 'Go to the beach or take a holiday to relax your body, or drink more water.', 'Put your studies aside for a while, go to the beach and relax, then come back and study more effectively.'],
+  ['You are tired of repeating negative patterns. Release old resentment through forgiveness; forgiving doesn’t mean approving of what someone did.', 'Don’t blame yourself or others; once you let go of anger, new solutions will appear', 'If you resent a manager or colleague, first forgive your own mistakes and hand the rest to the angels.', 'If you resent your partner, give them a chance and forgive them.', 'If you have long held resentment toward people or things, learn to forgive, or it will affect your health.', 'If you had setbacks or did badly in an exam, forgive yourself and give yourself another chance to improve.'],
+  ['The door of opportunity is open. Now is the time to act on your inspiration — don’t delay any longer.', 'Take action and decide now; past obstacles were only because the time wasn’t right', 'If you want to change jobs, now is the perfect time; any change at work is well timed.', 'If there is a new relationship, now is the perfect time — make the most of it.', 'Now is a good time to look after your body.', 'Any decision you make about your studies now is well timed; go ahead bravely.'],
+  ['You have been working and worrying too hard lately. It is time to put work down and play; playing will bring you back with more energy.', 'Give your guilt about playing to the angels; choose activities that are simply fun, with no winning or losing', 'Work with a playful spirit, or put work aside and have some fun.', 'Approach love playfully without asking for a future; the other person may only be in it for fun.', 'Go and have fun with an open heart; your body will be better for it.', 'Put your studies down, go have fun, then come back to your books.'],
+  ['You are entering a better phase of your relationship, like walking out of a forest into sunlight; just hold on a little longer.', 'Trust your feelings about this relationship; it will change for the better (or end in a healthy way)', 'Relationships with people at work will improve.', 'Your relationship will keep getting better.', 'Health issues may come from lessons in your relationships.', 'Your relationships with classmates are slowly improving too.'],
+  ['You have been trying to solve this on your own; let go and surrender first. Surrender isn’t giving up — it is no longer struggling, and trusting a higher wisdom.', 'Don’t worry about how your prayers will be answered; let go of control and avoid power struggles in relationships', 'Hand all your work problems to God or the angels.', 'Hand every problem or worry in your love life to the angels.', 'For any health problem, see a doctor, and hand everything else to the angels.', 'Hand all your study problems to the angels.'],
+  ['You have been giving so much lately — it is time to reward yourself and treat yourself well in a meaningful way.', 'Take a day off today and indulge yourself once; appreciate everything you have done', 'You have worked hard or done well lately; give yourself a reward.', 'You have given a lot in love lately; now treat yourself well.', 'You have been looking after your body well with exercise and good food.', 'Your grades have been good lately; give yourself a treat.'],
+  ['Look past surface mistakes and misunderstandings and see only the love in each person’s heart, and the situation will heal in unexpected ways.', 'See the angel inside others; give anger, hurt and judgment to the angels', 'Look at your work, your boss and your colleagues with loving eyes.', 'Look at the one you love with loving eyes.', 'Look at your body with loving eyes and love yourself.', 'Look at your studies, teachers and classmates with loving eyes.'],
+  ['Your prayers about money have been heard. Give your money worries to the angels, follow your intuition, and your finances will improve.', 'Finding coins is a message from the angels; unexpected money may come; abundance also includes time and opportunities', 'A good job opportunity or a raise may come soon.', 'You may approach love with new ideas, or meet a new, well-off partner.', 'Inner abundance brings good health.', 'Study well now, and you will find a well-paid job in the future.'],
+  ['You are making steady progress. Don’t push yourself to compare with others; look at how far you have already come.', 'Even if progress feels slow, you are on the right path; appreciate yourself', 'Your work is developing steadily.', 'Your relationship is developing steadily. If you are single, you may meet someone steady.', 'Your health is fine and everything is stable.', 'Your studies are steadily improving.'],
+  ['There really is nothing to worry about. Worry attracts what you don’t want; hand it over to the angels.', 'The situation is much better than you think, and it will turn out well', 'Work is going well; no need to worry.', 'Your love life is going well; no need to worry.', 'Your health is good; no need to worry.', 'Your studies are going smoothly; no need to worry.'],
+  ['You have known for a while that it is time to leave, but loyalty and fear keep you hesitating. An ending is also a new beginning.', 'A cycle is ending; you can ask Archangel Michael for courage', 'You can change jobs or leave a negative situation at work; ask the angels to handle it.', 'You can leave this relationship or leave the heartache behind; give the pain to the angels.', 'Leave behind negative thoughts about illness and hand the rest to the angels.', 'You can change schools or majors, or graduate; hand any study troubles to the angels.'],
+  ['The idea you just received is real and reliable — it is the answer to your prayers, and you can start with confidence.', 'Don’t worry about the details; they will fall into place as you go — go for it', 'The angels will give you reliable guidance on what to do at work.', 'The angels will give you reliable guidance on how to handle your love life.', 'The angels will give you reliable guidance on staying healthy, or which doctor to see if you are ill.', 'The angels will give you reliable guidance on how to study for better results.'],
+  ['Marriage is connected to your question: there may be a wedding soon, or a renewal of the commitment in your current marriage.', 'You may receive an offer in love or work, or meet someone important at a wedding', 'Wedding-related work suits you.', 'You may be planning to marry, or meet someone suitable to marry.', 'Take responsibility for your own health.', 'Studying something wedding-related suits you.'],
+  ['You have been waiting for a sign from outside, but the answer is in your heart: first decide what you truly want, and things will change.', 'Use affirmations and positive visualization; clarify your desires and let go of guilt and fear', 'What do you long for at work? That is the work you really want.', 'What do you long for in love? What kind of relationship do you want?', 'What do you long for in your health? Help your body become healthier.', 'What do you long for in your studies? What learning goals do you want to reach?']
+];
+
+const ANGEL_DECK_EN = ANGEL_RAW.map((row, i) => {
+  const e = ANGEL_EN[i];
+  return Object.assign({}, ANGEL_DECK[i], { name: row[1], name_en: '', core_meaning: e[0], details: { tip: e[1], work: e[2], love: e[3], health: e[4], study: e[5] } });
+});
+
 const ANGEL_TOPICS = [
   { key: 'all', label: '整體' },
   { key: 'work', label: '💼 工作' },
@@ -2521,7 +2696,9 @@ const ANGEL_TOPICS = [
   { key: 'study', label: '📚 學業' }
 ];
 
-const ANGEL_TOPIC_LABEL = { work: '💼 工作', love: '💞 感情', health: '🌿 健康', study: '📚 學業' };
+const ANGEL_TOPIC_LABEL_ZH = { work: '💼 工作', love: '💞 感情', health: '🌿 健康', study: '📚 學業' };
+const ANGEL_TOPIC_LABEL_EN = { work: '💼 Work', love: '💞 Love', health: '🌿 Health', study: '📚 Study' };
+let ANGEL_TOPIC_LABEL = ANGEL_TOPIC_LABEL_ZH;
 
 function currentAngelTopic() {
   return (lastTarotResult && lastTarotResult.angelTopic) || 'all';
@@ -2531,7 +2708,7 @@ function currentAngelTopic() {
 function angelTopicLine(card) {
   const t = currentAngelTopic();
   if (t === 'all' || !card || !card.details || !card.details[t]) return '';
-  return `（${ANGEL_TOPIC_LABEL[t].replace(/^\S+\s/, '')}）${card.details[t]}`;
+  return L(`（${ANGEL_TOPIC_LABEL[t].replace(/^\S+\s/, '')}）${card.details[t]}`, `(${ANGEL_TOPIC_LABEL[t].replace(/^\S+\s/, '')}) ${card.details[t]}`);
 }
 
 const DECK_CONFIGS = [
@@ -2663,12 +2840,36 @@ const DECK_CONFIGS = [
 ];
 
 // =========================================================================
-// 【🌐 牌卡設定英文版（v3.9.0）】只換顯示文字；其他牌組的牌陣在下一批補上
+// 【🌐 牌卡設定英文版（v3.9.0；v3.9.1 補上天使卡、奧修、偉特的牌陣）】只換顯示文字
 // =========================================================================
 const DECK_CONFIGS_EN = {
-  angel: { label: '👼 Guardian Angel Cards', badge: '44 cards・angel guidance', desc: 'Guardian angel guidance cards: messages for work, love, health and study' },
-  osho_zen: { label: '🧘 Osho Zen Tarot', badge: '79 card images・no reversals', desc: 'Focused on present-moment awareness and inner Zen (with work / love / health readings)' },
-  waite: { label: '🃏 Rider-Waite Tarot', badge: '78 card images・upright & reversed', desc: 'The full classic Waite deck from the class notes, with reversals and practical spreads' },
+  angel: {
+    label: '👼 Guardian Angel Cards', badge: '44 cards・angel guidance', desc: 'Guardian angel guidance cards: messages for work, love, health and study',
+    spreads: {
+      angel_1: { name: 'One card (today’s message・what the angels want you to know)', positions: ['Angel message'] },
+      angel_3: { name: 'Three cards (question・advice・outcome)', positions: ['Question', 'Advice', 'Outcome'] }
+    }
+  },
+  osho_zen: {
+    label: '🧘 Osho Zen Tarot', badge: '79 card images・no reversals', desc: 'Focused on present-moment awareness and inner Zen (with work / love / health readings)',
+    spreads: {
+      osho_1: { name: 'Single insight (1 card・today’s awareness)', positions: ['Core insight now'] },
+      osho_4: { name: 'Energy flow (4 cards・situation and flow)', positions: ['Current energy', 'Inner block', 'Awareness advice', 'Direction of flow'] },
+      osho_5_rel: { name: 'Relationship spread (5 cards・with major ratio)', positions: ['My state', 'Their state', 'The relationship now', 'Shared lesson', 'Where it is heading'] },
+      osho_5_prob: { name: 'Problem spread (5 cards・with major ratio)', positions: ['Core of the problem', 'Hidden factor', 'Inner resources', 'Advice for action', 'Possible outcome'] }
+    }
+  },
+  waite: {
+    label: '🃏 Rider-Waite Tarot', badge: '78 card images・upright & reversed', desc: 'The full classic Waite deck from the class notes, with reversals and practical spreads',
+    spreads: {
+      waite_1: { name: 'Single guidance (1 card・today’s luck / a choice)', positions: ['Core guidance'] },
+      waite_3: { name: 'Holy triangle (3 cards・past・present・future｜with major ratio)', positions: ['Past causes', 'Present situation', 'Future trend'] },
+      waite_4: { name: 'Four elements (4 cards・situation・action・obstacle・outcome)', positions: ['Core of the situation', 'Suggested action', 'Hidden obstacle', 'Final outcome'] },
+      waite_7_mirror: { name: 'Mirror spread (7 cards・how you see each other and the relationship)', positions: ['How I see them', 'How they see me', 'How I see the relationship', 'How they see the relationship', 'The future I hope for', 'The future they hope for', 'Advice for the relationship'] },
+      waite_7_choice: { name: 'Two choices (7 cards・state and outcome of A / B)', positions: ['My state', 'State of choice A', 'State of choice B', 'Outcome of choice A', 'Outcome of choice B', 'Other person / environment', 'Overall advice'] },
+      waite_8_prob: { name: 'Probability spread (8 cards・love / reunion / flirting / new job 20%–100%)', positions: ['Core of the question', 'Inner situation', 'Outer situation', 'Actual situation', 'Possible outcome', 'My state', 'Their / the target’s state', 'Advice for action'] }
+    }
+  },
   intuitive: {
     label: '✨ Intuitive Tarot', badge: '78 card images・no reversals',
     desc: 'A tool for growing awareness: see where you are now and trust your intuition (majors use Thoth tarot names)',
@@ -2856,20 +3057,20 @@ function renderCardDetailsHtml(deckId, card) {
   const rows = [];
 
   if (deckId === 'osho_zen') {
-    if (d.work) rows.push(`<div class="osho-dim-row"><strong>💼 工作：</strong>${d.work}</div>`);
-    if (d.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${d.love}</div>`);
-    if (d.health) rows.push(`<div class="osho-dim-row"><strong>🌿 健康：</strong>${d.health}</div>`);
+    if (d.work) rows.push(`<div class="osho-dim-row"><strong>${L('💼 工作：', '💼 Work: ')}</strong>${d.work}</div>`);
+    if (d.love) rows.push(`<div class="osho-dim-row"><strong>${L('💞 感情：', '💞 Love: ')}</strong>${d.love}</div>`);
+    if (d.health) rows.push(`<div class="osho-dim-row"><strong>${L('🌿 健康：', '🌿 Health: ')}</strong>${d.health}</div>`);
   } else if (deckId === 'angel') {
     const t = currentAngelTopic();
     const keys = t === 'all' ? ['work', 'love', 'health', 'study'] : [t];
-    keys.forEach(k => { if (d[k]) rows.push(`<div class="osho-dim-row"><strong>${ANGEL_TOPIC_LABEL[k]}：</strong>${d[k]}</div>`); });
-    if (d.tip) rows.push(`<div class="osho-dim-row"><strong>🪽 課堂補充：</strong>${d.tip}</div>`);
+    keys.forEach(k => { if (d[k]) rows.push(`<div class="osho-dim-row"><strong>${ANGEL_TOPIC_LABEL[k]}${L('：', ': ')}</strong>${d[k]}</div>`); });
+    if (d.tip) rows.push(`<div class="osho-dim-row"><strong>${L('🪽 課堂補充：', '🪽 Class notes: ')}</strong>${d.tip}</div>`);
   } else if (deckId === 'waite') {
-    if (d.astro) rows.push(`<div class="osho-dim-row"><strong>✨ 元素／占星：</strong>${d.astro}</div>`);
-    if (d.home) rows.push(`<div class="osho-dim-row"><strong>🏠 家庭：</strong>${d.home}</div>`);
-    if (d.love) rows.push(`<div class="osho-dim-row"><strong>💞 感情：</strong>${d.love}</div>`);
-    if (d.work) rows.push(`<div class="osho-dim-row"><strong>💼 事業與金錢：</strong>${d.work}</div>`);
-    if (d.advice) rows.push(`<div class="osho-dim-row"><strong>💡 核心提醒：</strong>${d.advice}</div>`);
+    if (d.astro) rows.push(`<div class="osho-dim-row"><strong>${L('✨ 元素／占星：', '✨ Element / astrology: ')}</strong>${d.astro}</div>`);
+    if (d.home) rows.push(`<div class="osho-dim-row"><strong>${L('🏠 家庭：', '🏠 Home: ')}</strong>${d.home}</div>`);
+    if (d.love) rows.push(`<div class="osho-dim-row"><strong>${L('💞 感情：', '💞 Love: ')}</strong>${d.love}</div>`);
+    if (d.work) rows.push(`<div class="osho-dim-row"><strong>${L('💼 事業與金錢：', '💼 Career and money: ')}</strong>${d.work}</div>`);
+    if (d.advice) rows.push(`<div class="osho-dim-row"><strong>${L('💡 核心提醒：', '💡 Key reminder: ')}</strong>${d.advice}</div>`);
   }
 
   return rows.length > 0 ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
@@ -2883,13 +3084,13 @@ function buildMajorRatioBanner(spread, drawn) {
     const pctMap = { 0: 0, 1: 30, 2: 60, 3: 100 };
     const pct = pctMap[majorCount] ?? 0;
     const insight = majorCount === 0
-      ? '未出現主牌，代表此事目前屬於日常過渡過程，可透過當下心態與行動靈活調整。'
-      : `聖三角主牌影響度達 ${pct}%，代表此事具有重要的階段意義與深層課題。`;
+      ? L('未出現主牌，代表此事目前屬於日常過渡過程，可透過當下心態與行動靈活調整。', 'No major cards: this is an everyday transition for now, and you can adjust flexibly through your attitude and actions.')
+      : L(`聖三角主牌影響度達 ${pct}%，代表此事具有重要的階段意義與深層課題。`, `Major card influence in the holy triangle is ${pct}%: this matters a lot at this stage and carries a deeper lesson.`);
     return {
-      summaryText: `主牌 ${majorCount}/3 張（${pct}% 影響）`,
+      summaryText: L(`主牌 ${majorCount}/3 張（${pct}% 影響）`, `Majors ${majorCount}/3 (${pct}% influence)`),
       html: `
         <div class="major-ratio-banner">
-          <div class="major-ratio-title">✨ 聖三角主牌影響比例：${majorCount} / 3 張（${pct}%）</div>
+          <div class="major-ratio-title">${L(`✨ 聖三角主牌影響比例：${majorCount} / 3 張（${pct}%）`, `✨ Holy triangle major influence: ${majorCount} / 3 (${pct}%)`)}</div>
           <div style="color:#dce1f0;">${insight}</div>
         </div>
       `
@@ -2901,13 +3102,13 @@ function buildMajorRatioBanner(spread, drawn) {
     const majorCount = coreFive.filter(d => Boolean(d.card.is_major)).length;
     const pct = majorCount * 20;
     const insight = majorCount === 0
-      ? '前 5 張核心位置未出現主牌（0%），代表目前緣分或機會尚未成熟，建議先觀望並參考第 8 張建議牌調整方向。'
-      : `前 5 張核心位置出現 ${majorCount} 張主牌，對應成功／發展機率約 ${pct}%（可搭配第 6～8 張雙方狀態與行動建議綜合解讀）。`;
+      ? L('前 5 張核心位置未出現主牌（0%），代表目前緣分或機會尚未成熟，建議先觀望並參考第 8 張建議牌調整方向。', 'No major cards in the 5 core positions (0%): the connection or opportunity isn’t ripe yet. Wait and see, and use card 8’s advice to adjust your direction.')
+      : L(`前 5 張核心位置出現 ${majorCount} 張主牌，對應成功／發展機率約 ${pct}%（可搭配第 6～8 張雙方狀態與行動建議綜合解讀）。`, `${majorCount} major card${majorCount > 1 ? 's' : ''} in the 5 core positions: a chance of success / development of about ${pct}% (read together with cards 6–8 for both sides and advice).`);
     return {
-      summaryText: `核心 5 張主牌 ${majorCount}/5（約 ${pct}% 機率）`,
+      summaryText: L(`核心 5 張主牌 ${majorCount}/5（約 ${pct}% 機率）`, `Core majors ${majorCount}/5 (about ${pct}%)`),
       html: `
         <div class="major-ratio-banner">
-          <div class="major-ratio-title">🎯 機率測算（1～5 號位主牌比例）：${majorCount} / 5 張（${pct}%）</div>
+          <div class="major-ratio-title">${L(`🎯 機率測算（1～5 號位主牌比例）：${majorCount} / 5 張（${pct}%）`, `🎯 Probability (majors in positions 1–5): ${majorCount} / 5 (${pct}%)`)}</div>
           <div style="color:#dce1f0;">${insight}</div>
         </div>
       `
@@ -2916,15 +3117,15 @@ function buildMajorRatioBanner(spread, drawn) {
 
   if (spread.ratioMode === 'highlight') {
     const majorItems = drawn.filter(d => Boolean(d.card.is_major));
-    const posNames = majorItems.map(d => `「${d.position}」`).join('、');
+    const posNames = majorItems.map(d => L(`「${d.position}」`, `“${d.position}”`)).join(L('、', ', '));
     const insight = majorItems.length === 0
-      ? '主牌未出現在任何位置上，代表目前只是階段性的過渡過程，尚未定局。'
-      : `主牌落在 ${posNames}，代表這些位置對整件事的影響力最重，請優先聚焦解讀。`;
+      ? L('主牌未出現在任何位置上，代表目前只是階段性的過渡過程，尚未定局。', 'No major cards in any position: this is just a transitional phase and nothing is settled yet.')
+      : L(`主牌落在 ${posNames}，代表這些位置對整件事的影響力最重，請優先聚焦解讀。`, `Major cards fall in ${posNames}: these positions carry the most weight, so read them first.`);
     return {
-      summaryText: majorItems.length > 0 ? `主牌重點：${posNames}` : '無主牌（過渡過程）',
+      summaryText: majorItems.length > 0 ? L(`主牌重點：${posNames}`, `Key majors: ${posNames}`) : L('無主牌（過渡過程）', 'No majors (transition)'),
       html: `
         <div class="major-ratio-banner">
-          <div class="major-ratio-title">✨ 主牌影響位置檢視（共 ${majorItems.length} 張主牌）</div>
+          <div class="major-ratio-title">${L(`✨ 主牌影響位置檢視（共 ${majorItems.length} 張主牌）`, `✨ Where the major cards fall (${majorItems.length} major${majorItems.length === 1 ? '' : 's'})`)}</div>
           <div style="color:#dce1f0;">${insight}</div>
         </div>
       `
@@ -2937,17 +3138,17 @@ function buildMajorRatioBanner(spread, drawn) {
   const pct = Math.round((majorCount / total) * 100);
   let insight = '';
   if (pct >= 60) {
-    insight = '主牌比例偏高（≥ 60%），代表此事牽動深層靈魂課題、重大轉折或命運級的覺察，建議放慢腳步深度看待。';
+    insight = L('主牌比例偏高（≥ 60%），代表此事牽動深層靈魂課題、重大轉折或命運級的覺察，建議放慢腳步深度看待。', 'A high share of major cards (≥ 60%): this touches deep soul lessons, a major turning point or fateful awareness. Slow down and look at it deeply.');
   } else if (pct >= 40) {
-    insight = '主牌與副牌能量交織，既有內在核心課題的推動，也包含當下日常行動可調整的空間。';
+    insight = L('主牌與副牌能量交織，既有內在核心課題的推動，也包含當下日常行動可調整的空間。', 'Major and minor energies are interwoven: a core inner lesson is pushing, but there is also room to adjust through everyday actions.');
   } else {
-    insight = '以副牌日常能量為主，重點在於當下的心境轉換、具體溝通與務實行動調整。';
+    insight = L('以副牌日常能量為主，重點在於當下的心境轉換、具體溝通與務實行動調整。', 'Mostly everyday minor-card energy: focus on shifting your mindset, concrete communication and practical adjustments.');
   }
   return {
-    summaryText: `主牌 ${majorCount}/${total} 張（${pct}%）`,
+    summaryText: L(`主牌 ${majorCount}/${total} 張（${pct}%）`, `Majors ${majorCount}/${total} (${pct}%)`),
     html: `
       <div class="major-ratio-banner">
-        <div class="major-ratio-title">✨ 主牌影響比例：${majorCount} / ${total} 張（${pct}%）</div>
+        <div class="major-ratio-title">${L(`✨ 主牌影響比例：${majorCount} / ${total} 張（${pct}%）`, `✨ Major card influence: ${majorCount} / ${total} (${pct}%)`)}</div>
         <div style="color:#dce1f0;">${insight}</div>
       </div>
     `
@@ -3025,7 +3226,7 @@ async function drawTarotCards() {
   const btn = document.getElementById('drawTarotBtn');
 
   btn.disabled = true;
-  btn.textContent = '洗牌並讀取牌庫中...';
+  btn.textContent = L('洗牌並讀取牌庫中...', 'Shuffling and loading the deck...');
 
   try {
     const cards = await fetchDeckCards(cfg.id);
@@ -3072,9 +3273,28 @@ async function drawTarotCards() {
       } catch (e) {}
     }
 
-    const ratioInfo = buildMajorRatioBanner(spread, drawn);
     const angelTopicEl = document.getElementById('angelTopic');
     const angelTopic = cfg.id === 'angel' && angelTopicEl ? angelTopicEl.value : 'all';
+    // v3.9.1：記下原始（中文）牌與位置編號，切換語言時可以用同樣的牌重畫
+    const rawDrawn = drawn.map((d, i) => ({ posIdx: i, card: d.card, isReversed: d.isReversed }));
+    renderStandardTarotResult(cfg, spread, rawDrawn, question, angelTopic);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = L('洗牌並抽出牌卡', 'Shuffle and draw');
+  }
+}
+
+// 把牌換成目前語言的版本（天使卡、偉特有英文；奧修的牌義在 Supabase，之後補）
+function localizeTarotCard(deckId, card) {
+  if (LANG !== 'en' || !card) return card;
+  if (deckId === 'angel' && card.card_id >= 1 && ANGEL_DECK_EN[card.card_id - 1]) return ANGEL_DECK_EN[card.card_id - 1];
+  if (deckId === 'waite') return waiteCardEn(card);
+  return card;
+}
+
+function renderStandardTarotResult(cfg, spread, rawDrawn, question, angelTopic) {
+    const drawn = rawDrawn.map(d => ({ position: spread.positions[d.posIdx], card: localizeTarotCard(cfg.id, d.card), isReversed: d.isReversed }));
+    const ratioInfo = buildMajorRatioBanner(spread, drawn);
     const angelTopicName = angelTopic !== 'all' ? `・${ANGEL_TOPIC_LABEL[angelTopic].replace(/^\S+\s/, '')}` : '';
 
     lastTarotResult = {
@@ -3086,7 +3306,8 @@ async function drawTarotCards() {
       spreadName: spread.name + angelTopicName,
       question,
       majorRatioText: ratioInfo ? ratioInfo.summaryText : '',
-      drawn
+      drawn,
+      rawDrawn
     };
 
     document.getElementById('tarotGrid').innerHTML = drawn.map((item, idx) => {
@@ -3095,7 +3316,7 @@ async function drawTarotCards() {
       if (cfg.allowReversed) {
         pillHtml = `<div class="tarot-orient">${item.isReversed ? L('逆位', 'Reversed') : L('正位', 'Upright')}${isMajor ? L('・主牌', '・Major') : ''}</div>`;
       } else if (isMajor) {
-        pillHtml = `<div class="tarot-orient major-pill">✦ 主牌</div>`;
+        pillHtml = `<div class="tarot-orient major-pill">${L('✦ 主牌', '✦ Major')}</div>`;
       } else if (item.card.category) {
         pillHtml = `<div class="tarot-orient">${item.card.category}</div>`;
       }
@@ -3107,7 +3328,7 @@ async function drawTarotCards() {
           <div class="tarot-title">${item.card.name}</div>
           ${item.card.name_en ? `<div class="tarot-subtitle">${item.card.name_en}</div>` : ''}
           ${pillHtml}
-          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">🔍 點擊放大</div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">${L('🔍 點擊放大', '🔍 Tap to enlarge')}</div>
         </div>
       `;
     }).join('');
@@ -3124,10 +3345,6 @@ async function drawTarotCards() {
     }
 
     document.getElementById('tarotResultBox').classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '洗牌並抽出牌卡';
-  }
 }
 
 // =========================================================================
@@ -3212,29 +3429,32 @@ function cardSignals(card, isReversed) {
   return out;
 }
 
+function sigLabel(label) { return L(label, CARD_SIGNAL_LABEL_EN[label] || label); }
+
 function cardSignalsHtml(card, isReversed, allowReversed) {
   const key = cardSignalKey(card);
   if (!key) return '';
   const fmt = list => list.length
-    ? list.map(x => `<span class="signal-chip">${x.icon} ${x.label}${x.note ? `（${x.note}）` : ''}</span>`).join('')
-    : '<span class="signal-none">沒有特別代表的事</span>';
+    ? list.map(x => `<span class="signal-chip">${x.icon} ${sigLabel(x.label)}${x.note ? L(`（${x.note}）`, ` (${CARD_SIGNAL_NOTE_EN[x.note] || x.note})`) : ''}</span>`).join('')
+    : `<span class="signal-none">${L('沒有特別代表的事', 'Nothing in particular')}</span>`;
   const cur = cardSignals(card, isReversed);
-  const orient = allowReversed ? (isReversed ? '逆位' : '正位') : '';
+  const orient = allowReversed ? (isReversed ? L('逆位', 'reversed') : L('正位', 'upright')) : '';
   const isCourt = /^[WCSP][PNQK]$/.test(key);
   // 表上沒有列到這張牌（這個方向）時，整個牌義整理區塊都不顯示
   if (!cur.work.length && !cur.love.length && !isCourt) return '';
   const rows = [];
-  if (cur.work.length) rows.push(`<div class="osho-dim-row"><strong>💼 工作篇${orient ? `（${orient}）` : ''}：</strong>${fmt(cur.work)}</div>`);
-  if (cur.love.length) rows.push(`<div class="osho-dim-row"><strong>💞 感情篇${orient ? `（${orient}）` : ''}：</strong>${fmt(cur.love)}</div>`);
+  const oTag = orient ? L(`（${orient}）`, ` (${orient})`) : '';
+  if (cur.work.length) rows.push(`<div class="osho-dim-row"><strong>${L('💼 工作篇', '💼 Work')}${oTag}${L('：', ': ')}</strong>${fmt(cur.work)}</div>`);
+  if (cur.love.length) rows.push(`<div class="osho-dim-row"><strong>${L('💞 感情篇', '💞 Love')}${oTag}${L('：', ': ')}</strong>${fmt(cur.love)}</div>`);
   if (isCourt) {
-    rows.push(`<div class="osho-dim-row"><strong>👤 人物牌（感情）：</strong>${SUIT_LABEL[key[0]]}人物＝${COURT_LOVE_MEANING[key[0]]}</div>`);
+    rows.push(`<div class="osho-dim-row"><strong>${L('👤 人物牌（感情）：', '👤 Court card (love): ')}</strong>${L(`${SUIT_LABEL[key[0]]}人物＝${COURT_LOVE_MEANING[key[0]]}`, `${SUIT_LABEL_EN[key[0]]} court = ${COURT_LOVE_MEANING_EN[key[0]]}`)}</div>`);
   }
   if (allowReversed) {
     const other = cardSignals(card, !isReversed);
-    const otherList = [...other.work.map(x => `${x.icon} ${x.label}`), ...other.love.map(x => `${x.icon} ${x.label}${x.note ? `（${x.note}）` : ''}`)];
-    if (otherList.length) rows.push(`<div class="osho-dim-row signal-other"><strong>${isReversed ? '正位' : '逆位'}時代表：</strong>${otherList.join('、')}</div>`);
+    const otherList = [...other.work.map(x => `${x.icon} ${sigLabel(x.label)}`), ...other.love.map(x => `${x.icon} ${sigLabel(x.label)}${x.note ? L(`（${x.note}）`, ` (${CARD_SIGNAL_NOTE_EN[x.note] || x.note})`) : ''}`)];
+    if (otherList.length) rows.push(`<div class="osho-dim-row signal-other"><strong>${isReversed ? L('正位時代表：', 'When upright: ') : L('逆位時代表：', 'When reversed: ')}</strong>${otherList.join(L('、', ', '))}</div>`);
   }
-  return `<div class="signal-box"><div class="signal-title">📋 牌義整理：這張牌可能代表的事</div>${rows.join('')}</div>`;
+  return `<div class="signal-box"><div class="signal-title">${L('📋 牌義整理：這張牌可能代表的事', '📋 What this card may point to')}</div>${rows.join('')}</div>`;
 }
 
 let lightboxIdx = null;
@@ -3247,8 +3467,8 @@ function tarotReadOrder(r) {
 
 function tarotOrientTag(r, c, isReversed) {
   if (r.allowReversed) return `${isReversed ? L('逆位', 'Reversed') : L('正位', 'Upright')}${c.is_major ? L('・✦ 主牌', '・✦ Major') : ''}`;
-  if (c.is_major) return '✦ 主牌';
-  if (c.is_hard) return '難題牌';
+  if (c.is_major) return L('✦ 主牌', '✦ Major');
+  if (c.is_hard) return L('難題牌', 'Hard card');
   return '';
 }
 
@@ -3440,7 +3660,7 @@ function flexBubble(bodyContents, heroUrl, size) {
 
 function flexSummaryBubble(title, lines) {
   return flexBubble([
-    flexText('✦ 星語占卜 ✦', { size: 'xs', color: FLEX_COLORS.muted }),
+    flexText(L('✦ 星語占卜 ✦', '✦ Star Whispers ✦'), { size: 'xs', color: FLEX_COLORS.muted }),
     flexText(title, { size: 'lg', weight: 'bold', color: FLEX_COLORS.gold }),
     { type: 'separator', margin: 'md', color: '#2a3152' },
     ...lines.map(l => flexText(l, { margin: 'sm' }))
@@ -3489,14 +3709,14 @@ function buildTarotFlex(r) {
 function buildPsFlex(r) {
   const cards = r.cards.map(c => flexCardBubble(
     c.role, `${c.id}・${c.name}`, `✦ ${c.keyword}`,
-    c.role === '靈魂牌' ? c.soul : (c.role === '隱藏牌' ? `人生反覆出現的轉折與循環。${c.soul}` : c.personality),
+    c.roleKey === '靈魂牌' ? c.soul : (c.roleKey === '隱藏牌' ? L(`人生反覆出現的轉折與循環。${c.soul}`, `Recurring turning points and cycles in life. ${c.soul}`) : c.personality),
     c.icon, false,
-    c.role === '個性牌＝靈魂牌' ? [`靈魂課題：${c.soul}`] : []
+    c.roleKey === '個性牌＝靈魂牌' ? [`${L('靈魂課題：', 'Soul lesson: ')}${c.soul}`] : []
   ));
-  const summary = flexSummaryBubble('個性＆靈魂塔羅', [`生日：${r.birthDate}`, `計算：${r.formulaText}`, '👉 往左滑看你的牌']);
+  const summary = flexSummaryBubble(L('個性＆靈魂塔羅', 'Personality & Soul Tarot'), [`${L('生日：', 'Born: ')}${r.birthDate}`, `${L('計算：', 'Calculation: ')}${r.formulaText}`, L('👉 往左滑看你的牌', '👉 Swipe left to see your cards')]);
   return {
     type: 'flex',
-    altText: clipText(`✦ 星語占卜 ✦ 個性＆靈魂塔羅：${r.cards.map(c => c.name).join('、')}`, 300),
+    altText: clipText(L(`✦ 星語占卜 ✦ 個性＆靈魂塔羅：${r.cards.map(c => c.name).join('、')}`, `✦ Star Whispers ✦ Personality & Soul Tarot: ${r.cards.map(c => c.name).join(', ')}`), 300),
     contents: { type: 'carousel', contents: [summary, ...cards] }
   };
 }
@@ -3663,9 +3883,9 @@ async function shareToLine(type, mode) {
       `• ${c.role}：${c.id} ${c.name} — ${c.keyword}`
     ).join('\n');
     text =
-      `【✦ 星語占卜 ✦ 個性＆靈魂塔羅】\n` +
-      `生日：${lastPsResult.birthDate}\n` +
-      `計算：${lastPsResult.formulaText}\n` +
+      L('【✦ 星語占卜 ✦ 個性＆靈魂塔羅】\n', '【✦ Star Whispers ✦ Personality & Soul Tarot】\n') +
+      `${L('生日：', 'Born: ')}${lastPsResult.birthDate}\n` +
+      `${L('計算：', 'Calculation: ')}${lastPsResult.formulaText}\n` +
       lines;
   } else if (type === 'numerology' && lastNumResult) {
     text = numShareText(lastNumResult);
@@ -4572,7 +4792,7 @@ function renderPsChartOptions() {
   const sel = document.getElementById('psChartSelect');
   if (!sel) return;
   const prev = sel.value;
-  sel.innerHTML = `<option value="">— 不帶入，手動輸入 —</option>` +
+  sel.innerHTML = `<option value="">${L('— 不帶入，手動輸入 —', '— Enter manually —')}</option>` +
     savedCharts.map((c, idx) =>
       `<option value="${idx}">${esc(c.profile_name)}（${esc(c.birth_date)}）</option>`
     ).join('');
@@ -4606,19 +4826,19 @@ function computePersonalitySoul(dateStr) {
   // 回傳 [{ role, num }]，num 為大阿爾克那編號 0–21
   if (n === 22) {
     return { steps, base: n, cards: [{ role: '個性牌', num: 0 }, { role: '靈魂牌', num: 4 }],
-             note: '總數 22 對應 0 號愚者，22 再化減為 2 + 2 = 4（皇帝）作為靈魂牌。' };
+             note: L('總數 22 對應 0 號愚者，22 再化減為 2 + 2 = 4（皇帝）作為靈魂牌。', 'A total of 22 corresponds to card 0, The Fool; 22 reduces to 2 + 2 = 4 (The Emperor) as the soul card.') };
   }
   if (n === 19) {
     return { steps, base: n, cards: [{ role: '個性牌', num: 19 }, { role: '隱藏牌', num: 10 }, { role: '靈魂牌', num: 1 }],
-             note: '19 → 1 + 9 = 10 → 1 + 0 = 1，因此會得到三張牌：太陽、命運之輪（隱藏牌）、魔術師。' };
+             note: L('19 → 1 + 9 = 10 → 1 + 0 = 1，因此會得到三張牌：太陽、命運之輪（隱藏牌）、魔術師。', '19 → 1 + 9 = 10 → 1 + 0 = 1, so you get three cards: The Sun, Wheel of Fortune (hidden card) and The Magician.') };
   }
   if (n >= 10) {
     const soul = digitSum(n);
     return { steps, base: n, cards: [{ role: '個性牌', num: n }, { role: '靈魂牌', num: soul }],
-             note: `個性牌為 ${n}，再化減為 ${String(n).split('').join(' + ')} = ${soul} 作為靈魂牌。` };
+             note: L(`個性牌為 ${n}，再化減為 ${String(n).split('').join(' + ')} = ${soul} 作為靈魂牌。`, `Your personality card is ${n}; it reduces to ${String(n).split('').join(' + ')} = ${soul}, your soul card.`) };
   }
   return { steps, base: n, cards: [{ role: '個性牌＝靈魂牌', num: n }],
-           note: `總數為個位數 ${n}，個性牌與靈魂牌是同一張，代表你的外在個性與靈魂課題高度一致。` };
+           note: L(`總數為個位數 ${n}，個性牌與靈魂牌是同一張，代表你的外在個性與靈魂課題高度一致。`, `The total is the single digit ${n}, so your personality and soul cards are the same: your outer personality and soul lesson are closely aligned.`) };
 }
 
 async function calculatePersonalitySoulCards() {
@@ -4641,57 +4861,61 @@ async function calculatePersonalitySoulCards() {
     result.cards.forEach(c => {
       const base = MAJOR_ARCANA[c.num];
       const dbCard = (waiteCards || []).find(w => Boolean(w.is_major) && Number(w.card_id) === c.num);
-      const text = PS_MAJOR_TEXT[c.num];
+      const text = psText(c.num);
+      const en = LANG === 'en';
       psCardsData.push({
-        role: c.role,
+        roleKey: c.role,
+        role: psRoleLabel(c.role),
         id: c.num,
-        name: (dbCard && dbCard.name) || base.name,
-        name_en: (dbCard && dbCard.name_en) || '',
+        name: en ? WAITE_MAJOR_NAMES_EN[c.num] : ((dbCard && dbCard.name) || base.name),
+        name_en: en ? '' : ((dbCard && dbCard.name_en) || ''),
         icon: (dbCard && dbCard.icon) || base.icon,
         keyword: text.keyword,
         personality: text.personality,
         soul: text.soul,
-        core: (dbCard && dbCard.core_meaning) || base.up,
-        details: dbCard ? dbCard.details : null
+        core: en ? MAJOR_ARCANA_EN[c.num].up : ((dbCard && dbCard.core_meaning) || base.up),
+        details: en ? null : (dbCard ? dbCard.details : null)
       });
     });
 
     lastPsResult = {
       birthDate: dateStr,
       formulaText: result.steps.join(' → '),
-      cards: psCardsData.map(c => ({ role: c.role, id: c.id, name: c.name, keyword: c.keyword, icon: c.icon, personality: c.personality, soul: c.soul }))
+      cards: psCardsData.map(c => ({ roleKey: c.roleKey, role: c.role, id: c.id, name: c.name, keyword: c.keyword, icon: c.icon, personality: c.personality, soul: c.soul }))
     };
 
     document.getElementById('psFormulaBox').innerHTML = `
       <div class="major-ratio-banner">
-        <div class="major-ratio-title">🔢 計算過程（${esc(dateStr)}）</div>
+        <div class="major-ratio-title">${L('🔢 計算過程', '🔢 Calculation')}（${esc(dateStr)}）</div>
         <div style="color:#dce1f0;">${result.steps.map(esc).join('<br>')}</div>
         <div style="color:var(--text-muted); margin-top:6px; font-size:0.8rem;">${result.note}</div>
       </div>
     `;
 
     document.getElementById('psCardGrid').innerHTML = psCardsData.map((c, idx) => `
-      <div class="tarot-card revealed is-major-card" onclick="openPsLightbox(${idx})" title="點擊放大檢視完整解讀">
+      <div class="tarot-card revealed is-major-card" onclick="openPsLightbox(${idx})" title="${L('點擊放大檢視完整解讀', 'Tap to see the full reading')}">
         <div class="tarot-pos">${c.role}</div>
         ${renderCardVisualHtml({ icon: c.icon, name: c.name }, '🃏')}
         <div class="tarot-title">${c.id}・${c.name}</div>
         ${c.name_en ? `<div class="tarot-subtitle">${c.name_en}</div>` : ''}
         <div class="tarot-orient major-pill">✦ ${c.keyword}</div>
-        <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">🔍 點擊放大</div>
+        <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">${L('🔍 點擊放大', '🔍 Tap to enlarge')}</div>
       </div>
     `).join('');
 
     document.getElementById('psReadings').innerHTML = psCardsData.map(c => {
       let body = '';
-      if (c.role === '個性牌') {
-        body = `<p><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>`;
-      } else if (c.role === '靈魂牌') {
-        body = `<p><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>`;
-      } else if (c.role === '隱藏牌') {
-        body = `<p><strong style="color:var(--gold);">隱藏課題：</strong>人生中反覆出現的轉折與循環，提醒你在變化中看見機會。${c.soul}</p>`;
+      const P_ = L('外在個性：', 'Outer personality: ');
+      const S_ = L('靈魂課題：', 'Soul lesson: ');
+      if (c.roleKey === '個性牌') {
+        body = `<p><strong style="color:var(--gold);">${P_}</strong>${c.personality}</p>`;
+      } else if (c.roleKey === '靈魂牌') {
+        body = `<p><strong style="color:var(--gold);">${S_}</strong>${c.soul}</p>`;
+      } else if (c.roleKey === '隱藏牌') {
+        body = `<p><strong style="color:var(--gold);">${L('隱藏課題：', 'Hidden lesson: ')}</strong>${L('人生中反覆出現的轉折與循環，提醒你在變化中看見機會。', 'Turning points and cycles that keep recurring in your life, reminding you to see the opportunity in change. ')}${c.soul}</p>`;
       } else {
-        body = `<p><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>
-                <p style="margin-top:4px;"><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>`;
+        body = `<p><strong style="color:var(--gold);">${P_}</strong>${c.personality}</p>
+                <p style="margin-top:4px;"><strong style="color:var(--gold);">${S_}</strong>${c.soul}</p>`;
       }
       return `
         <div class="reading-card">
@@ -4711,16 +4935,16 @@ async function calculatePersonalitySoulCards() {
 function openPsLightbox(idx) {
   const c = psCardsData[idx];
   if (!c) return;
-  document.getElementById('lightboxPosTitle').textContent = `【${c.role}】🃏 偉特塔羅`;
+  document.getElementById('lightboxPosTitle').textContent = `【${c.role}】${L('🃏 偉特塔羅', '🃏 Rider-Waite Tarot')}`;
   document.getElementById('lightboxVisual').innerHTML = renderCardVisualHtml({ icon: c.icon, name: c.name }, '🃏')
     .replace('tarot-card-img-wrap', 'card-lightbox-img-wrap')
     .replace('tarot-card-img', 'card-lightbox-img');
   document.getElementById('lightboxCardName').textContent = `${c.id}・${c.name}（${c.keyword}）`;
   document.getElementById('lightboxCardSub').textContent = c.name_en || '';
   document.getElementById('lightboxBody').innerHTML = `
-    <p><strong style="color:var(--gold);">牌義：</strong>${c.core}</p>
-    <p style="margin-top:6px;"><strong style="color:var(--gold);">外在個性：</strong>${c.personality}</p>
-    <p style="margin-top:6px;"><strong style="color:var(--gold);">靈魂課題：</strong>${c.soul}</p>
+    <p><strong style="color:var(--gold);">${L('牌義：', 'Meaning: ')}</strong>${c.core}</p>
+    <p style="margin-top:6px;"><strong style="color:var(--gold);">${L('外在個性：', 'Outer personality: ')}</strong>${c.personality}</p>
+    <p style="margin-top:6px;"><strong style="color:var(--gold);">${L('靈魂課題：', 'Soul lesson: ')}</strong>${c.soul}</p>
     ${cardSignalsHtml({ is_major: true, card_id: c.id, name: c.name }, false, false)}
     ${renderCardDetailsHtml('waite', c)}
   `;
@@ -6034,6 +6258,7 @@ window.addEventListener('langchange', () => {
   if (typeof numApplyLang === 'function') numApplyLang();
   if (typeof intuitiveApplyLang === 'function') intuitiveApplyLang();
   applyDeckConfigLang();
+  ANGEL_TOPIC_LABEL = LANG === 'en' ? ANGEL_TOPIC_LABEL_EN : ANGEL_TOPIC_LABEL_ZH;
 
   if (lastUserLabel !== null) {
     const statusEl = document.getElementById('userStatus');
@@ -6060,6 +6285,21 @@ window.addEventListener('langchange', () => {
       drawIntuitiveCards(cfg, spread, tr.question, tr.intuDeckIds);
       if (lbOpen !== null && lbOpen !== undefined) openCardLightbox(lbOpen);
     }
+  } else if (tr && Array.isArray(tr.rawDrawn)) {
+    // v3.9.1：天使卡、偉特、奧修用同樣的牌重畫
+    const cfg = DECK_CONFIGS.find(d => d.id === tr.deckId);
+    const spread = cfg && cfg.spreads.find(sp => sp.id === tr.spreadId);
+    const lb = document.getElementById('cardLightboxModal');
+    const lbOpen = lb && !lb.classList.contains('hidden') && waiteSubMode !== 'ps' ? lightboxIdx : null;
+    if (cfg && spread) {
+      renderStandardTarotResult(cfg, spread, tr.rawDrawn, tr.question, tr.angelTopic || 'all');
+      if (lbOpen !== null && lbOpen !== undefined) openCardLightbox(lbOpen);
+    }
+  }
+  if (lastPsResult && document.getElementById('psBirthDate') && document.getElementById('psBirthDate').value) {
+    const box = document.getElementById('psResultBox');
+    const wasHidden = box && box.classList.contains('hidden');
+    calculatePersonalitySoulCards().then(() => { if (wasHidden && box) box.classList.add('hidden'); });
   }
 
   // 生命靈數：重算一次畫面（不會重複存英文名字）
