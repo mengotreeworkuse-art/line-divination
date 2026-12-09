@@ -2929,7 +2929,7 @@ Object.assign(INTUITIVE_EN, {
 });
 
 // =========================================================================
-// 【✨ 直覺塔羅：牌庫與牌陣邏輯（v3.9.0 中英雙語）】
+// 【✨ 直覺塔羅：牌庫與牌陣邏輯（v3.9.2 中英雙語）】
 // 牌圖在 intuitive/00.jpg～77.jpg（0～21 主牌；22 起依序為權杖、寶劍、聖杯、金幣，
 // 每組 14 張：騎士、皇后、王子、公主、一～十）。
 // 切換語言時呼叫 intuitiveApplyLang()，牌庫、位置說明、牌陣文字會整套換掉。
@@ -3085,7 +3085,7 @@ function intuitiveExpanded(groups) {
     INTUITIVE_SUB_SLOTS.forEach((s, i) => {
       slots.push({
         label: `${g.no}-${i + 1} ${s.label}`,
-        group: `${g.no}　${g.title}`,
+        group: `${g.no} ${g.title}`,
         groupHint: g.hint,
         text: i === 0 ? g.text : 'essence',
         hint: i === 0 ? `${g.title}${L('：', ': ')}${g.hint}` : s.hint,
@@ -3277,35 +3277,93 @@ function drawIntuitiveCards(cfg, spread, question, presetIds) {
   let ratioInfo = null;
 
   if (rule.chakra) {
-    // 能量中心牌陣：每個脈輪一直抽，直到抽到主牌為止
+    // 能量中心牌陣：每個脈輪一直抽，直到抽到主牌為止（牌用盡時安全收尾，避免 undefined 錯誤）
     let p = 0;
     const lines = [];
+    let exhaustedDeck = false;
+
     INTUITIVE_CHAKRAS.forEach((ch, ci) => {
       const label = `${ci + 1} ${ch.name}`;
       const start = drawn.length;
       const process = [];
+      let foundMajor = false;
+
       while (p < deck.length) {
         const card = deck[p++];
         if (card.is_major) {
-          drawn.push(intuitiveDrawnItem(card, { label: `${label}${L('（主牌）', ' (major)')}`, text: 'essence', hint: L(`${ch.name}（${ch.color}）：${ch.hint}`, `${ch.name} (${ch.color}): ${ch.hint}`) }, { group: label, chakra: ci }));
+          foundMajor = true;
+          drawn.push(intuitiveDrawnItem(
+            card,
+            {
+              label: `${label}${L('（主牌）', ' (major)')}`,
+              text: 'essence',
+              hint: L(`${ch.name}（${ch.color}）：${ch.hint}`, `${ch.name} (${ch.color}): ${ch.hint}`)
+            },
+            { group: label, chakra: ci, isFallbackEnd: false }
+          ));
           break;
         }
         process.push(card);
-        drawn.push(intuitiveDrawnItem(card, { label: `${label}・${L('過程', 'process')} ${process.length}`, text: 'essence', hint: L('到達這個能量中心的過程', 'The process of reaching this energy centre') }, { group: label, chakra: ci, processCard: true }));
+        drawn.push(intuitiveDrawnItem(
+          card,
+          {
+            label: `${label}・${L('過程', 'process')} ${process.length}`,
+            text: 'essence',
+            hint: L('到達這個能量中心的過程', 'The process of reaching this energy centre')
+          },
+          { group: label, chakra: ci, processCard: true }
+        ));
       }
+
+      if (!foundMajor) {
+        exhaustedDeck = true;
+        if (process.length > 0) {
+          const lastIdx = drawn.length - 1;
+          drawn[lastIdx].processCard = false;
+          drawn[lastIdx].isFallbackEnd = true;
+          drawn[lastIdx].position = `${label}${L('（牌盡收尾）', ' (deck ended)')}`;
+        }
+      }
+
       const items = drawn.slice(start);
-      const major = items[items.length - 1];
-      gridHtml += `<div class="intu-group-head" style="grid-column:1/-1;"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}<span>${items.length === 1 ? L('敞開', 'open') : L(`過程 ${items.length - 1} 張`, `${items.length - 1} process card${items.length > 2 ? 's' : ''}`)}</span></div>` +
+      if (items.length === 0) {
+        lines.push(`${ch.name}：${L('牌已抽完', 'no cards left')}`);
+        return;
+      }
+
+      const endItem = items[items.length - 1];
+      const statusText = foundMajor
+        ? (items.length === 1 ? L('敞開', 'open') : L(`過程 ${items.length - 1} 張`, `${items.length - 1} process card${items.length > 2 ? 's' : ''}`))
+        : L('牌盡收尾', 'deck ended');
+
+      gridHtml += `<div class="intu-group-head" style="grid-column:1/-1;"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}<span>${statusText}</span></div>` +
         items.map((it, k) => intuitiveCardTileHtml(it, start + k, cfg)).join('');
+
+      const stateHeading = foundMajor
+        ? `【${L('狀態', 'State')}】${esc(endItem.card.name)}（${L('✦ 主牌', '✦ Major')}${endItem.card.details.theme ? `・${esc(endItem.card.details.theme)}` : ''}）`
+        : `【${L('目前停在', 'Stopped at')}】${esc(endItem.card.name)}`;
+
+      const stateNote = foundMajor
+        ? (items.length === 1
+          ? `<p style="margin-top:4px;color:var(--success);">${L('直接抽到主牌：這個能量中心是敞開的，運作沒有特別的問題。', 'A major card came straight away: this energy centre is open and working without any particular problem.')}</p>`
+          : '')
+        : `<p style="margin-top:4px;color:var(--text-muted);">${L('剩餘牌已抽完，尚未遇到主牌；可重新洗牌再抽一次能量中心牌陣。', 'The remaining cards ran out before a major card appeared; shuffle and draw again if needed.')}</p>`;
+
       readingsHtml += `<div class="intu-layer-head"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}${L(`（${ch.color}）`, ` (${ch.color})`)}</div><div class="intu-layer-hint">${esc(ch.hint)}</div>` +
-        `<div class="reading-card"><h4>【${L('狀態', 'State')}】${esc(major.card.name)}（${L('✦ 主牌', '✦ Major')}${major.card.details.theme ? `・${esc(major.card.details.theme)}` : ''}）</h4><p>${esc(major.card.core_meaning)}</p>${items.length === 1 ? `<p style="margin-top:4px;color:var(--success);">${L('直接抽到主牌：這個能量中心是敞開的，運作沒有特別的問題。', 'A major card came straight away: this energy centre is open and working without any particular problem.')}</p>` : ''}</div>` +
+        `<div class="reading-card"><h4>${stateHeading}</h4><p>${esc(endItem.card.core_meaning)}</p>${stateNote}</div>` +
         (items.length > 1 ? `<div class="reading-card intu-process"><h4>【${L('過程', 'Process')}】${L('到達這個能量中心的過程', 'The process of reaching this energy centre')}</h4>${items.slice(0, -1).map(it => `<p>・${esc(it.card.name)}：${esc(it.card.details.essence)}</p>`).join('')}</div>` : '');
-      lines.push(`${ch.name}：${major.card.name}${items.length > 1 ? L(`（過程 ${items.length - 1} 張）`, ` (${items.length - 1} process)`) : L('（敞開）', ' (open)')}`);
+
+      lines.push(`${ch.name}：${endItem.card.name}（${statusText}）`);
     });
-    const openCount = INTUITIVE_CHAKRAS.filter((_, ci) => drawn.filter(d => d.chakra === ci).length === 1).length;
+
+    const openCount = INTUITIVE_CHAKRAS.filter((_, ci) => {
+      const cItems = drawn.filter(d => d.chakra === ci);
+      return cItems.length === 1 && cItems[0] && cItems[0].card.is_major;
+    }).length;
+
     ratioInfo = {
       summaryText: L(`直接敞開的能量中心 ${openCount}/7`, `Open energy centres ${openCount}/7`),
-      html: `<div class="major-ratio-banner"><div class="major-ratio-title">${L(`🌈 能量中心：${openCount} / 7 個直接抽到主牌（敞開）`, `🌈 Energy centres: ${openCount} / 7 got a major card straight away (open)`)}</div><div style="color:#dce1f0;">${L('主牌代表那個能量中心的運作和狀態；主牌之前抽到的副牌，是到達這個能量中心的過程，可能同時有好幾個過程在進行。', 'The major card shows how that energy centre is working; the minor cards drawn before it are the process of reaching that centre, and several processes may be under way at once.')}</div></div>`
+      html: `<div class="major-ratio-banner"><div class="major-ratio-title">${L(`🌈 能量中心：${openCount} / 7 個直接抽到主牌（敞開）`, `🌈 Energy centres: ${openCount} / 7 got a major card straight away (open)`)}</div><div style="color:#dce1f0;">${L('主牌代表那個能量中心的運作和狀態；主牌之前抽到的副牌，是到達這個能量中心的過程，可能同時有好幾個過程在進行。', 'The major card shows how that energy centre is working; the minor cards drawn before it are the process of reaching that centre, and several processes may be under way at once.')}${exhaustedDeck ? L('<br>⚠️ 本次抽牌已用盡整副牌組，部分能量中心以剩餘牌作結。', '<br>⚠️ The full deck was used during this draw; some centres end on the last available card.') : ''}</div></div>`
     };
   } else {
     drawn = rule.slots.map((slot, i) => intuitiveDrawnItem(deck[i], slot));
@@ -3336,13 +3394,18 @@ function drawIntuitiveCards(cfg, spread, question, presetIds) {
   if (rule.chakra) {
     readSections = INTUITIVE_CHAKRAS.map((ch, ci) => {
       const idx = drawn.map((d, i) => ({ d, i })).filter(o => o.d.chakra === ci).map(o => o.i);
+      if (idx.length === 0) return null;
       const major = idx[idx.length - 1];
+      const hasMajor = drawn[major] && drawn[major].card.is_major;
       return {
         title: L(`${ci + 1} ${ch.name}（${ch.color}）`, `${ci + 1} ${ch.name} (${ch.color})`), dot: ci,
-        hint: L(`${ch.hint}。${idx.length === 1 ? '直接抽到主牌：這個能量中心是敞開的。' : `主牌之前的 ${idx.length - 1} 張是到達這裡的過程。`}`, `${ch.hint}. ${idx.length === 1 ? 'A major came straight away: this energy centre is open.' : `The ${idx.length - 1} card${idx.length > 2 ? 's' : ''} before the major show the process of getting here.`}`),
+        hint: L(
+          `${ch.hint}。${hasMajor ? (idx.length === 1 ? '直接抽到主牌：這個能量中心是敞開的。' : `主牌之前的 ${idx.length - 1} 張是到達這裡的過程。`) : '牌已抽完，尚未遇到主牌。'}`,
+          `${ch.hint}. ${hasMajor ? (idx.length === 1 ? 'A major came straight away: this energy centre is open.' : `The ${idx.length - 1} card${idx.length > 2 ? 's' : ''} before the major show the process of getting here.`) : 'The deck ended before a major card appeared.'}`
+        ),
         items: [major, ...idx.slice(0, -1)]
       };
-    });
+    }).filter(Boolean);
   } else if (rule.ratio === 'life') {
     readSections = INTUITIVE_LIFE_LAYERS.map(layer => ({ title: layer.title, hint: layer.hint, items: layer.nos.map(no => no - 1) }));
   } else if (drawn.some(d => d.group)) {
@@ -3413,53 +3476,61 @@ function intuitiveCross(cx, cy) {
 const INTU_LIFE_PX = { 1: [215, 195], 2: [283, 240], 3: [350, 280], 4: [417, 318], 5: [484, 280], 6: [553, 240], 7: [622, 195], 8: [553, 140], 9: [484, 92], 10: [417, 62], 11: [350, 92], 12: [283, 140], 13: [417, 190] };
 
 function intuitiveLayout(spreadId, drawn) {
-  const pos = [];
-  const labels = [];
+  const rawPos = [];
+  const rawLabels = [];
   const caption = drawn.length <= 4;
   if (spreadId === 'intu_1') {
-    pos.push([0, 0]);
+    rawPos.push([0, 0]);
   } else if (['intu_work', 'intu_mind', 'intu_love'].includes(spreadId)) {
-    pos.push([0, 0.55], [INTU_GAP_X, 0.55], [INTU_GAP_X * 2, 0.55], [INTU_GAP_X * 3 + 0.25, 0]);
+    rawPos.push([0, 0.55], [INTU_GAP_X, 0.55], [INTU_GAP_X * 2, 0.55], [INTU_GAP_X * 3 + 0.25, 0]);
   } else if (spreadId === 'intu_q3') {
-    pos.push([0, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
+    rawPos.push([0, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
   } else if (spreadId === 'intu_rel4') {
     // 桌面上由左到右：1 自己、2 忠告、3 結果、4 對方（解牌順序 1→4→2→3）
-    pos.push([0, 0], [INTU_GAP_X * 3, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
+    rawPos.push([0, 0], [INTU_GAP_X * 3, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
   } else if (spreadId === 'intu_q15' || spreadId === 'intu_rel20') {
     const groups = spreadId === 'intu_q15'
       ? [[INTU_GAP_X, INTU_GAP_Y], [INTU_GAP_X * 4.3, INTU_GAP_Y], [INTU_GAP_X * 7.6, INTU_GAP_Y]]
       // 自己（低）、對方（高）、忠告（高）、結果（低）；桌面由左到右是 自己、忠告、結果、對方
       : [[INTU_GAP_X, INTU_GAP_Y + 0.8], [INTU_GAP_X * 10.9, INTU_GAP_Y], [INTU_GAP_X * 4.3, INTU_GAP_Y], [INTU_GAP_X * 7.6, INTU_GAP_Y + 0.8]];
     groups.forEach((g, gi) => {
-      intuitiveCross(g[0], g[1]).forEach(p => pos.push(p));
+      intuitiveCross(g[0], g[1]).forEach(p => rawPos.push(p));
       const first = drawn[gi * 5];
-      labels.push({ text: first ? first.group : '', x: g[0] - INTU_GAP_X, y: g[1] + INTU_GAP_Y + INTU_CARD_H + 0.12, w: INTU_GAP_X * 2 + 1 });
+      rawLabels.push({ text: first ? first.group : '', x: g[0] - INTU_GAP_X, y: g[1] + INTU_GAP_Y + INTU_CARD_H + 0.12, w: INTU_GAP_X * 2 + 1 });
     });
   } else if (spreadId === 'intu_life13') {
     for (let no = 1; no <= 13; no++) {
       const [px, py] = INTU_LIFE_PX[no];
-      pos.push([(px - 215) / 68 * 1.08, (py - 62) / 68 * 1.18]);
+      rawPos.push([(px - 215) / 68 * 1.08, (py - 62) / 68 * 1.18]);
     }
   } else if (spreadId === 'intu_chakra') {
     // 每個脈輪一欄：過程牌往上疊，主牌在最下面
     const cols = INTUITIVE_CHAKRAS.map((_, ci) => drawn.map((d, i) => ({ d, i })).filter(o => o.d.chakra === ci));
-    const maxN = Math.max(...cols.map(c => c.length));
+    const maxN = Math.max(1, ...cols.map(c => c.length));
     const step = 0.5;
     const baseY = (maxN - 1) * step;
     cols.forEach((col, ci) => {
-      col.forEach((o, k) => { pos[o.i] = [ci * INTU_GAP_X, baseY - (col.length - 1 - k) * step]; });
-      labels.push({ text: INTUITIVE_CHAKRAS[ci].name.replace(/（.*）/, ''), x: ci * INTU_GAP_X - 0.06, y: baseY + INTU_CARD_H + 0.1, w: 1.12, chakra: ci, small: true });
+      col.forEach((o, k) => { rawPos[o.i] = [ci * INTU_GAP_X, baseY - (col.length - 1 - k) * step]; });
+      rawLabels.push({ text: INTUITIVE_CHAKRAS[ci].name.replace(/（.*）/, ''), x: ci * INTU_GAP_X - 0.06, y: baseY + INTU_CARD_H + 0.1, w: 1.12, chakra: ci, small: true });
     });
   }
-  // 左右各留一點空間給標題文字
+  // 回傳全新的座標陣列，避免就地修改造成副作用
   const PAD = 0.14;
-  pos.forEach(p => { if (p) p[0] += PAD; });
-  labels.forEach(l => { l.x += PAD; });
+  const pos = rawPos.map(p => (p ? [p[0] + PAD, p[1]] : null));
+  const labels = rawLabels.map(l => Object.assign({}, l, { x: l.x + PAD }));
   let maxX = 0, maxY = 0;
   pos.forEach(p => { if (p) { maxX = Math.max(maxX, p[0] + 1 + PAD); maxY = Math.max(maxY, p[1] + INTU_CARD_H); } });
   labels.forEach(l => { maxY = Math.max(maxY, l.y + 0.5); maxX = Math.max(maxX, l.x + l.w); });
   if (caption) maxY += 0.55;
   return { pos, labels, W: maxX, H: maxY, caption };
+}
+
+function handleIntuitiveSlotFallback(imgEl) {
+  if (!imgEl) return;
+  const span = document.createElement('span');
+  span.className = 'intu-slot-fallback';
+  span.textContent = imgEl.dataset.fallback || imgEl.alt || '✨';
+  imgEl.replaceWith(span);
 }
 
 function intuitiveBoardHtml(spreadId, drawn) {
@@ -3470,7 +3541,7 @@ function intuitiveBoardHtml(spreadId, drawn) {
   const unit = Math.max(minUnit, Math.min(spreadId === 'intu_1' ? 130 : 96, Math.floor(avail / LY.W)));
   const u = v => `${(v * unit).toFixed(1)}px`;
   const badge = (d, i) => {
-    if (spreadId === 'intu_chakra') return d.processCard ? '' : '✦';
+    if (spreadId === 'intu_chakra') return d.processCard ? '' : (d.isFallbackEnd ? '•' : '✦');
     const m = /^(\d+(?:-\d+)?)/.exec(d.position);
     return m ? m[1] : String(i + 1);
   };
@@ -3481,7 +3552,7 @@ function intuitiveBoardHtml(spreadId, drawn) {
     const cls = ['intu-slot', c.is_major ? 'major' : '', c.is_hard ? 'hard' : '', d.processCard ? 'process' : ''].filter(Boolean).join(' ');
     const b = badge(d, i);
     return `<button type="button" class="${cls}" style="left:${u(p[0])};top:${u(p[1])};width:${u(1)};height:${u(INTU_CARD_H)};" onclick="openCardLightbox(${i})" title="${esc(d.position)}：${esc(c.name)}">
-        <img src="${c.icon}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${esc(c.name).replace(/'/g, '')}'}))" />
+        <img src="${esc(c.icon)}" alt="${esc(c.name)}" data-fallback="${esc(c.name)}" loading="lazy" onerror="handleIntuitiveSlotFallback(this)" />
         ${b ? `<span class="intu-badge">${b}</span>` : ''}
       </button>` + (LY.caption
         ? `<div class="intu-slot-cap" style="left:${u(p[0] - 0.1)};top:${u(p[1] + INTU_CARD_H + 0.05)};width:${u(1.2)};">${esc(d.position.replace(/^\d+ /, ''))}</div>`
