@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.8.2：✨ 直覺塔羅牌庫（intuitive.js）
+// 星語占卜 v3.8.4：✨ 直覺塔羅牌庫（intuitive.js）
 // 78 張牌的解讀依直覺塔羅講義（2021）濃縮改寫；牌圖在 intuitive/ 資料夾。
 // =========================================================================
 const INTUITIVE_CARDS_RAW = [
@@ -1620,7 +1620,7 @@ const INTUITIVE_LIFE_LAYERS = [
 
 function intuitiveReadingText(card, text) {
   if (text === 'essence') return `本質：${card.details.essence}`;
-  if (Array.isArray(text)) return text.map(i => `${INTUITIVE_POSITIONS[i].label}：${card.readings[i]}`).join('　');
+  if (Array.isArray(text)) return text.map(i => `${INTUITIVE_POSITIONS[i].label}：${card.readings[i]}`).join('\n');
   return card.readings[text];
 }
 
@@ -1776,6 +1776,30 @@ function drawIntuitiveCards(cfg, spread, question) {
     }
   }
 
+  // v3.8.4：解讀目錄的分段與解牌順序（放大卡片的上一張／下一張也照這個順序）
+  let readSections = [];
+  if (rule.chakra) {
+    readSections = INTUITIVE_CHAKRAS.map((ch, ci) => {
+      const idx = drawn.map((d, i) => ({ d, i })).filter(o => o.d.chakra === ci).map(o => o.i);
+      const major = idx[idx.length - 1];
+      return {
+        title: `${ci + 1} ${ch.name}（${ch.color}）`, dot: ci,
+        hint: `${ch.hint}。${idx.length === 1 ? '直接抽到主牌：這個能量中心是敞開的。' : `主牌之前的 ${idx.length - 1} 張是到達這裡的過程。`}`,
+        items: [major, ...idx.slice(0, -1)]
+      };
+    });
+  } else if (rule.ratio === 'life') {
+    readSections = INTUITIVE_LIFE_LAYERS.map(layer => ({ title: layer.title, hint: layer.hint, items: layer.nos.map(no => no - 1) }));
+  } else if (drawn.some(d => d.group)) {
+    drawn.forEach((d, i) => {
+      const last = readSections[readSections.length - 1];
+      if (!last || last.title !== d.group) readSections.push({ title: d.group, items: [i] });
+      else last.items.push(i);
+    });
+  } else {
+    readSections = [{ title: '', items: drawn.map((_, i) => i) }];
+  }
+
   lastTarotResult = {
     deckId: cfg.id,
     deckLabel: cfg.label,
@@ -1784,14 +1808,16 @@ function drawIntuitiveCards(cfg, spread, question) {
     spreadName: spread.name,
     question,
     majorRatioText: ratioInfo ? ratioInfo.summaryText : '',
-    drawn
+    drawn,
+    readSections,
+    readOrder: readSections.flatMap(s => s.items)
   };
 
   document.getElementById('tarotGrid').innerHTML = intuitiveBoardHtml(spread.id, drawn);
   document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
   document.getElementById('tarotMajorRatioBox').innerHTML =
     (ratioInfo ? ratioInfo.html : '') + (rule.note ? `<div class="intu-spread-note">📌 ${esc(rule.note)}</div>` : '');
-  document.getElementById('tarotReadings').innerHTML = readingsHtml;
+  renderTarotSummaryList();
   document.getElementById('tarotResultBox').classList.remove('hidden');
 }
 
@@ -1915,4 +1941,20 @@ function intuitiveBoardHtml(spreadId, drawn) {
         <div class="intu-board" style="width:${u(L.W)};height:${u(L.H)};">${tiles}${labels}</div>
       </div>
     </div>`;
+}
+
+// v3.8.4：放大卡片的內容：先看這個位置的解讀，補充說明收在「更多說明」
+function intuitiveLightboxBody(c) {
+  const d = c.details || {};
+  const more = [];
+  if (!/^本質：/.test(c.core_meaning || '')) more.push(`<div class="osho-dim-row"><strong>🔑 本質：</strong>${esc(d.essence)}</div>`);
+  if (d.theme) more.push(`<div class="osho-dim-row"><strong>✦ 主題：</strong>${esc(d.theme)}</div>`);
+  if (d.suit) more.push(`<div class="osho-dim-row"><strong>🜂 牌組：</strong>${esc(d.suit)}${d.sub && /之/.test(d.sub) ? `；${esc(d.sub)}` : ''}</div>`);
+  if (d.shadow) more.push(`<div class="osho-dim-row"><strong>⚠️ 負面時：</strong>${esc(d.shadow)}</div>`);
+  if (d.image) more.push(`<div class="osho-dim-row"><strong>🖼️ 牌面象徵：</strong>${esc(d.image)}</div>`);
+  if (d.note) more.push(`<div class="osho-dim-row"><strong>📖 講義補充：</strong>${esc(d.note)}</div>`);
+  return `
+    ${d.posHint ? `<div class="lb-pos-hint">📍 ${esc(d.posHint)}</div>` : ''}
+    <p class="lb-main">${esc(c.core_meaning)}</p>
+    ${more.length ? `<details class="lb-more"><summary>更多說明：本質・牌面象徵・講義補充</summary><div class="osho-dim-box">${more.join('')}</div></details>` : ''}`;
 }
