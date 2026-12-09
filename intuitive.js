@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.8.0：✨ 直覺塔羅牌庫（intuitive.js）
+// 星語占卜 v3.8.1：✨ 直覺塔羅牌庫（intuitive.js）
 // 78 張牌的解讀依直覺塔羅講義（2021）濃縮改寫；牌圖在 intuitive/ 資料夾。
 // =========================================================================
 const INTUITIVE_CARDS_RAW = [
@@ -1787,7 +1787,7 @@ function drawIntuitiveCards(cfg, spread, question) {
     drawn
   };
 
-  document.getElementById('tarotGrid').innerHTML = gridHtml;
+  document.getElementById('tarotGrid').innerHTML = intuitiveBoardHtml(spread.id, drawn);
   document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
   document.getElementById('tarotMajorRatioBox').innerHTML =
     (ratioInfo ? ratioInfo.html : '') + (rule.note ? `<div class="intu-spread-note">📌 ${esc(rule.note)}</div>` : '');
@@ -1813,4 +1813,106 @@ function intuitiveLightboxExtra(c) {
   if (d.image) rows.push(`<div class="osho-dim-row"><strong>🖼️ 牌面象徵：</strong>${esc(d.image)}</div>`);
   if (d.note) rows.push(`<div class="osho-dim-row"><strong>📖 講義補充：</strong>${esc(d.note)}</div>`);
   return rows.length ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
+}
+
+// =========================================================================
+// 【直覺塔羅：依講義陣型排列牌面】座標單位＝一張牌的寬度（牌高 1.47）
+// =========================================================================
+const INTU_CARD_H = 1.47;
+const INTU_GAP_X = 1.12;
+const INTU_GAP_Y = 1.58;
+
+function intuitiveCross(cx, cy) {
+  // 主題、內在影響、外在影響、基礎、上方（與 INTUITIVE_SUB_SLOTS 同順序）
+  return [[cx, cy], [cx - INTU_GAP_X, cy], [cx + INTU_GAP_X, cy], [cx, cy + INTU_GAP_Y], [cx, cy - INTU_GAP_Y]];
+}
+
+// 目前生活解讀法：照講義的環狀排法（13 在中間，1～12 圍成一圈）
+const INTU_LIFE_PX = { 1: [215, 195], 2: [283, 240], 3: [350, 280], 4: [417, 318], 5: [484, 280], 6: [553, 240], 7: [622, 195], 8: [553, 140], 9: [484, 92], 10: [417, 62], 11: [350, 92], 12: [283, 140], 13: [417, 190] };
+
+function intuitiveLayout(spreadId, drawn) {
+  const pos = [];
+  const labels = [];
+  const caption = drawn.length <= 4;
+  if (spreadId === 'intu_1') {
+    pos.push([0, 0]);
+  } else if (['intu_work', 'intu_mind', 'intu_love'].includes(spreadId)) {
+    pos.push([0, 0.55], [INTU_GAP_X, 0.55], [INTU_GAP_X * 2, 0.55], [INTU_GAP_X * 3 + 0.25, 0]);
+  } else if (spreadId === 'intu_q3') {
+    pos.push([0, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
+  } else if (spreadId === 'intu_rel4') {
+    // 桌面上由左到右：1 自己、2 忠告、3 結果、4 對方（解牌順序 1→4→2→3）
+    pos.push([0, 0], [INTU_GAP_X * 3, 0], [INTU_GAP_X, 0], [INTU_GAP_X * 2, 0]);
+  } else if (spreadId === 'intu_q15' || spreadId === 'intu_rel20') {
+    const groups = spreadId === 'intu_q15'
+      ? [[INTU_GAP_X, INTU_GAP_Y], [INTU_GAP_X * 4.3, INTU_GAP_Y], [INTU_GAP_X * 7.6, INTU_GAP_Y]]
+      // 自己（低）、對方（高）、忠告（高）、結果（低）；桌面由左到右是 自己、忠告、結果、對方
+      : [[INTU_GAP_X, INTU_GAP_Y + 0.8], [INTU_GAP_X * 10.9, INTU_GAP_Y], [INTU_GAP_X * 4.3, INTU_GAP_Y], [INTU_GAP_X * 7.6, INTU_GAP_Y + 0.8]];
+    groups.forEach((g, gi) => {
+      intuitiveCross(g[0], g[1]).forEach(p => pos.push(p));
+      const first = drawn[gi * 5];
+      labels.push({ text: first ? first.group : '', x: g[0] - INTU_GAP_X, y: g[1] + INTU_GAP_Y + INTU_CARD_H + 0.12, w: INTU_GAP_X * 2 + 1 });
+    });
+  } else if (spreadId === 'intu_life13') {
+    for (let no = 1; no <= 13; no++) {
+      const [px, py] = INTU_LIFE_PX[no];
+      pos.push([(px - 215) / 68 * 1.08, (py - 62) / 68 * 1.18]);
+    }
+  } else if (spreadId === 'intu_chakra') {
+    // 每個脈輪一欄：過程牌往上疊，主牌在最下面
+    const cols = INTUITIVE_CHAKRAS.map((_, ci) => drawn.map((d, i) => ({ d, i })).filter(o => o.d.chakra === ci));
+    const maxN = Math.max(...cols.map(c => c.length));
+    const step = 0.5;
+    const baseY = (maxN - 1) * step;
+    cols.forEach((col, ci) => {
+      col.forEach((o, k) => { pos[o.i] = [ci * INTU_GAP_X, baseY - (col.length - 1 - k) * step]; });
+      labels.push({ text: INTUITIVE_CHAKRAS[ci].name.replace(/（.*）/, ''), x: ci * INTU_GAP_X - 0.06, y: baseY + INTU_CARD_H + 0.1, w: 1.12, chakra: ci, small: true });
+    });
+  }
+  // 左右各留一點空間給標題文字
+  const PAD = 0.14;
+  pos.forEach(p => { if (p) p[0] += PAD; });
+  labels.forEach(l => { l.x += PAD; });
+  let maxX = 0, maxY = 0;
+  pos.forEach(p => { if (p) { maxX = Math.max(maxX, p[0] + 1 + PAD); maxY = Math.max(maxY, p[1] + INTU_CARD_H); } });
+  labels.forEach(l => { maxY = Math.max(maxY, l.y + 0.5); maxX = Math.max(maxX, l.x + l.w); });
+  if (caption) maxY += 0.55;
+  return { pos, labels, W: maxX, H: maxY, caption };
+}
+
+function intuitiveBoardHtml(spreadId, drawn) {
+  const L = intuitiveLayout(spreadId, drawn);
+  const host = document.getElementById('tarotGrid');
+  const avail = Math.max(280, ((host && host.clientWidth) || 340) - 6);
+  const minUnit = (spreadId === 'intu_life13' || spreadId === 'intu_chakra') ? 38 : 46;
+  const unit = Math.max(minUnit, Math.min(spreadId === 'intu_1' ? 130 : 96, Math.floor(avail / L.W)));
+  const u = v => `${(v * unit).toFixed(1)}px`;
+  const badge = (d, i) => {
+    if (spreadId === 'intu_chakra') return d.processCard ? '' : '✦';
+    const m = /^(\d+(?:-\d+)?)/.exec(d.position);
+    return m ? m[1] : String(i + 1);
+  };
+  const tiles = drawn.map((d, i) => {
+    const p = L.pos[i];
+    if (!p) return '';
+    const c = d.card;
+    const cls = ['intu-slot', c.is_major ? 'major' : '', c.is_hard ? 'hard' : '', d.processCard ? 'process' : ''].filter(Boolean).join(' ');
+    const b = badge(d, i);
+    return `<button type="button" class="${cls}" style="left:${u(p[0])};top:${u(p[1])};width:${u(1)};height:${u(INTU_CARD_H)};" onclick="openCardLightbox(${i})" title="${esc(d.position)}：${esc(c.name)}">
+        <img src="${c.icon}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${esc(c.name).replace(/'/g, '')}'}))" />
+        ${b ? `<span class="intu-badge">${b}</span>` : ''}
+      </button>` + (L.caption
+        ? `<div class="intu-slot-cap" style="left:${u(p[0] - 0.1)};top:${u(p[1] + INTU_CARD_H + 0.05)};width:${u(1.2)};">${esc(d.position.replace(/^\d+ /, ''))}</div>`
+        : '');
+  }).join('');
+  const labels = L.labels.map(l =>
+    `<div class="intu-board-label${l.small ? ' small' : ''}" style="left:${u(l.x)};top:${u(l.y)};width:${u(l.w)};">${l.chakra !== undefined ? `<span class="intu-chakra-dot c${l.chakra}"></span>` : ''}${esc(l.text)}</div>`).join('');
+  const scroll = L.W * unit > avail + 1;
+  return `
+    <div class="intu-board-wrap" style="grid-column:1/-1;">
+      <div class="intu-board-tip">👆 依講義陣型排列，點牌看大圖與解讀${scroll ? '；可以左右滑動' : ''}</div>
+      <div class="intu-board-scroll">
+        <div class="intu-board" style="width:${u(L.W)};height:${u(L.H)};">${tiles}${labels}</div>
+      </div>
+    </div>`;
 }
