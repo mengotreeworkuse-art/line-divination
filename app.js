@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6.9 主程式（app.js）
+// 星語占卜 v3.6.10 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -5012,8 +5012,8 @@ function numNoNameHint() {
 function buildNumSummaryHtml(r) {
   const n = r.name;
   const py = r.personalYear.current;
-  const tile = (label, value, sub) => `
-    <div class="num-tile${value === '—' ? ' muted' : ''}">
+  const tile = (label, value, sub, target) => `
+    <div class="num-tile${value === '—' ? ' muted' : ''}" role="button" tabindex="0" title="點我看說明" onclick="openNumSection('${target}')" onkeydown="if(event.key==='Enter'){openNumSection('${target}')}">
       <div class="num-tile-label">${label}</div>
       <div class="num-tile-value">${esc(value)}</div>
       ${sub ? `<div class="num-tile-sub">${sub}</div>` : ''}
@@ -5024,15 +5024,16 @@ function buildNumSummaryHtml(r) {
       <div>生日 ${esc(r.dateStr)}・${r.age} 歲${n ? `・${esc(n.raw.toUpperCase())}` : ''}</div>
       <div class="num-past-badge">前世：${past.title}</div>
     </div>
+    <div class="num-tile-tip">👆 點任一格，直接打開那一項的說明</div>
     <div class="num-tile-grid">
-      ${tile('生命道路', r.lifePathLabel, '本質')}
-      ${tile('個性', n ? n.personalityLabel : '—', '外在')}
-      ${tile('靈魂驅策力', n ? n.soulLabel : '—', '內在')}
-      ${tile('表現數字', n ? n.expressionLabel : '—', '工作')}
-      ${tile('成熟數字', n ? String(n.maturity) : '—', '36 歲後')}
-      ${tile('制約數字', String(r.conditioning), '從小')}
-      ${tile('個人年', String(py.py), `${py.period.start}～${py.period.end}`)}
-      ${tile('鑰匙 Key', String(py.key), '今年指引')}
+      ${tile('生命道路', r.lifePathLabel, '本質', 'numA')}
+      ${tile('個性', n ? n.personalityLabel : '—', '外在', 'numB')}
+      ${tile('靈魂驅策力', n ? n.soulLabel : '—', '內在', 'numC')}
+      ${tile('表現數字', n ? n.expressionLabel : '—', '工作', 'numG')}
+      ${tile('成熟數字', n ? String(n.maturity) : '—', '36 歲後', 'numH')}
+      ${tile('制約數字', String(r.conditioning), '從小', 'numD')}
+      ${tile('個人年', String(py.py), `${py.period.start}～${py.period.end}`, 'numE')}
+      ${tile('鑰匙 Key', String(py.key), '今年指引', 'numE')}
     </div>`;
 }
 
@@ -5265,6 +5266,20 @@ function calculateNumerology() {
   document.getElementById('numMatchResult').innerHTML = '';
   document.getElementById('numResultBox').classList.remove('hidden');
   document.getElementById('numSummary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// 點總覽的格子：打開對應的說明並捲過去（捲動位置會避開上方固定的標題列）
+function openNumSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.open = true;
+  el.classList.remove('num-flash');
+  void el.offsetWidth;
+  el.classList.add('num-flash');
+  const header = document.querySelector('header');
+  const offset = (header && getComputedStyle(header).position !== 'static' ? header.offsetHeight : 0) + 12;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
 function toggleAllNumSections() {
