@@ -1527,3 +1527,11 @@ footer {
 .num-match-score { text-align: center; font-size: 2rem; font-weight: 800; color: var(--pink); margin-bottom: 6px; }
 .num-match-score span { display: block; font-size: 0.86rem; font-weight: 700; }
 .num-match-score.none { color: var(--text-muted); }
+
+/* v3.6.10：總覽格子可以點，點了打開對應說明 */
+.num-tile { cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+.num-tile:hover { border-color: rgba(245,208,97,0.6); background: rgba(245,208,97,0.08); }
+.num-tile:active { transform: scale(0.97); }
+.num-tile-tip { font-size: 0.74rem; color: var(--text-muted); margin: -4px 0 8px; }
+.num-section.num-flash { animation: numFlash 1.2s ease; }
+@keyframes numFlash { 0% { box-shadow: 0 0 0 2px var(--gold); } 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.35); } }
