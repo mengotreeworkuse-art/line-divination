@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・戀愛合盤・占星百科</title>
+  <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・戀愛合盤・生命靈數・占星百科</title>
   <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.6.7" />
+  <link rel="stylesheet" href="style.css?v=3.6.9" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -123,6 +123,7 @@
     <button class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 戀愛合盤</button>
     <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
     <button class="tab-btn" id="tab-tarot" onclick="switchTab('tarot')">🃏 線上塔羅</button>
+    <button class="tab-btn" id="tab-numerology" onclick="switchTab('numerology')">🔢 生命靈數</button>
     <button class="tab-btn" id="tab-wiki" onclick="switchTab('wiki')">📚 占星百科</button>
   </div>
 
@@ -434,6 +435,56 @@
       </div>
     </section>
 
+    <!-- ==================== 模組：🔢 生命靈數（v3.6.9） ==================== -->
+    <section id="panel-numerology" class="panel">
+      <div class="card-box">
+        <div class="section-header">
+          <div class="section-title">🔢 生命靈數</div>
+        </div>
+        <p class="num-intro">輸入生日，就能算出生命道路、生命四階段和今年的個人年；再填英文姓名，還能看個性、靈魂驅策力、表現數字、業的圖表和性情氣質。</p>
+
+        <label for="numChartSelect">從星盤檔案一鍵帶入生日（選填）</label>
+        <select id="numChartSelect" onchange="onSelectNumChart()"></select>
+
+        <label for="numBirthDate">西元出生年月日</label>
+        <input type="date" id="numBirthDate" value="1988-06-22" />
+
+        <label for="numName">英文姓名（護照拼音，選填）</label>
+        <input type="text" id="numName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <div class="num-hint">姓名請照護照上的英文拼法，空格大小寫都沒關係。母音是 A、E、I、O、U，Y 算子音。</div>
+
+        <button class="primary-btn" id="calcNumBtn" onclick="calculateNumerology()">🔢 計算生命靈數</button>
+      </div>
+
+      <div id="numResultBox" class="hidden">
+        <div class="card-box" id="numSummary"></div>
+
+        <div class="num-toolbar">
+          <span class="num-sub">依講義的解盤順序 A → J</span>
+          <button class="secondary-btn" id="numToggleAllBtn" onclick="toggleAllNumSections()">全部展開</button>
+        </div>
+        <div id="numSections"></div>
+
+        <details class="card-box num-section" id="numMatchBox">
+          <summary><span class="num-letter love">💞</span><span class="num-section-title">合盤速配指數（選填）</span></summary>
+          <div class="num-section-body">
+            <div class="num-sub" style="margin-bottom:10px;">用你的靈魂驅策力，對照對方的靈魂驅策力、生命道路和個性。</div>
+            <label for="numMatchDate">對方的西元出生年月日</label>
+            <input type="date" id="numMatchDate" />
+            <label for="numMatchName">對方的英文姓名（護照拼音）</label>
+            <input type="text" id="numMatchName" placeholder="例如：LIN MEI HUA" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            <button class="secondary-btn" style="width:100%; padding:11px;" onclick="calculateNumMatch()">💞 計算速配指數</button>
+            <div id="numMatchResult" style="margin-top:12px;"></div>
+          </div>
+        </details>
+
+        <div class="card-box">
+          <button class="secondary-btn" style="width:100%; padding:11px;" onclick="saveDivinationLog('numerology')">💾 儲存至今日占卜日誌</button>
+          <button class="line-share-btn" onclick="shareToLine('numerology')">傳送生命靈數至 LINE 聊天室</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 模組五：靈魂占星學知識百科 ==================== -->
     <section id="panel-wiki" class="panel">
       <div class="card-box">
@@ -523,14 +574,14 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v3.6.7
+    Official LINE @209opdwb 專屬占卜系統 · v3.6.9
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
-    window.__APP_VERSION__ = 'v3.6.7';
+    window.__APP_VERSION__ = 'v3.6.9';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
@@ -550,6 +601,6 @@
   </script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.6.7" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.6.9" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
