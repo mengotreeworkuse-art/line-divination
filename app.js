@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.8.1 主程式（app.js）
+// 星語占卜 v3.8.2 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2896,6 +2896,69 @@ function buildMajorRatioBanner(spread, drawn) {
   };
 }
 
+// =========================================================================
+// 【牌陣陣型（守護天使卡、奧修禪塔羅、偉特塔羅）】v3.8.2
+// 座標單位＝一張牌的寬度；每個位置的順序和該牌陣 positions 的順序相同。
+// 直覺塔羅的陣型在 intuitive.js（照講義排法）。
+// =========================================================================
+const TB_COL = 1.25;   // 左右間距
+const TB_ROW = 2.32;   // 上下間距（牌高 1.6 ＋ 位置名稱）
+const TAROT_LAYOUTS = {
+  angel_3: { cardH: 1.46, slots: [[0, 0], [TB_COL, 0], [TB_COL * 2, 0]] },
+  // 能量流向：現況 → 流動方向由左到右，覺察建議在上、內在阻礙在下
+  osho_4: { slots: [[0, TB_ROW * 0.5], [TB_COL, TB_ROW], [TB_COL, 0], [TB_COL * 2, TB_ROW * 0.5]] },
+  // 關係：我在左、對方在右、關係現況在中間，共同課題在下、未來走向在上
+  osho_5_rel: { slots: [[0, TB_ROW], [TB_COL * 2, TB_ROW], [TB_COL, TB_ROW], [TB_COL, TB_ROW * 2], [TB_COL, 0]] },
+  // 問題：十字，問題核心在中間，隱藏因素在下、內在資源在左、行動建議在右、可能結果在上
+  osho_5_prob: { slots: [[TB_COL, TB_ROW], [TB_COL, TB_ROW * 2], [0, TB_ROW], [TB_COL * 2, TB_ROW], [TB_COL, 0]] },
+  // 聖三角：過去（左下）→ 現在（上）→ 未來（右下）
+  waite_3: { slots: [[0, TB_ROW * 0.6], [TB_COL, 0], [TB_COL * 2, TB_ROW * 0.6]] },
+  // 四元素：現況在左、建議行動在上、潛在阻力在下、最終結果在右
+  waite_4: { slots: [[0, TB_ROW * 0.5], [TB_COL, 0], [TB_COL, TB_ROW], [TB_COL * 2, TB_ROW * 0.5]] },
+  // 鏡子：左欄是我、右欄是對方，關係建議在中間
+  waite_7_mirror: { slots: [[0, 0], [TB_COL * 2, 0], [0, TB_ROW], [TB_COL * 2, TB_ROW], [0, TB_ROW * 2], [TB_COL * 2, TB_ROW * 2], [TB_COL, TB_ROW]] },
+  // 二擇一：自己在下方中間，A 往左上、B 往右上；對方／環境在左下、綜合建議在右下
+  waite_7_choice: { slots: [[TB_COL, TB_ROW * 2], [TB_COL * 0.5, TB_ROW], [TB_COL * 1.5, TB_ROW], [0, 0], [TB_COL * 2, 0], [0, TB_ROW * 2], [TB_COL * 2, TB_ROW * 2]] },
+  // 機率測算：1～5 排成十字（核心、內在左、外在右、實際下、結果上），6～8 在右側一欄
+  waite_8_prob: { slots: [[TB_COL, TB_ROW], [0, TB_ROW], [TB_COL * 2, TB_ROW], [TB_COL, TB_ROW * 2], [TB_COL, 0], [TB_COL * 3.3, 0], [TB_COL * 3.3, TB_ROW], [TB_COL * 3.3, TB_ROW * 2]] }
+};
+
+function tarotBoardHtml(layout, drawn, cfg) {
+  const cardH = layout.cardH || 1.6;
+  const PAD = 0.14;
+  let W = 0, H = 0;
+  layout.slots.forEach(([x, y]) => { W = Math.max(W, x + 1 + PAD * 2); H = Math.max(H, y + cardH + 0.62); });
+  const host = document.getElementById('tarotGrid');
+  const avail = Math.max(280, ((host && host.clientWidth) || 340) - 6);
+  const unit = Math.max(52, Math.min(96, Math.floor(avail / W)));
+  const u = v => `${(v * unit).toFixed(1)}px`;
+  const tiles = drawn.map((item, i) => {
+    const p = layout.slots[i];
+    if (!p) return '';
+    const c = item.card;
+    const x = p[0] + PAD;
+    const iconVal = String(c.icon || '').trim();
+    const isImg = /\.(png|jpe?g|webp|gif|svg)$/i.test(iconVal) || /^(images|osho|waite|angel|intuitive)\//.test(iconVal) || iconVal.startsWith('http');
+    const fallback = esc(cfg.defaultSymbol || '🃏');
+    const face = isImg
+      ? `<img src="${esc(iconVal)}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${fallback}'}))" />`
+      : `<span class="intu-slot-fallback big">${esc(iconVal || cfg.defaultSymbol || '🃏')}</span>`;
+    const cls = ['intu-slot', 'tb-slot', c.is_major ? 'major' : '', item.isReversed ? 'reversed' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" style="left:${u(x)};top:${u(p[1])};width:${u(1)};height:${u(cardH)};" onclick="openCardLightbox(${i})" title="${esc(item.position)}：${esc(c.name)}">
+        ${face}<span class="intu-badge">${i + 1}</span>${item.isReversed ? '<span class="tb-rev">逆</span>' : ''}
+      </button>
+      <div class="intu-slot-cap" style="left:${u(x - 0.12)};top:${u(p[1] + cardH + 0.05)};width:${u(1.24)};">${esc(item.position)}</div>`;
+  }).join('');
+  const scroll = W * unit > avail + 1;
+  return `
+    <div class="intu-board-wrap" style="grid-column:1/-1;">
+      <div class="intu-board-tip">👆 依牌陣陣型排列，點牌看大圖與解讀${scroll ? '；可以左右滑動' : ''}</div>
+      <div class="intu-board-scroll">
+        <div class="intu-board" style="width:${u(W)};height:${u(H)};">${tiles}</div>
+      </div>
+    </div>`;
+}
+
 async function drawTarotCards() {
   const cfg = getCurrentDeckConfig();
   const spreadId = document.getElementById('tarotSpread').value;
@@ -3011,6 +3074,11 @@ async function drawTarotCards() {
         </div>
       `;
     }).join('');
+
+    // v3.8.2：依牌陣陣型排列牌面（沒有設定陣型的牌陣維持原本的格狀排列）
+    if (TAROT_LAYOUTS[spread.id]) {
+      document.getElementById('tarotGrid').innerHTML = tarotBoardHtml(TAROT_LAYOUTS[spread.id], drawn, cfg);
+    }
 
     document.getElementById('tarotResultBox').classList.remove('hidden');
   } finally {
