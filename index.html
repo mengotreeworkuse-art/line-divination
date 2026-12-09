@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.6.10" />
+  <link rel="stylesheet" href="style.css?v=3.8.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -152,6 +152,10 @@
         <div id="addChartForm" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
           <label for="newProfileName">星盤名稱 / 對象（例如：我自己、伴侶、親友）</label>
           <input type="text" id="newProfileName" placeholder="請輸入名稱" />
+
+          <label for="newEnName">英文姓名（護照上的英文名字，生命靈數用，選填）</label>
+          <input type="text" id="newEnName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <div class="num-hint passport">⚠️ 一定要用<strong>護照上的英文名字</strong>，一個字母都不能差。拼法不同（例如 HSU 和 XU、CHIA 和 JIA），算出來的個性、靈魂驅策力和業的圖表都會不一樣。</div>
 
           <div class="form-grid-2">
             <div>
@@ -392,6 +396,8 @@
             <div class="angel-hint">🪽 抽牌前先靜心：洗牌時想著問題，請天使協助你找到解答。天使卡不問選擇題，請問「指引」，例如「現況是……，請守護天使給我指引」。幫別人問時，唸對方的名字 3 次、出生年月日 1 次，再唸問題。</div>
           </div>
 
+          <div id="intuitiveHintBox" class="angel-hint hidden">✨ 抽牌前先安靜下來、集中精神，讀牌時信任自己的直覺與創造力。心裡默念自己的名字 3 次、生日 1 次；幫別人問時，先念自己再念對方。直覺塔羅只看正位。</div>
+
           <label for="tarotQuestion">心中默念你想詢問的事項（選填）</label>
           <input type="text" id="tarotQuestion" placeholder="例如：近期工作或關係的內在指引？" />
           <button class="primary-btn" id="drawTarotBtn" onclick="drawTarotCards()">洗牌並抽出牌卡</button>
@@ -443,15 +449,16 @@
         </div>
         <p class="num-intro">輸入生日，就能算出生命道路、生命四階段和今年的個人年；再填英文姓名，還能看個性、靈魂驅策力、表現數字、業的圖表和性情氣質。</p>
 
-        <label for="numChartSelect">從星盤檔案一鍵帶入生日（選填）</label>
+        <label for="numChartSelect">從星盤檔案一鍵帶入生日和英文名字（選填）</label>
         <select id="numChartSelect" onchange="onSelectNumChart()"></select>
 
         <label for="numBirthDate">西元出生年月日</label>
-        <input type="date" id="numBirthDate" value="1988-06-22" />
+        <input type="date" id="numBirthDate" value="1988-06-22" oninput="onNumBirthDateInput()" />
 
-        <label for="numName">英文姓名（護照拼音，選填）</label>
+        <label for="numName">英文姓名（護照上的英文名字，選填）</label>
         <input type="text" id="numName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-        <div class="num-hint">姓名請照護照上的英文拼法，空格大小寫都沒關係。母音是 A、E、I、O、U，Y 算子音。</div>
+        <div class="num-hint passport">⚠️ 一定要用<strong>護照上的英文名字</strong>，一個字母都不能差。拼法不同（例如 HSU 和 XU、CHIA 和 JIA），算出來的個性、靈魂驅策力和業的圖表都會不一樣。空格、大小寫沒關係。</div>
+        <div class="num-hint" id="numNameLinkHint"></div>
 
         <button class="primary-btn" id="calcNumBtn" onclick="calculateNumerology()">🔢 計算生命靈數</button>
       </div>
@@ -471,7 +478,7 @@
             <div class="num-sub" style="margin-bottom:10px;">用你的靈魂驅策力，對照對方的靈魂驅策力、生命道路和個性。</div>
             <label for="numMatchDate">對方的西元出生年月日</label>
             <input type="date" id="numMatchDate" />
-            <label for="numMatchName">對方的英文姓名（護照拼音）</label>
+            <label for="numMatchName">對方的英文姓名（護照上的英文名字）</label>
             <input type="text" id="numMatchName" placeholder="例如：LIN MEI HUA" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             <button class="secondary-btn" style="width:100%; padding:11px;" onclick="calculateNumMatch()">💞 計算速配指數</button>
             <div id="numMatchResult" style="margin-top:12px;"></div>
@@ -574,14 +581,14 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v3.6.10
+    Official LINE @209opdwb 專屬占卜系統 · v3.8.0
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
-    window.__APP_VERSION__ = 'v3.6.10';
+    window.__APP_VERSION__ = 'v3.8.0';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
@@ -600,7 +607,10 @@
     }, 12000);
   </script>
 
+  <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面） -->
+  <script src="intuitive.js?v=3.8.0"></script>
+
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.6.10" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.8.0" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>

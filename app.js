@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6.10 主程式（app.js）
+// 星語占卜 v3.8.0 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -988,6 +988,9 @@ async function saveNewChartProfile() {
       asc: computed.asc.sign.name
     }
   };
+  const enNameInput = document.getElementById('newEnName');
+  const enName = numNormalizeEnName(enNameInput ? enNameInput.value : '');
+  if (enName) newRecord.chart_data.en_name = enName;
 
   let insertedRow = { ...newRecord, id: 'local-' + Date.now() };
 
@@ -1016,6 +1019,7 @@ async function saveNewChartProfile() {
   currentChart = savedCharts[newIdx];
 
   document.getElementById('newProfileName').value = '';
+  if (enNameInput) enNameInput.value = '';
   toggleAddChartForm(false);
   document.getElementById('chartSyncLabel').textContent = lineProfile
     ? `☁️ 已雲端儲存（共 ${savedCharts.length} 份星盤）`
@@ -2622,9 +2626,27 @@ const DECK_CONFIGS = [
       }
     ]
   },
-  { id: 'lenormand', label: '🕊️ 雷諾曼', badge: '即將推出', enabled: false },
-
-  { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false }
+  {
+    id: 'intuitive',
+    label: '✨ 直覺塔羅',
+    badge: '78 張實圖・無逆位',
+    desc: '增進意識的工具：看見當下的狀態，信任自己的直覺（主牌依托特塔羅名稱）',
+    enabled: true,
+    allowReversed: false,
+    defaultSymbol: '✨',
+    spreads: [
+      { id: 'intu_1', name: '單張牌（今日靜心・任何小問題）', count: 1, positions: ['今日靜心'], ratioMode: null },
+      { id: 'intu_work', name: '工作能量（過去・現在・未來・建議）', count: 4, positions: ['過去', '現在', '未來', '建議'], ratioMode: null },
+      { id: 'intu_mind', name: '頭腦想法（過去・現在・未來・建議）', count: 4, positions: ['過去', '現在', '未來', '建議'], ratioMode: null },
+      { id: 'intu_love', name: '感情狀況（過去・現在・未來・建議）', count: 4, positions: ['過去', '現在', '未來', '建議'], ratioMode: null },
+      { id: 'intu_q3', name: '問題牌陣（3 張・含主牌影響比例）', count: 3, positions: [], ratioMode: null },
+      { id: 'intu_q15', name: '問題牌陣展開式（15 張・內外在與基礎）', count: 15, positions: [], ratioMode: null },
+      { id: 'intu_rel4', name: '關係牌陣（4 張・含緣分比例）', count: 4, positions: [], ratioMode: null },
+      { id: 'intu_rel20', name: '關係牌陣展開式（20 張・雙方內外在）', count: 20, positions: [], ratioMode: null },
+      { id: 'intu_chakra', name: '能量中心牌陣（7 脈輪・抽到主牌為止）', count: 7, positions: [], ratioMode: null },
+      { id: 'intu_life13', name: '目前生活解讀法（13 張・三層次解讀）', count: 13, positions: [], ratioMode: null }
+    ]
+  }
 ];
 
 let currentDeckId = 'osho_zen';
@@ -2709,11 +2731,14 @@ function selectDeck(deckId) {
   document.getElementById('waiteSubTabs').classList.toggle('hidden', deckId !== 'waite');
   const angelBox = document.getElementById('angelTopicBox');
   if (angelBox) angelBox.classList.toggle('hidden', deckId !== 'angel');
+  const intuBox = document.getElementById('intuitiveHintBox');
+  if (intuBox) intuBox.classList.toggle('hidden', deckId !== 'intuitive');
   setWaiteSubMode('spread');
 }
 
 async function fetchDeckCards(deckId) {
   if (deckId === 'angel') return ANGEL_DECK;
+  if (deckId === 'intuitive') return typeof INTUITIVE_DECK !== 'undefined' ? INTUITIVE_DECK : [];
   if (deckCardsCache[deckId] && deckCardsCache[deckId].length > 0) {
     return deckCardsCache[deckId];
   }
@@ -2768,6 +2793,7 @@ function renderCardVisualHtml(card, defaultSymbol) {
 
 function renderCardDetailsHtml(deckId, card) {
   if (!card || !card.details || typeof card.details !== 'object') return '';
+  if (deckId === 'intuitive') return typeof intuitiveDetailsHtml === 'function' ? intuitiveDetailsHtml(card) : '';
   const d = card.details;
   const rows = [];
 
@@ -2884,6 +2910,12 @@ async function drawTarotCards() {
     const cards = await fetchDeckCards(cfg.id);
     if (!cards || cards.length < spread.count) {
       showToast(`無法讀取「${cfg.label}」牌庫，請確認網路或 Supabase 資料表`);
+      return;
+    }
+
+    // ✨ 直覺塔羅有自己的牌陣邏輯（展開式、脈輪抽到主牌為止、目前生活三層次）
+    if (cfg.id === 'intuitive') {
+      drawIntuitiveCards(cfg, spread, question);
       return;
     }
 
@@ -3126,7 +3158,8 @@ function openCardLightbox(idx) {
     : (c.core_meaning || '');
 
   const signalHtml = lastTarotResult.deckId === 'waite' ? cardSignalsHtml(c, item.isReversed, lastTarotResult.allowReversed) : '';
-  document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${signalHtml}${renderCardDetailsHtml(lastTarotResult.deckId, c)}`;
+  const intuExtra = (lastTarotResult.deckId === 'intuitive' && typeof intuitiveLightboxExtra === 'function') ? intuitiveLightboxExtra(c) : '';
+  document.getElementById('lightboxBody').innerHTML = `<p>${lastTarotResult.deckId === 'intuitive' ? esc(mainText) : mainText}</p>${signalHtml}${renderCardDetailsHtml(lastTarotResult.deckId, c)}${intuExtra}`;
   document.getElementById('cardLightboxModal').classList.remove('hidden');
 }
 
@@ -3228,6 +3261,7 @@ function buildTarotFlex(r) {
     `牌陣：${r.spreadName}`,
     r.question ? `問題：${r.question}` : null,
     r.majorRatioText || null,
+    r.drawn.length > 11 ? `共 ${r.drawn.length} 張，這裡只放前 11 張，完整解讀請開啟星語占卜` : null,
     '👉 往左滑看每一張牌'
   ].filter(Boolean));
   return {
@@ -4955,18 +4989,82 @@ function renderNumChartOptions() {
   const prev = sel.value;
   sel.innerHTML = `<option value="">— 不帶入，手動輸入 —</option>` +
     savedCharts.map((c, idx) =>
-      `<option value="${idx}">${esc(c.profile_name)}（${esc(String(c.birth_date || '').slice(0, 10))}）</option>`
+      `<option value="${idx}">${esc(c.profile_name)}（${esc(String(c.birth_date || '').slice(0, 10))}${numChartEnName(c) ? '・' + esc(numChartEnName(c)) : ''}）</option>`
     ).join('');
   if (prev && savedCharts[parseInt(prev, 10)]) sel.value = prev;
 }
 
-function onSelectNumChart() {
-  const val = document.getElementById('numChartSelect').value;
-  if (val === '') return;
-  const chart = savedCharts[parseInt(val, 10)];
-  if (chart && chart.birth_date) {
-    document.getElementById('numBirthDate').value = String(chart.birth_date).slice(0, 10);
+// 英文名字存在星盤檔案的 chart_data.en_name（不用改資料表欄位）
+function numNormalizeEnName(raw) {
+  return String(raw || '').trim().toUpperCase().replace(/\s+/g, ' ');
+}
+
+function numChartEnName(chart) {
+  return (chart && chart.chart_data && chart.chart_data.en_name) || '';
+}
+
+function numSelectedChart() {
+  const sel = document.getElementById('numChartSelect');
+  if (!sel || sel.value === '') return null;
+  return savedCharts[parseInt(sel.value, 10)] || null;
+}
+
+function numUpdateLinkHint() {
+  const hint = document.getElementById('numNameLinkHint');
+  if (!hint) return;
+  const chart = numSelectedChart();
+  if (!chart || chart.id === 'default-sample') {
+    hint.textContent = '';
+  } else if (numChartEnName(chart)) {
+    hint.textContent = `🔗 已從「${chart.profile_name}」帶入英文名字。修改後按計算，會一起更新這份星盤。`;
+  } else {
+    hint.textContent = `🔗 「${chart.profile_name}」還沒有英文名字。填好後按計算，就會存進這份星盤，下次自動帶入。`;
   }
+}
+
+function onSelectNumChart() {
+  const chart = numSelectedChart();
+  if (chart) {
+    if (chart.birth_date) document.getElementById('numBirthDate').value = String(chart.birth_date).slice(0, 10);
+    document.getElementById('numName').value = numChartEnName(chart);
+  }
+  numUpdateLinkHint();
+}
+
+// 手動改了生日、和選到的星盤對不上，就視為另一個人，不再綁這份星盤
+function onNumBirthDateInput() {
+  const chart = numSelectedChart();
+  if (chart && String(chart.birth_date || '').slice(0, 10) !== document.getElementById('numBirthDate').value) {
+    document.getElementById('numChartSelect').value = '';
+    numUpdateLinkHint();
+  }
+}
+
+// 計算時：選了星盤、生日相同、英文名字有變 → 存回這份星盤（雲端失敗就存本機）
+async function numSaveEnNameToChart(dateStr, nameRaw) {
+  const chart = numSelectedChart();
+  const enName = numNormalizeEnName(nameRaw);
+  if (!chart || !enName || chart.id === 'default-sample') return;
+  if (String(chart.birth_date || '').slice(0, 10) !== dateStr) return;
+  if (numChartEnName(chart) === enName) return;
+
+  const newData = Object.assign({}, chart.chart_data || {}, { en_name: enName });
+  let cloudOk = false;
+  if (supabaseClient && lineProfile && lineProfile.userId && chart.id && !String(chart.id).startsWith('local-')) {
+    try {
+      const { error } = await supabaseClient.from('user_charts').update({ chart_data: newData }).eq('id', chart.id);
+      cloudOk = !error;
+      if (error) console.warn('英文名字雲端更新失敗，改存本機:', error);
+    } catch (e) {
+      console.warn('英文名字雲端更新失敗，改存本機:', e);
+    }
+  }
+  chart.chart_data = newData;
+  try { localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts)); } catch (e) {}
+  renderNumChartOptions();
+  renderPsChartOptions();
+  numUpdateLinkHint();
+  showToast(`已把英文名字 ${enName} 存進「${chart.profile_name}」${cloudOk ? '（已同步雲端）' : ''}`);
 }
 
 function numBall(n, extraClass) {
@@ -5249,6 +5347,7 @@ function calculateNumerology() {
   const r = computeNumerology(dateStr, nameRaw);
   if (!r) return;
   lastNumResult = r;
+  numSaveEnNameToChart(dateStr, nameRaw);
 
   document.getElementById('numSummary').innerHTML = buildNumSummaryHtml(r);
   document.getElementById('numSections').innerHTML = [

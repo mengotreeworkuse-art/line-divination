@@ -1535,3 +1535,27 @@ footer {
 .num-tile-tip { font-size: 0.74rem; color: var(--text-muted); margin: -4px 0 8px; }
 .num-section.num-flash { animation: numFlash 1.2s ease; }
 @keyframes numFlash { 0% { box-shadow: 0 0 0 2px var(--gold); } 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.35); } }
+
+/* v3.6.11：護照英文名字提醒、星盤綁定提示 */
+.num-hint.passport { color: #f3e7bd; background: rgba(245,208,97,0.08); border: 1px solid rgba(245,208,97,0.35); border-radius: 8px; padding: 7px 10px; margin: -6px 0 12px; line-height: 1.6; }
+.num-hint.passport strong { color: var(--gold); }
+#numNameLinkHint:empty { display: none; }
+#numNameLinkHint { color: var(--cyan); margin-top: -6px; }
+
+/* ==================== ✨ 直覺塔羅（v3.8.0） ==================== */
+.tarot-orient.hard-pill { background: rgba(248,113,113,0.14); color: var(--danger); border-color: rgba(248,113,113,0.5); }
+.intu-group-head { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--gold); font-size: 0.86rem; padding: 6px 2px 0; border-top: 1px dashed rgba(245,208,97,0.25); margin-top: 4px; }
+.intu-group-head:first-child { border-top: none; margin-top: 0; }
+.intu-group-head span:last-child { margin-left: auto; font-weight: 400; font-size: 0.74rem; color: var(--text-muted); }
+.intu-layer-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-weight: 700; color: var(--gold); font-size: 0.92rem; }
+.intu-layer-head:first-child { margin-top: 0; }
+.intu-layer-hint { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6; }
+.intu-pos-hint { font-size: 0.76rem; color: var(--text-muted); margin: -2px 0 6px; }
+.intu-spread-note { font-size: 0.8rem; color: #dce1f0; background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.6; }
+.reading-card.intu-hard { border-left-color: var(--danger); }
+.reading-card.intu-process { border-left-color: var(--text-muted); }
+.reading-card.intu-process p { margin-top: 3px; }
+.tarot-card.intu-process-card { opacity: 0.88; border-style: dashed; }
+.intu-chakra-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+.intu-chakra-dot.c0 { background: #ef4444; } .intu-chakra-dot.c1 { background: #f97316; } .intu-chakra-dot.c2 { background: #facc15; }
+.intu-chakra-dot.c3 { background: #22c55e; } .intu-chakra-dot.c4 { background: #3b82f6; } .intu-chakra-dot.c5 { background: #6366f1; } .intu-chakra-dot.c6 { background: #a855f7; }
