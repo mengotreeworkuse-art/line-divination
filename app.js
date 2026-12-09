@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6.6 主程式（app.js）
+// 星語占卜 v3.6.7 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2518,6 +2518,18 @@ function angelTopicLine(card) {
 
 const DECK_CONFIGS = [
   {
+    id: 'angel',
+    label: '👼 守護天使卡',
+    badge: '44 張・天使指引',
+    desc: '守護天使指引卡：工作、感情、健康、學業四個面向的天使訊息',
+    enabled: true,
+    allowReversed: false,
+    defaultSymbol: '👼',
+    spreads: [
+      { id: 'angel_1', name: '一張牌（今日訊息・天使今天要讓我知道什麼）', count: 1, positions: ['天使的訊息'], ratioMode: null },
+      { id: 'angel_3', name: '三張牌（問題・建議・結果）', count: 3, positions: ['問題', '建議', '結果'], ratioMode: null }
+    ]
+  },  {
     id: 'osho_zen',
     label: '🧘 奧修禪塔羅',
     badge: '79 張實圖・無逆位',
@@ -2610,19 +2622,7 @@ const DECK_CONFIGS = [
     ]
   },
   { id: 'lenormand', label: '🕊️ 雷諾曼', badge: '即將推出', enabled: false },
-  {
-    id: 'angel',
-    label: '👼 守護天使卡',
-    badge: '44 張・天使指引',
-    desc: '守護天使指引卡：工作、感情、健康、學業四個面向的天使訊息',
-    enabled: true,
-    allowReversed: false,
-    defaultSymbol: '👼',
-    spreads: [
-      { id: 'angel_1', name: '一張牌（今日訊息・天使今天要讓我知道什麼）', count: 1, positions: ['天使的訊息'], ratioMode: null },
-      { id: 'angel_3', name: '三張牌（問題・建議・結果）', count: 3, positions: ['問題', '建議', '結果'], ratioMode: null }
-    ]
-  },
+
   { id: 'intuitive', label: '✨ 直覺塔羅', badge: '即將推出', enabled: false }
 ];
 
