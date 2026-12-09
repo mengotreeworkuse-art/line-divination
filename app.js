@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.9.1 主程式（app.js）
+// 星語占卜 v3.9.2 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -1812,6 +1812,11 @@ function calcAgeBetweenDates(birthDateStr, refDateStr) {
 const astroKbCache = {};
 
 async function fetchAstroKbNote(lookupKey, fallbackTitle, fallbackText) {
+  // v3.9.2：英文模式直接用 en_data.js 的 ASTRO_KB_EN，不查資料庫
+  if (LANG === 'en') {
+    const e = typeof ASTRO_KB_EN !== 'undefined' ? ASTRO_KB_EN[lookupKey] : null;
+    return e ? { title: e[0], text: e[1] } : { title: fallbackTitle, text: fallbackText };
+  }
   if (lookupKey in astroKbCache) {
     const hit = astroKbCache[lookupKey];
     return hit ? { title: hit.title || fallbackTitle, text: hit.interpretation } : { title: fallbackTitle, text: fallbackText };
@@ -2506,10 +2511,32 @@ const WAITE_RANK_EN = {
   K: { r: 'King', up: 'professional leadership and big-picture decisions', rev: 'stubborn rule or losing flexibility' }
 };
 
+// 偉特牌代號 → card_id（Supabase 和內建牌庫的編號規則相同：22 起依序為權杖、聖杯、寶劍、金幣，各 14 張：王牌、二～十、侍者、騎士、皇后、國王）
+function waiteKeyToId(key) {
+  if (!key) return null;
+  if (key[0] === 'M') return Number(key.slice(1));
+  const suit = { W: 0, C: 1, S: 2, P: 3 }[key[0]];
+  const rank = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'P', 'N', 'Q', 'K'].indexOf(key.slice(1));
+  return suit === undefined || rank < 0 ? null : 22 + suit * 14 + rank;
+}
+
 // 把偉特牌（Supabase 或內建）換成英文版；只在英文模式使用
 function waiteCardEn(card) {
   const key = cardSignalKey(card);
   if (!key) return card;
+  // v3.9.2：有完整英文牌義（en_data.js 的 WAITE_EN）就用它
+  const full = typeof WAITE_EN !== 'undefined' ? WAITE_EN[waiteKeyToId(key)] : null;
+  if (full) {
+    const isMajor = key[0] === 'M';
+    const details = { astro: full[6], love: full[4], work: full[5] };
+    if (full[3]) details.home = full[3];
+    if (full[7]) details.advice = full[7];
+    return Object.assign({}, card, {
+      name: full[0], name_en: '',
+      category: isMajor ? 'Major Arcana' : WAITE_SUIT_EN[key[0]].name,
+      core_meaning: full[1], reversed_meaning: full[2], details
+    });
+  }
   let name, up, rev, category;
   if (key[0] === 'M') {
     const n = Number(key.slice(1));
@@ -3284,11 +3311,12 @@ async function drawTarotCards() {
   }
 }
 
-// 把牌換成目前語言的版本（天使卡、偉特有英文；奧修的牌義在 Supabase，之後補）
+// 把牌換成目前語言的版本（天使卡、偉特、奧修都有英文；奧修和偉特的英文在 en_data.js）
 function localizeTarotCard(deckId, card) {
   if (LANG !== 'en' || !card) return card;
   if (deckId === 'angel' && card.card_id >= 1 && ANGEL_DECK_EN[card.card_id - 1]) return ANGEL_DECK_EN[card.card_id - 1];
   if (deckId === 'waite') return waiteCardEn(card);
+  if (deckId === 'osho_zen' && typeof oshoCardEn === 'function') return oshoCardEn(card);
   return card;
 }
 
@@ -3935,16 +3963,32 @@ async function shareToLine(type, mode) {
 // 【模組五：靈魂占星學知識百科（Supabase astro_knowledge_base）】
 // =========================================================================
 const WIKI_CATEGORIES = [
-  { key: 'all', label: '全部' },
-  { key: 'core_rules', label: '解盤心法' },
-  { key: 'planets', label: '行星與虛點' },
-  { key: 'zodiac_elements', label: '星座與元素' },
-  { key: 'houses', label: '十二宮位' },
-  { key: 'aspect_patterns', label: '相位與格局' },
-  { key: 'transit_crises', label: '流年與危機' },
-  { key: 'topic_guides', label: '專題諮詢' },
-  { key: 'moon_electional', label: '月亮擇日' }
+  { key: 'all', label: '全部', en: 'All' },
+  { key: 'core_rules', label: '解盤心法', en: 'Reading basics' },
+  { key: 'planets', label: '行星與虛點', en: 'Planets & points' },
+  { key: 'zodiac_elements', label: '星座與元素', en: 'Signs & elements' },
+  { key: 'houses', label: '十二宮位', en: 'Houses' },
+  { key: 'aspect_patterns', label: '相位與格局', en: 'Aspects & patterns' },
+  { key: 'transit_crises', label: '流年與危機', en: 'Transits & crises' },
+  { key: 'topic_guides', label: '專題諮詢', en: 'Topic guides' },
+  { key: 'moon_electional', label: '月亮擇日', en: 'Moon electional' }
 ];
+
+// v3.9.2：英文模式把百科條目換成 en_data.js 的英文版（依 slug 對應）
+function wikiLocalize(item) {
+  if (LANG !== 'en' || typeof WIKI_EN === 'undefined' || !item) return item;
+  const e = WIKI_EN[item.slug];
+  if (!e) return item;
+  const m = Object.assign({}, typeof WIKI_META_EN !== 'undefined' ? WIKI_META_EN[item.slug] : null);
+  if (item.metadata && item.metadata.dignity) m.dignity = item.metadata.dignity;
+  return Object.assign({}, item, {
+    title: e.t, summary: e.s, content: e.c,
+    sub_category: (typeof WIKI_SUBCAT_EN !== 'undefined' && WIKI_SUBCAT_EN[item.sub_category]) || item.sub_category,
+    tags: (item.tags || []).map(t => (typeof WIKI_TAG_EN !== 'undefined' && WIKI_TAG_EN[t]) || t),
+    metadata: m
+  });
+}
+function wikiSubKey(k) { return LANG === 'en' && typeof WIKI_SUBKEY_EN !== 'undefined' ? (WIKI_SUBKEY_EN[k] || k) : k; }
 
 const WIKI_FIELD_LABELS = {
   key_points: '核心重點',
@@ -3992,7 +4036,7 @@ async function loadAstroWiki() {
   if (wikiLoaded) return;
   const listEl = document.getElementById('wikiCardList');
   if (!supabaseClient) {
-    listEl.innerHTML = 'Supabase 尚未連線，無法載入百科。';
+    listEl.innerHTML = L('Supabase 尚未連線，無法載入百科。', 'Not connected to the database, so the wiki can’t load.');
     return;
   }
 
@@ -4009,7 +4053,7 @@ async function loadAstroWiki() {
     renderWikiCards();
   } catch (err) {
     console.error('載入占星百科失敗:', err);
-    listEl.innerHTML = '載入失敗，請稍後再試。';
+    listEl.innerHTML = L('載入失敗，請稍後再試。', 'Couldn’t load. Please try again later.');
   }
 }
 
@@ -4028,7 +4072,7 @@ function renderWikiCatTabs() {
   const tabsEl = document.getElementById('wikiCatTabs');
   tabsEl.innerHTML = WIKI_CATEGORIES.map(c => `
     <button class="wiki-cat-btn ${c.key === wikiActiveCat ? 'active' : ''}" onclick="selectWikiCategory('${c.key}')">
-      ${c.label}
+      ${L(c.label, c.en)}
     </button>
   `).join('');
 }
@@ -4036,15 +4080,18 @@ function renderWikiCatTabs() {
 function renderWikiMeta(meta) {
   if (!meta || typeof meta !== 'object') return '';
   const lines = [];
-  if (meta.gov_metaphor) lines.push(`部會比喻：${meta.gov_metaphor}`);
-  if (meta.cycle_per_sign) lines.push(`過宮週期：${meta.cycle_per_sign}`);
-  if (meta.transit_orb) lines.push(`流年容許度：${meta.transit_orb}`);
+  const en = LANG === 'en';
+  if (meta.gov_metaphor) lines.push(`${L('部會比喻：', 'Ministry metaphor: ')}${meta.gov_metaphor}`);
+  if (meta.cycle_per_sign) lines.push(`${L('過宮週期：', 'Time per sign: ')}${meta.cycle_per_sign}`);
+  if (meta.transit_orb) lines.push(`${L('流年容許度：', 'Transit orb: ')}${meta.transit_orb}`);
   if (meta.dignity) {
     const dStr = Object.entries(meta.dignity)
       .filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
-      .map(([k, arr]) => `${k}（${arr.join('、')}）`)
+      .map(([k, arr]) => en
+        ? `${WIKI_DIGNITY_EN[k] || k} (${arr.map(x => SIGN_ZH_EN[x] || x).join(', ')})`
+        : `${k}（${arr.join('、')}）`)
       .join(' ｜ ');
-    if (dStr) lines.push(`廟旺落陷：${dStr}`);
+    if (dStr) lines.push(`${L('廟旺落陷：', 'Dignity: ')}${dStr}`);
   }
   if (lines.length === 0) return '';
   return `<div class="wiki-subbox" style="color:var(--gold); margin-top:10px;">${lines.join('<br>')}</div>`;
@@ -4065,7 +4112,9 @@ function orderedEntries(obj) {
 function renderWikiJsonContent(obj) {
   if (!obj || typeof obj !== 'object') return '';
   return orderedEntries(obj).map(([key, val]) => {
-    const label = WIKI_FIELD_LABELS[key] || key;
+    const label = (LANG === 'en' && typeof WIKI_FIELD_LABELS_EN !== 'undefined' ? WIKI_FIELD_LABELS_EN[key] : WIKI_FIELD_LABELS[key]) || key;
+    const SEP = L('：', ': ');
+    const JOIN = L('、', ', ');
     let innerHtml = '';
 
     if (typeof val === 'string' || typeof val === 'number') {
@@ -4077,14 +4126,14 @@ function renderWikiJsonContent(obj) {
         innerHtml = val.map(item => {
           if (typeof item !== 'object') return `<div>${item}</div>`;
           const rows = orderedEntries(item)
-            .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+            .map(([k, iv]) => `<strong style="color:var(--cyan);">${wikiSubKey(k)}${SEP}</strong>${Array.isArray(iv) ? iv.join(JOIN) : iv}`)
             .join('<br>');
           return `<div class="wiki-subbox">${rows}</div>`;
         }).join('');
       }
     } else if (typeof val === 'object') {
       const rows = orderedEntries(val)
-        .map(([k, iv]) => `<strong style="color:var(--cyan);">${k}：</strong>${Array.isArray(iv) ? iv.join('、') : iv}`)
+        .map(([k, iv]) => `<strong style="color:var(--cyan);">${wikiSubKey(k)}${SEP}</strong>${Array.isArray(iv) ? iv.join(JOIN) : iv}`)
         .join('<br>');
       innerHtml = `<div class="wiki-subbox">${rows}</div>`;
     }
@@ -4102,7 +4151,7 @@ function renderWikiCards() {
   const listEl = document.getElementById('wikiCardList');
   const countEl = document.getElementById('wikiCountBadge');
 
-  const filtered = wikiCache.filter(item => {
+  const filtered = wikiCache.map(wikiLocalize).filter(item => {
     if (wikiActiveCat !== 'all' && item.category !== wikiActiveCat) return false;
     if (!wikiKeyword) return true;
     const haystack = [
@@ -4115,12 +4164,12 @@ function renderWikiCards() {
     return haystack.includes(wikiKeyword);
   });
 
-  countEl.textContent = `共 ${filtered.length} 條`;
+  countEl.textContent = L(`共 ${filtered.length} 條`, `${filtered.length} entries`);
   listEl.style.textAlign = 'left';
   listEl.style.padding = '0';
 
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">找不到符合「${esc(wikiKeyword)}」的百科條目。</div>`;
+    listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">${L(`找不到符合「${esc(wikiKeyword)}」的百科條目。`, `No wiki entries match “${esc(wikiKeyword)}”.`)}</div>`;
     return;
   }
 
@@ -4873,8 +4922,8 @@ async function calculatePersonalitySoulCards() {
         keyword: text.keyword,
         personality: text.personality,
         soul: text.soul,
-        core: en ? MAJOR_ARCANA_EN[c.num].up : ((dbCard && dbCard.core_meaning) || base.up),
-        details: en ? null : (dbCard ? dbCard.details : null)
+        core: en ? (typeof WAITE_EN !== 'undefined' && WAITE_EN[c.num] ? WAITE_EN[c.num][1] : MAJOR_ARCANA_EN[c.num].up) : ((dbCard && dbCard.core_meaning) || base.up),
+        details: en ? (dbCard ? waiteCardEn(Object.assign({}, dbCard)).details : null) : (dbCard ? dbCard.details : null)
       });
     });
 
@@ -6313,6 +6362,9 @@ window.addEventListener('langchange', () => {
     const matchBox = document.getElementById('numMatchResult');
     if (matchBox && matchBox.innerHTML.trim()) calculateNumMatch();
   }
+
+  // 占星百科（已載入時用新語言重畫）
+  if (wikiLoaded) { try { renderWikiCatTabs(); renderWikiCards(); } catch (e) { console.warn(e); } }
 
   // 占卜日誌
   const journalPanel = document.getElementById('panel-journal');
