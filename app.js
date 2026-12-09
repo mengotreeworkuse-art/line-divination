@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6.7 主程式（app.js）
+// 星語占卜 v3.6.9 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -104,7 +104,7 @@ function unlockAppForUser(displayLabel) {
   statusEl.classList.add('connected');
   loadSavedCharts();
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  if (['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].includes(urlTab)) {
+  if (['astro', 'love', 'dice', 'tarot', 'numerology', 'wiki', 'journal'].includes(urlTab)) {
     switchTab(urlTab);
   }
 }
@@ -280,7 +280,7 @@ function showToast(msg) {
 }
 
 function switchTab(tab) {
-  ['astro', 'love', 'dice', 'tarot', 'wiki', 'journal'].forEach(id => {
+  ['astro', 'love', 'dice', 'tarot', 'numerology', 'wiki', 'journal'].forEach(id => {
     const btn = document.getElementById('tab-' + id);
     const panel = document.getElementById('panel-' + id);
     if (btn) btn.classList.toggle('active', id === tab);
@@ -943,6 +943,7 @@ function renderChartSelectOptions() {
   ).join('');
   document.getElementById('deleteChartBtn').disabled = savedCharts.length <= 1 && savedCharts[0].id === 'default-sample';
   renderPsChartOptions();
+  renderNumChartOptions();
 }
 
 function onSelectChartProfile() {
@@ -3295,6 +3296,7 @@ function buildShareFlex(type) {
     if (type === 'tarot' && lastTarotResult) return buildTarotFlex(lastTarotResult);
     if (type === 'ps' && lastPsResult) return buildPsFlex(lastPsResult);
     if (type === 'dice' && lastDiceResult) return buildDiceFlex(lastDiceResult);
+    if (type === 'numerology' && lastNumResult) return buildNumFlex(lastNumResult);
   } catch (e) {
     console.warn('建立圖文訊息失敗，改傳文字:', e);
   }
@@ -3416,6 +3418,8 @@ async function shareToLine(type, mode) {
       `生日：${lastPsResult.birthDate}\n` +
       `計算：${lastPsResult.formulaText}\n` +
       lines;
+  } else if (type === 'numerology' && lastNumResult) {
+    text = numShareText(lastNumResult);
   }
 
   if (!text) {
@@ -3738,6 +3742,20 @@ async function saveDivinationLog(type) {
       summary: `【${lastTarotResult.deckLabel}】${cardsText}${ratioSuffix}`,
       result_data: lastTarotResult
     };
+  } else if (type === 'numerology' && lastNumResult) {
+    const r = lastNumResult;
+    const py = r.personalYear.current;
+    const parts = [`生日 ${r.dateStr}`, `生命道路 ${r.lifePathLabel}`];
+    if (r.name) parts.push(`個性 ${r.name.personalityLabel}`, `靈魂 ${r.name.soulLabel}`, `表現 ${r.name.expressionLabel}`, `成熟 ${r.name.maturity}`);
+    parts.push(`制約 ${r.conditioning}`, `個人年 ${py.py}`, `Key ${py.key}`);
+    record = {
+      line_user_id: getJournalUserId(),
+      log_date: todayStr,
+      type: 'numerology',
+      question: r.name ? r.name.raw.toUpperCase() : '',
+      summary: `【生命靈數】${parts.join('｜')}`,
+      result_data: { dateStr: r.dateStr, name: r.name ? r.name.raw : '', lifePath: r.lifePathLabel, conditioning: r.conditioning, personalYear: py.py, key: py.key }
+    };
   }
 
   if (!record) {
@@ -3875,11 +3893,13 @@ function renderJournalCalendar() {
     const logs = monthLogsMap[dateStr] || [];
     const hasDice = logs.some(l => l.type === 'dice');
     const hasTarot = logs.some(l => l.type === 'tarot');
+    const hasNum = logs.some(l => l.type === 'numerology');
 
     const marks = [
       mood ? MOOD_EMOJIS[mood.mood_score] : '',
       hasDice ? '🎲' : '',
-      hasTarot ? '🃏' : ''
+      hasTarot ? '🃏' : '',
+      hasNum ? '🔢' : ''
     ].filter(Boolean).join('');
 
     const classes = [
@@ -3911,12 +3931,12 @@ function selectJournalDate(dateStr) {
   const logs = monthLogsMap[dateStr] || [];
   const listEl = document.getElementById('dayDivinationList');
   if (logs.length === 0) {
-    listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占星骰子或牌卡紀錄。</div>`;
+    listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占卜紀錄。</div>`;
   } else {
     listEl.innerHTML = logs.map(l => `
       <div class="log-item-card">
         <div class="log-item-head">
-          <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : '🃏 牌卡占卜'}</strong>
+          <strong style="color:var(--gold);">${l.type === 'dice' ? '🎲 占星骰子' : (l.type === 'numerology' ? '🔢 生命靈數' : '🃏 牌卡占卜')}</strong>
           <button class="log-del-btn" onclick="deleteDivinationLog('${l.id}')">刪除</button>
         </div>
         ${l.question ? `<div style="color:var(--text-muted); margin-bottom:3px;">問題：${esc(l.question)}</div>` : ''}
@@ -4466,3 +4486,879 @@ document.addEventListener('visibilitychange', () => {
 window.__APP_READY__ = true;
 initMultiDeckRoom();
 initLiff();
+
+// =========================================================================
+// 【🔢 生命靈數：解讀資料（依 Lynn 生命靈數講義濃縮改寫）】
+// =========================================================================
+
+// 生命道路：天賦／生命課題／特質／正面／負面（講義「天賦和生命的課題」）
+const NUM_LIFE_PATH = {
+  1: { gift: '天生的領頭者，有開創力、能獨立作業', lesson: '學會放低身段、謙虛，尊重別人', theme: '創造與自信', plus: '最有原創性的開創者', minus: '容易過度沉迷、鑽牛角尖' },
+  2: { gift: '擅長分工合作，能分辨細微差異', lesson: '練習獨立、有耐心，培養同理心', theme: '合作與平衡', plus: '天生的協調者、外交家', minus: '容易和別人互相依賴' },
+  3: { gift: '有創意，有說話與表達的天分', lesson: '腳踏實地、多聽別人意見，說出內心真正的感受', theme: '表達與創意', plus: '有感染力的表達者', minus: '情緒起伏大，時而亢奮時而低落' },
+  4: { gift: '做事能力強，懂得建立架構與制度', lesson: '安全感要從內心建立，而不是靠物質', theme: '穩定與安全', plus: '最可靠的實做者', minus: '缺乏安全感' },
+  5: { gift: '愛冒險，有推廣、銷售的天分', lesson: '拿出勇氣，善用自由開創更好的人生', theme: '自由與冒險', plus: '勇於探索的冒險家', minus: '容易被恐懼困住' },
+  6: { gift: '會照顧人，也有療癒他人的能力', lesson: '先愛自己，照顧好自己的內在小孩', theme: '責任與接納', plus: '溫暖的照顧者', minus: '要求完美、容易挑剔' },
+  7: { gift: '擅長研究調查，追根究柢找出真相', lesson: '追求真理，也願意接受事實', theme: '單獨與智慧', plus: '深入鑽研的學者', minus: '容易多疑、想太多' },
+  8: { gift: '務實、組織力強，有生意頭腦', lesson: '誠實面對自己，也誠實對待別人', theme: '金錢與力量', plus: '有魄力的領導者', minus: '容易消極、怕失敗' },
+  9: { gift: '想像力豐富，喜歡服務別人、帶給人快樂', lesson: '從夢想回到現實，發揮專長服務大眾', theme: '正直與慈悲', plus: '有大愛的助人者', minus: '容易過度投入、太狂熱' }
+};
+
+// 數字肯定宣言（改寫成可以每天對自己說的話）
+const NUM_AFFIRMATION = {
+  1: '我是獨立的個體，我喜歡現在的自己，也因此有自信。',
+  2: '面對生命中發生的任何事，我都能溫柔、開放、不設防地回應，不反彈也不崩潰。',
+  3: '用有創意的方式表達自己，讓我感到喜悅。',
+  4: '事情本來就是它該有的樣子，我如實接受、如實體驗。',
+  5: '我充滿活力，扎根在自己的能量裡，人生是一連串片刻的冒險。',
+  6: '唯有先愛自己、為自己真實的感受負責，我才能無條件地愛別人。',
+  7: '人生是一場要去體驗的奧秘，不是一道要解開的題目；允許自己「不知道」，我才能真正感受當下。',
+  8: '我有力量在這個世界上實現我真正想要的。',
+  9: '我能在生命中信任，也能放手。'
+};
+
+// 前世類型（生命道路判斷）
+const NUM_PAST_LIFE = {
+  master22: { title: '師父（22/4）', text: '前世透過在人群中實際磨練，內在長出智慧而成為師父。今生也有能力成為別人學習的榜樣。' },
+  master11: { title: '大師（11/2）', text: '前世透過直覺與靈感幫助別人。今生直覺敏銳，適合用直覺與靈性的方式助人。' },
+  master33: { title: '大師（33/6）', text: '前世透過「心」找到真實的自己，進而服務大眾。今生容易從照顧家人的小愛，走向服務群眾的大愛。' },
+  seeker7: { title: '修行者（7）', text: '帶著修行者的品質而來，傾向自己摸索、自創修行的方法。' },
+  seeker9: { title: '修行者（9）', text: '帶著修行者的品質而來，傾向跟隨師父的傳承來修行。' },
+  ordinary: { title: '普通人', text: '前世沒有特別修行，是一般人的生命狀態，今生專心走好自己的生命道路即可。' }
+};
+const NUM_PAST_LIFE_NOTE = '修行者、大師、師父來到世上，通常是要做一些對人類社會有意義的事。';
+
+// 業力數（生命道路、個性、靈魂驅策力出現 13/4、14/5、16/7 時）
+const NUM_KARMIC = {
+  13: '前世有很多話說不出口，像被困在身體裡一樣鬱悶。今生身體上的磨練較多，也常無法把真實想法說出來，比較勞碌。',
+  14: '前世充滿恐懼、退縮，非常沒有安全感。今生容易擔心焦慮，閒不下來，可能同時做兩份以上的工作。',
+  16: '前世在感情或家庭上吃了很多苦，也容易胡思亂想，最後可能獨自一人或去修行。今生談感情比較困難，甚至害怕談感情，感情或家庭的考驗較多。'
+};
+const NUM_KARMIC_NOTE = '業力數來自前世，藏在潛意識裡運作，約 36 歲之後有機會轉變。';
+const NUM_LATE_BLOOMER = '大器晚成數：走中老年運，比較晚熟，越往後越好。';
+
+// 循環數字（隱藏特質）
+const NUM_CYCLE_TEXT = {
+  2: '帶桃花，貴人多',
+  6: '有家庭責任感，重視美感',
+  7: '有潛在的修行者品質',
+  8: '帶財（偏財）',
+  9: '有潛在的修行者品質',
+  '11/2': '有潛在的大師品質',
+  '22/4': '有潛在的師父品質'
+};
+
+// 高峰數字（潛能）／挑戰數字（阻礙）
+const NUM_PINNACLE = {
+  1: '做自己；適合創業或當主管',
+  2: '帶桃花、貴人多；容易早婚',
+  3: '有創造力，敢說出想法',
+  4: '安穩踏實、務實，重視身體',
+  5: '愛自由、愛冒險；可能分隔兩地、到外地或國外讀書工作，也較容易分居',
+  6: '有道德責任感，以家庭為重、重感情；容易早婚',
+  7: '想要獨處、修行、學習，智慧開啟；適合走專業，需要獨立空間',
+  8: '愛賺錢、財運旺；適合創業或當主管',
+  9: '有大愛；適合藝術、修行、當志工'
+};
+const NUM_CHALLENGE = {
+  0: '最好命的組合，這段時間沒有特別大的挑戰或功課',
+  1: '自己是最大的敵人，容易沒信心',
+  2: '人際關係的課題；容易遇到小人或爛桃花',
+  3: '容易憂鬱或煩躁、悶在心裡；口舌是非，不擅溝通',
+  4: '身體小毛病；沒安全感，容易擔心緊張',
+  5: '莫名的恐懼、焦慮，容易恐慌；生活中小變動多',
+  6: '道德責任感的課題；感情問題多、家庭功課重，可能不想結婚',
+  7: '容易懷疑、批判、憤世嫉俗；學東西只有三分鐘熱度',
+  8: '容易漏財，不適合投資或創業'
+};
+
+// 制約數字（7 歲前形成的存活模式）
+const NUM_CONDITIONING = {
+  1: { topic: '自尊心', pattern: '想證明自己可以、要求完美、愛面子、固執', heal: '接納自己' },
+  2: { topic: '依賴', pattern: '看人臉色、順從，希望被愛', heal: '說出自己要什麼，獨立、不怕受傷' },
+  3: { topic: '表達', pattern: '能量耗在不真實的表達上；有點叛逆、愛講話，可能是開心果，也可能悶悶的；穿著誇張引人注意', heal: '真實表達自己想要的' },
+  4: { topic: '安全感', pattern: '容易生病、焦慮、保守，很會保護自己；只和少數好友往來', heal: '從小多運動、回到身體，學會信任自己' },
+  5: { topic: '恐懼', pattern: '用誇張來掩飾恐懼；調皮、停不下來、活力旺盛、跳 tone，適合國外或體制外學校', heal: '多活動發洩精力，給予自由的環境' },
+  6: { topic: '批判', pattern: '乖小孩，做不好就有罪惡感；容易碎念、認命，容易被家庭或感情情緒勒索', heal: '傾聽內心、愛自己、為自己負責' },
+  7: { topic: '想知道', pattern: '聰明、重細節、喜歡獨處，天才型、愛問為什麼；怕自己變笨，常活在自己的世界', heal: '多體驗生活，讓腦袋安靜下來' },
+  8: { topic: '控制', pattern: '想成功、怕失敗，掌控慾強；只做有把握的事、喜歡指揮別人、愛錢', heal: '不害怕失敗' },
+  9: { topic: '對自己慈悲', pattern: '犧牲奉獻、有藝術特質，體諒別人，喜歡被需要的感覺、熱心服務', heal: '傾聽自己的感覺' }
+};
+const NUM_CONDITIONING_GROUP = {
+  1: '1、8 的孩子在第一階段就容易被看見、被交付重任；1、7 自主性高。',
+  2: '2、4、6、9 的孩子比較好帶，但 2 要看心情。',
+  3: '3、5、7 的孩子比較難帶。',
+  4: '2、4、6、9 的孩子比較好帶；4、6 長大後最不常換工作。',
+  5: '3、5、7 的孩子比較難帶。',
+  6: '2、4、6、9 的孩子比較好帶；4、6 長大後最不常換工作。',
+  7: '3、5、7 的孩子比較難帶；1、7 自主性高。',
+  8: '1、8 的孩子在第一階段就容易被看見、被交付重任。',
+  9: '2、4、6、9 的孩子比較好帶。'
+};
+
+// 個人年（流年運勢）
+const NUM_PERSONAL_YEAR = {
+  1: { topic: '新開始、播種', plain: '可能有新工作或新戀情；想要有自己的時間與空間；功課是獨立。', learn: '走向新方向，成為獨立的個體；也和父親或男性的關係有關。' },
+  2: { topic: '順流、感覺與需求', plain: '桃花旺、容易戀愛、遇到正緣或想結婚；貴人和小人都會出現；功課是人際關係。', learn: '耐心順著生命的流動；也和母親或女性的連結有關。' },
+  3: { topic: '擴展、享受自己', plain: '工作運旺、做事有動力，容易表達想法；也容易有口角是非；功課是工作與合作。', learn: '在工作上發揮創意、展現自己，換個新形象。' },
+  4: { topic: '面對現實、安全感', plain: '運勢較弱，要留意身體、多運動保養；功課是健康。', learn: '回到現實與身體，如實接受發生的事。' },
+  5: { topic: '自由、自發、面對恐懼', plain: '生命可能有大轉變，例如換工作或新戀情；適合旅行；功課是冒險與變動。', learn: '敢冒險、擁抱改變，有勇氣走出恐懼。' },
+  6: { topic: '愛與責任', plain: '桃花旺、想結婚或有懷孕的可能；對家庭感情有責任，也可能是關係結束、重新開始的一年；功課是家庭與責任。', learn: '回到心，先愛自己；關係可能建立，也可能破碎。' },
+  7: { topic: '沉潛、靜心、單獨', plain: '喜歡獨處，適合學新技能；容易胡思亂想，運勢較弱；功課是單獨與靜心。', learn: '深入探索內在、尋找自己，是休息或學習的時候。' },
+  8: { topic: '金錢與權力', plain: '財運旺、有升遷機會，可以創業；但金錢可能大起大落；功課是金錢。', learn: '能量高昂，適合賺錢、投資、買房；學習放掉控制，找回自己的力量。' },
+  9: { topic: '完成與放下', plain: '舊的結束、新的開始；以前的人事物可能回來考驗你，容易覺得混亂；前八年有努力，這年就是收成。', learn: '信任與放手，適合斷捨離；久未聯絡的人事物會再出現。' }
+};
+const NUM_PERSONAL_YEAR_TAGS = [
+  { nums: [1, 3, 5, 8], text: '適合創業、換工作' },
+  { nums: [3, 8], text: '有升遷、轉職、加薪機會' },
+  { nums: [3, 7, 8], text: '考運好（7 最好）' },
+  { nums: [2, 6], text: '正緣與桃花旺' },
+  { nums: [2, 4, 6, 7], text: '不宜換工作' },
+  { nums: [4, 7, 9], text: '運勢較弱（4 最弱）' }
+];
+
+// 鑰匙 Key（個人年＋制約數字）
+const NUM_KEY = {
+  1: '回到自己身上，做自己、對自己有信心，發揮獨立自主的能力。',
+  2: '透過人來學習：多和人群接觸，不要只活在自己的世界，也接受自己現在的狀態。',
+  3: '學會表達、透過溝通呈現自己；開心過日子，做喜歡的事來發揮創造力。',
+  4: '透過身體務實地做事，多和身體、和大自然連結。',
+  5: '勇敢嘗試新事物、接受挑戰；越動越順，順著流走。',
+  6: '在感情裡先學會愛自己，才能平衡地付出與接受；為自己負責，練習無條件的愛。',
+  7: '多靜心、給自己獨處的空間，修心、學習新技能。',
+  8: '不要過度控制，相信自己有能力達成想要的，想要的都能得到。',
+  9: '信任一切的發生，學會放手，發揮慈悲與大愛。'
+};
+
+// 個性（外在面具，可視為上升星座）
+const NUM_PERSONALITY = {
+  1: { type: '大男人／大女人型', text: '獨立做自己、做事有計畫，有獨創性、追求完美；愛面子、固執，對自己和別人都要求高，不喜歡被管。別想改變 1 號的人。',
+       combos: { 10: '大器晚成，像小孩一樣固執', 19: '大男人，但內心善良', 28: '大男人，在意別人的想法，內心想掌控', 37: '有點搞怪、有創意，內心有智慧，說話犀利' } },
+  2: { type: '溫柔配合型', text: '喜歡配合別人、重視協調；容易太聽別人而失去自己，優柔寡斷、依賴，常常出神，沒什麼主見。',
+       combos: { 20: '大器晚成，較沒主見、依賴，很在意別人看法', 11: '大師型：直覺強、人緣好，有時獨立有時依賴，配不配合要看心情' } },
+  3: { type: '時而開心時而悶的怪咖型', text: '有才華、有理想，喜歡打扮得與眾不同、吸引目光；愛說話、愛表現，想開心過日子；有時誇張、口是心非，有時又把自己封閉起來。',
+       combos: { 30: '大器晚成，最叛逆、創意十足，愛講話又悶騷', 12: '有主見但內心在意別人，表達力強，偶爾憂鬱、叛逆', 21: '在意別人的想法，表達力強，有叛逆特質，容易憂鬱或躁鬱' } },
+  4: { type: '保守務實型', text: '做事有秩序、規律、小心謹慎，重視標準流程；容易困在自己的框架裡，沒安全感、怕事情沒做好、容易緊張。',
+       combos: { 40: '大器晚成，很務實，較沒安全感、易緊張', 13: '個性較苦悶，常有話說不出口，容易往負面想', 22: '有師父的品質，透過人來學習、很有智慧，可以成為別人的榜樣', 31: '務實又有創造力，做事可靠，敢表達但容易焦慮' } },
+  5: { type: '愛冒險／自由型', text: '好奇心重，不喜歡被綁住，希望生命豐富多彩；重視感官享受，跟各種人都能往來，想到就會真的去做。',
+       combos: { 50: '大器晚成，憑感覺做事、不在意別人，敢冒險但心不定', 14: '常有莫名的恐懼，內心沒安全感，容易退縮', 23: '容易人來瘋、受別人影響，活潑外向、看場合說話', 32: '隨心所欲、喜歡冒險，但仍有小恐懼', 41: '在安全範圍內冒險，容易擔心、往負面想' } },
+  6: { type: '新好男人／新好女人型', text: '是個好人，重是非對錯，喜歡照顧人；重家庭、有責任感、想成家，喜歡美的事物；對熟的人會碎碎念。',
+       combos: { 60: '大器晚成，非常有責任感、顧家專情，道德感強', 15: '會扛起家庭責任，道德批判力強，專情', 24: '在意家人和伴侶的想法，願意付出，內心渴望被愛', 33: '有大師的品質，透過心表達自己，從家庭小愛走向群眾大愛', 42: '對家庭感情較沒安全感，受傳統觀念影響，不太敢改變', 51: '看心情為家人付出，常給家人或伴侶驚喜' } },
+  7: { type: '聰明思考型', text: '頭腦型、有計畫、聰明，喜歡靜心，不太愛社交；喜歡學習但常三分鐘熱度，愛辯解、愛問為什麼，是最難搞定的一型。',
+       combos: { 70: '大器晚成，很愛問為什麼、愛學習但容易三分鐘熱度', 16: '感情較不順，容易往負面想或說出負面的話', 25: '在意別人想法，聰明反應快，吵架時據理力爭', 34: '想法天馬行空，有創意、點子多', 43: '想法保守，有話藏心裡，不喜歡溝通', 52: '想法和說法多變，想得多做得少', 61: '重家庭感情，感情不順時容易怪罪別人' } },
+  8: { type: '老闆／控制型', text: '組織管理者、生意人，只做有把握的事；喜歡掌控，也愛名牌、愛花錢。',
+       combos: { 80: '大器晚成，想賺錢也愛花錢，怕失敗', 17: '能力強、組織管理強，靠自己賺錢，掌控慾強', 26: '會替人著想，容易和別人合作賺錢', 35: '靠口才、創意或投資賺錢，點子多、喜歡創業', 44: '賺錢方式保守，在熟悉的領域工作', 53: '喜歡海外或多方投資，膽子大，可能創立另類事業', 62: '可能經營家族事業，對家人慷慨，用人偏好熟人', 71: '靠專業賺錢，投資前會先研究' } },
+  9: { type: '帥哥美女／藝術型', text: '有大愛、重感覺、不看重金錢，容易和人相處；像宗教家或藝術家，有時是爛好人。',
+       combos: { 90: '大器晚成，非常慈悲有大愛，有時很戲劇化', 18: '有主見、掌控力強，但對人有大愛', 27: '在意別人、內心會批判，但仍會為人付出', 36: '有創意的藝術或宗教型，會表演', 45: '在安全熟悉的環境裡付出', 54: '看心情對人好，想付出就付出', 63: '對家人或伴侶無私付出', 72: '在修行團體中全心付出、不求回報', 81: '可能靠宗教或藝術賺錢、成為領袖，喜歡被愛戴' } }
+};
+
+// 靈魂驅策力（內在最深的渴望，可視為月亮／金星）
+const NUM_SOUL = {
+  1: { text: '想成為自己生命的主導者、能自主；容易被大男人／大女人型吸引。', minus: '太想證明自己',
+       combos: {} },
+  2: { text: '內在是協調者、和平者；喜歡溫和的人，例如暖男或小鳥依人型。', minus: '常配合別人而失去自己、依賴他人',
+       combos: { 11: '內在有大師的品質，喜歡直覺強又有智慧的對象' } },
+  3: { text: '想找能一起笑、一起哭的人；容易被有才華、叛逆或悶騷的人吸引。靈魂本身就有點難搞，較容易花心。', minus: '容易幻想、做白日夢',
+       combos: {} },
+  4: { text: '想學會「活在當下」，靈魂需要安全感；喜歡務實型的對象。', minus: '沒安全感',
+       combos: { 13: '容易找困難的對象來修行', 22: '喜歡成熟有智慧的對象' } },
+  5: { text: '渴望內在的自由，喜歡活潑外向的人，容易有遠距離或異國戀；關係不會太黏，被控制太多就會想離開；內心深處怕被困住。', minus: '恐懼',
+       combos: { 14: '對伴侶容易沒安全感，對感情有恐懼' } },
+  6: { text: '心容易覺得空空的，需要回到心感覺自己；想要被愛、被照顧，付出時帶著期待；喜歡好爸爸／好媽媽型，功課是學習無條件的愛。', minus: '容易碎碎念、內在批判',
+       combos: { 15: '怕失去對象，因此帶著期待', 33: '內在很有愛也會表達出來，會找有智慧的暖男或賢妻良母型' } },
+  7: { text: '深深渴望被了解，常問「我這輩子來做什麼」，被懂了才覺得被愛；喜歡專業、聰明理性、有智慧的人。', minus: '容易胡思亂想',
+       combos: { 16: '前世在感情或家庭吃過苦，內在很苦但不表現出來；容易遇到困難的對象，或在感情中成為悲情主角' } },
+  8: { text: '內在很想要力量、掌控力強；容易被有權或有錢的人吸引。', minus: '落入控制',
+       combos: { 44: '保守型的掌控者', 17: '自我掌控力強' } },
+  9: { text: '有大愛、心腸軟，關係較開放；喜歡有藝術氣質、外型好、包容的人。', minus: '對人太好、不會說不',
+       combos: { 18: '喜歡有能力、有錢，外表也不錯的對象' } }
+};
+
+// 表現數字（做事的型態與專長，可視為水星／火星／木星）
+const NUM_EXPRESSION = {
+  1: { text: '獨立作業、不喜歡聽命於人，喜歡找新方法，追求完美、有獨創性。', minus: '太過自信、過度要求完美', jobs: '發明、專利、創意或專案經理、主管、老闆',
+       combos: {} },
+  2: { text: '擅長協調與合作，是很好的配合者，貴人多。', minus: '依賴別人的想法、沒主見、效率較低；容易受人影響，不適合當顧問', jobs: '與人相關的工作：秘書、櫃台、助理、特助、客服、外交或和平組織',
+       combos: { 11: '適合直覺或身心靈相關的工作' } },
+  3: { text: '有創意、表達能力強、反應快，外語能力好，適合以口為業。', minus: '在乎表面、談話流於膚淺', jobs: '設計、公關、主持、翻譯口譯、業務與銷售、行銷企劃、記者編輯、顧問講師、自媒體',
+       combos: { 12: '口才好，容易自嗨', 21: '看人說話，在意別人想法' } },
+  4: { text: '有秩序、建構能力強，喜歡穩定、吃苦耐勞，比較不喜歡和人接觸的工作。', minus: '沒安全感、不知變通、固執、懶惰', jobs: '農業園藝、按摩、公務員、行政總務、倉管品管、手作',
+       combos: { 13: '工作很辛苦，卻越苦越起勁', 31: '工作認真，也比較敢表達想法', 22: '可能在專業領域成為師父級的達人，也適合修行' } },
+  5: { text: '多元、有挑戰性、變動大，可能同時做好幾份工作，常換工作，適合在外地或國外發展。', minus: '一次跨太多行業', jobs: '空服、旅遊導遊、運輸、外勤業務、接案自由業、舞蹈瑜珈健身、外商',
+       combos: { 14: '喜歡有挑戰、有難度的工作，越苦越起勁', 23: '喜歡和人有關的挑戰性工作', 32: '喜歡有創意又有挑戰的工作', 41: '在穩定環境中做有變化的工作' } },
+  6: { text: '很會照顧人、有耐心、願意付出。', minus: '不負責任、挑剔、碎念，難拒絕別人的要求', jobs: '社工、護理、心理、看護、中小學教師、保母、服務業、美髮美容服飾等美的產業',
+       combos: { 15: '會把分內工作做好', 24: '配合主管同事、為人付出的工作', 42: '在穩定環境中認真工作', 51: '在變動環境中任勞任怨', 33: '容易在工作中成為大師或身心靈老師，做對社會有意義的事，責任感極強' } },
+  7: { text: '喜歡學習、愛問為什麼，但容易三分鐘熱度。', minus: '想太多、考慮太多', jobs: '專業工作：律師、醫師、會計師、大學教授、工程師、研究、專科護理師',
+       combos: { 16: '在專業領域中以自己為主，和主管同事相處較難', 25: '在專業中會替人著想，適合與人相關的研究', 34: '很會講也很會問，適合創意研究', 43: '比較悶、重安全感，能專心研究', 52: '講求變化、懂變通，適合有挑戰性的研究', 61: '重服務、以人為主，適合家庭感情方面的研究' } },
+  8: { text: '適合管理組織、與錢有關的工作，老闆型。', minus: '對權力和錢有恐懼', jobs: '老闆、管理者、生意人、銀行金融財務、證券、會計、諮詢顧問、創業',
+       combos: { 17: '喜歡自己當老闆，較獨斷', 26: '會組織專業人才來管理，替人著想', 35: '創意管理，喜歡挑戰新興行業', 44: '喜歡在大公司穩定往上爬到主管', 53: '企圖心強，喜歡挑戰高薪或投資', 62: '責任制管理，以服務大眾為主', 71: '專業型管理' } },
+  9: { text: '重理想、有大愛，能同理別人，適合宗教或藝術領域。', minus: '心理上付出太多、容易當爛好人', jobs: '保險、演藝、慈善、宗教、藝術創作、音樂、經紀人',
+       combos: { 18: '自己創業又服務大眾，例如身心靈中心', 27: '與人有關的藝術、宗教或保險工作', 36: '創意型的藝術、音樂或演藝工作', 45: '在穩定環境中服務大眾', 54: '自由業，做好玩的事，企圖心不強', 63: '基金會、志工等服務大眾的工作', 72: '專業的服務大眾工作', 81: '藝術或宗教的管理工作' } }
+};
+
+// 成熟數字（約 36 歲開始展現，可視為土星）
+const NUM_MATURITY = {
+  1: '接受自己、更有自信與獨立，可能創業當老闆。',
+  2: '更相信自己的感覺，喜歡和人群相處、做與人有關的工作；貴人與桃花變多，直覺敏銳、懂得合作。',
+  3: '更會享受生命、開心過日子，愛說話、愛表達，靠口才和創意發揮。',
+  4: '越來越有安全感，穩定務實，重視身體。',
+  5: '更敢冒險、嘗試新事物，順著流走；可能到外地或國外發展、旅行，或走自由業。',
+  6: '更重視心靈感受，願意不求回報地付出，有責任感、回歸家庭；適合美的產業、服務業或身心靈老師。',
+  7: '走向靜心、單獨與智慧，專業性更強，可能獨自修行、自創修行方法。',
+  8: '企圖心越來越強、更清楚自己要什麼，愛賺錢，可能創業或當主管老闆。',
+  9: '更信任自己、學會放手，可能投入宗教藝術、志工或大眾修行。'
+};
+const NUM_WORK_STYLE = [
+  { nums: [1, 8], text: '有企圖心，適合當主管或老闆' },
+  { nums: [2, 4, 6, 9], text: '企圖心不強、配合度高，是很好的助手' },
+  { nums: [4, 6], text: '最吃苦耐勞，待得最久' },
+  { nums: [3, 5], text: '業務型，口才好' },
+  { nums: [7], text: '走專業' },
+  { nums: [5], text: '最常換工作，較不穩定' },
+  { nums: [1, 4, 8], text: '越老越認真工作' }
+];
+
+// 業的圖表：數字出現 0 次 → 今生要學的主題
+const NUM_KARMA_THEME = {
+  1: '獨立、做自己', 2: '人際關係、接受自己', 3: '溝通、創造力', 4: '安全感、注意身體', 5: '冒險、面對恐懼',
+  6: '負責任、無條件的付出', 7: '單獨、智慧', 8: '金錢、力量', 9: '放手、對自己慈悲'
+};
+
+// 業的圖表：各數字出現 1～9 次（8 另有賺錢與創業方式表）
+const NUM_KARMA_COUNT = {
+  1: ['獨立做自己', '透過別人的肯定做自己', '愛表現、愛講話地做自己', '有安全感地做自己', '越自由越能做自己', '透過家庭或感情肯定自己', '透過修行做自己', '透過找到自己的力量做自己', '透過服務大眾做自己'],
+  2: ['自己肯定自己，自己決定和誰交朋友', '人緣好', '和人溝通順暢', '和人在一起就有安全感', '和人相處自在', '重視家族情感', '適合修行團體', '人際關係偏重金錢利益', '適合志工團體'],
+  3: ['自成一格的表達方式', '會配合對方溝通', '在團體或小組中產生創造力', '保守型的溝通', '表達誇張', '表達偏向道德、傳統', '常用靈性的語言', '常用金錢商業的語言', '說話很佛系'],
+  4: ['自己給自己安全感', '別人給的安全感', '群體給的安全感', '全方位的安全感', '因恐懼而沒安全感，只在安全範圍內自由', '家庭感情穩定就有安全感', '專心修行就有安全感', '有錢、有存款就有安全感', '服務大眾就有安全感'],
+  5: ['獨自冒險；恐懼來自自己', '結伴冒險；因為人而產生恐懼', '喜歡三人以上一起冒險；恐懼來自別人', '在安全範圍內冒險；恐懼來自沒安全感', '超大的冒險，也有超大的恐懼', '和家人一起行動旅遊；恐懼來自家庭', '嘗試另類修行；修得不好就恐懼', '勇於玩金錢遊戲；損財就恐懼', '用另類方式服務大眾；不被需要就恐懼'],
+  6: ['為自己付出、負責', '為別人付出、負責', '為團體付出、負責', '為安全感付出、負責', '不想負責', '為家人付出、負責', '為修行付出、負責', '為投資或金錢付出、負責', '為大眾付出、負責'],
+  7: ['自己給自己空間，靠自己開啟智慧', '在人群中保留自己的空間，透過人群開啟智慧', '在自己的獨處空間裡產生創造力', '在安全的空間裡產生智慧', '另類修行（不固定或移動式）', '透過家庭或感情修行', '用自己的體悟自創修行', '透過金錢或現實修行', '透過服務大眾修行'],
+  9: ['對自己慈悲，放下對自己的執著', '透過別人放下執著', '放下對團體的需要', '放下對安全感的執著', '放下恐懼', '放下對家庭或感情的執著', '放下頭腦的執著', '放下對金錢或現實的執著', '放下對服務大眾、被大眾需要的執著']
+};
+const NUM_KARMA_EIGHT = [
+  { money: '容易漏財', biz: '不適合創業' },
+  { money: '靠自己賺', biz: '獨資' },
+  { money: '靠人賺錢，別人會給錢', biz: '兩人合夥' },
+  { money: '靠口才，或創作、創意設計賺錢', biz: '三人合夥' },
+  { money: '穩定財，例如公家機關', biz: '不適合創業' },
+  { money: '自由業、業務、導遊、接案，收入較不穩定', biz: '個人工作室，不一定要創業' },
+  { money: '教學、服務業', biz: '不適合創業' },
+  { money: '靠專業賺錢', biz: '不適合創業' },
+  { money: '投資，用錢滾錢', biz: '自己當老闆，或被公司請去當 CEO' },
+  { money: '演藝、藝術、宗教服務', biz: '不適合創業' }
+];
+
+// 性情氣質（頭腦 1+8、情緒 2+3+6、身體 4+5、直覺 7+9 的出現次數）
+const NUM_TEMPERAMENT = {
+  mind: { label: '🧠 頭腦', sub: '1、8', rows: ['煩惱來得快去得快', '容易困在自己的想法裡', '想法容易受別人影響', '點子和想法很多', '容易卡住、不知變通（沒安全感）', '跳 tone，像活在另一個時空', '想法受家庭、道德或感情影響', '總在找答案、問為什麼', '常想著怎麼賺錢', '常想著怎麼拯救人類與世界'] },
+  emotion: { label: '💗 情緒', sub: '2、3、6', rows: ['情緒穩定，不太起伏', '受自己的情緒影響', '受別人的情緒影響', '溝通不良時容易有情緒', '內在沒安全感時容易有情緒', '情緒起伏很大', '受家庭或感情影響', '找不到答案時有情緒', '失去控制、或為錢煩惱時有情緒', '被群眾誤解時有情緒'] },
+  physical: { label: '🌿 身體', sub: '4、5', rows: ['身體大致無恙', '身體狀況多半是自己引起的', '容易被別人的負面能量影響', '溝通不良或憂鬱煩躁時影響身體', '沒安全感時影響身體', '莫名的恐懼擔心影響身體', '家庭責任或情傷影響身體', '想太多、沒有真正去學習時影響身體', '沒錢時影響身體', '覺得沒人需要自己時影響身體'] },
+  intuitive: { label: '✨ 直覺', sub: '7、9', rows: ['靈光一現型', '自己就有管道和天線', '透過人產生靈感', '透過溝通、集思廣益產生靈感', '身體好、有安全感時才有靈感', '靈感來自四面八方', '感情家庭穩定時直覺最準', '透過修行、向師父學習開啟直覺', '在金錢運用上特別有直覺', '清楚自己的使命與界線時直覺最準'] }
+};
+
+// 合盤速配指數（從自己的靈魂驅策力配對對方）
+const NUM_MATCH_RULES = [
+  { field: 'soul', label: '靈魂驅策力', exact: 100, digit: 95, kind: '靈魂伴侶' },
+  { field: 'life', label: '生命道路', exact: 85, digit: 80, kind: '學習伴侶' },
+  { field: 'personality', label: '個性', exact: 75, digit: 70, kind: '互補伴侶' }
+];
+
+// =========================================================================
+// 【🔢 生命靈數：計算（照「生命靈數.xlsx」work 工作表的公式）】
+// 欄位對照：K=sum、L=life_path、N/O/P=循環數字、S/V/Y/AB=高峰、T/W/Z/AC=挑戰、
+// AD=制約、AE=個人年、AF=key、AJ=個性、AL=靈魂驅策力、AN=表現數字、AO=成熟數字、
+// AQ～AY=業的圖表 1～9 出現次數、AZ～BC=性情氣質（頭腦・情緒・身體・直覺）。
+// Excel 的兩處限制在這裡已修正：①總和只有個位數時，Excel 的 LEFT+RIGHT 會把它加兩次；
+// ②個人年固定用 2024（宇宙年 8），這裡改用當年度。
+// =========================================================================
+const NUM_LETTER_VALUE = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 1, k: 2, l: 3, m: 4, n: 5, o: 6, p: 7, q: 8, r: 9, s: 1, t: 2, u: 3, v: 4, w: 5, x: 6, y: 7, z: 8 };
+const NUM_VOWELS = 'aeiou';
+
+function numDigitSum(n) {
+  return String(Math.abs(Math.trunc(n))).split('').reduce((a, b) => a + Number(b), 0);
+}
+
+// 化成個位數（0 維持 0，挑戰數字會用到）
+function numRoot(n) {
+  n = Math.abs(Math.trunc(n));
+  return n === 0 ? 0 : 1 + ((n - 1) % 9);
+}
+
+// 複合數字：兩位數相加為 11 時記成 11（例如 29、38 → 11/2）
+function numCompound(n) {
+  let c = Math.abs(Math.trunc(n));
+  while (c > 99) c = numDigitSum(c);
+  if (c >= 10 && numDigitSum(c) === 11) c = 11;
+  return c;
+}
+
+// 顯示成「34/7」「11/2」「22/4」；個位數就只顯示個位數
+function numLabel(n) {
+  const c = numCompound(n);
+  return c < 10 ? String(c) : `${c}/${numRoot(c)}`;
+}
+
+// 宇宙年：西元年各位數相加再化成個位數（2024 → 8、2026 → 1）
+function numUniversalYear(year) {
+  return numRoot(numDigitSum(year));
+}
+
+function numParseName(raw) {
+  return String(raw || '').toLowerCase().replace(/[^a-z]/g, '');
+}
+
+// 個人年的實際區間（講義：起始月份 = 10 − 個人年；個人年 9 走 20 個月，其餘走 11 個月）
+function numPersonalYearPeriod(year, py) {
+  const startIdx = year * 12 + (10 - py) - 1;
+  const endIdx = startIdx + (py === 9 ? 19 : 10);
+  const fmt = idx => `${Math.floor(idx / 12)}/${String((idx % 12) + 1).padStart(2, '0')}`;
+  return { start: fmt(startIdx), end: fmt(endIdx), startIdx, endIdx };
+}
+
+function computeNumerology(dateStr, nameRaw, refDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!m) return null;
+  const [yStr, mmStr, ddStr] = [m[1], m[2], m[3]];
+  const digits = (mmStr + ddStr + yStr).split('').map(Number);
+  const today = refDate instanceof Date ? refDate : new Date();
+
+  // 生命道路（K、L、M）
+  const sum = digits.reduce((a, b) => a + b, 0);
+  const lifePath = numRoot(sum);
+  const lifePathCompound = numCompound(sum);
+
+  // 循環數字（N、O、P）
+  const cycleMonthRaw = digits[0] + digits[1];
+  const cycleDayRaw = digits[2] + digits[3];
+  const cycleYearRaw = digits[4] + digits[5] + digits[6] + digits[7];
+  const cycM = numRoot(cycleMonthRaw);
+  const cycD = numRoot(cycleDayRaw);
+  const cycY = numRoot(cycleYearRaw);
+  // 講義：循環數字出現 11/2、22/4 有潛在大師／師父品質（Excel 沒有這一欄，額外標示）
+  const hiddenMaster = (vals) => {
+    for (const v of vals) {
+      if (v === 22) return '22/4';
+      if (v === 11 || (v >= 10 && numDigitSum(v) === 11)) return '11/2';
+    }
+    return '';
+  };
+  const cycles = [
+    { key: 'month', label: '月', value: cycM, raw: cycleMonthRaw, master: hiddenMaster([Number(mmStr), cycleMonthRaw]) },
+    { key: 'day', label: '日', value: cycD, raw: cycleDayRaw, master: hiddenMaster([Number(ddStr), cycleDayRaw]) },
+    { key: 'year', label: '年', value: cycY, raw: cycleYearRaw, master: hiddenMaster([cycleYearRaw]) }
+  ];
+
+  // 高峰數字（S、V、Y、AB）與挑戰數字（T、W、Z、AC）
+  const p1 = numRoot(cycM + cycD);
+  const p2 = numRoot(cycD + cycY);
+  const p3 = numRoot(p1 + p2);
+  const p4 = numRoot(cycM + cycY);
+  const c1 = Math.abs(cycM - cycD);
+  const c2 = Math.abs(cycD - cycY);
+  const c3 = Math.abs(c1 - c2);
+  const c4 = Math.abs(cycM - cycY);
+
+  // 生命四階段（R、U、X、AA）：第一階段到 36 − 生命道路歲，之後每 9 年一段
+  const birthYear = Number(yStr);
+  let age = today.getFullYear() - birthYear;
+  const beforeBirthday = (today.getMonth() + 1) * 100 + today.getDate() < Number(mmStr) * 100 + Number(ddStr);
+  if (beforeBirthday) age -= 1;
+  const stages = [
+    { no: 1, from: 0, to: 36 - lifePath, pinnacle: p1, challenge: c1, pFormula: '月＋日', cFormula: '|月−日|' },
+    { no: 2, from: 37 - lifePath, to: 45 - lifePath, pinnacle: p2, challenge: c2, pFormula: '日＋年', cFormula: '|日−年|' },
+    { no: 3, from: 46 - lifePath, to: 54 - lifePath, pinnacle: p3, challenge: c3, pFormula: '第一＋第二高峰', cFormula: '|第一−第二挑戰|' },
+    { no: 4, from: 55 - lifePath, to: null, pinnacle: p4, challenge: c4, pFormula: '月＋年', cFormula: '|月−年|' }
+  ];
+  stages.forEach(s => {
+    s.current = age >= s.from && (s.to === null || age <= s.to);
+    s.calYearFrom = birthYear + s.from;
+    s.calYearTo = s.to === null ? null : birthYear + s.to;
+  });
+
+  // 制約數字（AD）＝月＋日化簡（＝第一高峰）
+  const conditioning = numRoot(cycM + cycD);
+
+  // 個人年（AE）＝宇宙年＋月＋日化簡；鑰匙 Key（AF）＝制約＋個人年化簡
+  const personalYearFor = (yr) => {
+    const universal = numUniversalYear(yr);
+    const py = numRoot(universal + cycM + cycD);
+    const key = numRoot(conditioning + py);
+    return { year: yr, universal, py, key, period: numPersonalYearPeriod(yr, py) };
+  };
+  const thisYear = today.getFullYear();
+  const pyThis = personalYearFor(thisYear);
+  const pyPrev = personalYearFor(thisYear - 1);
+  const pyNext = personalYearFor(thisYear + 1);
+  const nowIdx = thisYear * 12 + today.getMonth();
+  const pyCurrent = nowIdx >= pyThis.period.startIdx ? pyThis : pyPrev;
+
+  const result = {
+    dateStr, digits, sum, age,
+    lifePath, lifePathCompound, lifePathLabel: numLabel(sum),
+    cycles, stages, conditioning,
+    personalYear: { thisYear: pyThis, prevYear: pyPrev, nextYear: pyNext, current: pyCurrent },
+    name: null
+  };
+
+  // 名字的部分（AH～BC）
+  const letters = numParseName(nameRaw);
+  if (letters) {
+    let consonantSum = 0, vowelSum = 0;
+    const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const letterValues = [];
+    for (const ch of letters) {
+      const v = NUM_LETTER_VALUE[ch];
+      letterValues.push(v);
+      counts[v] += 1;
+      if (NUM_VOWELS.includes(ch)) vowelSum += v; else consonantSum += v;
+    }
+    const personality = numCompound(consonantSum);
+    const soul = numCompound(vowelSum);
+    // 表現數字：個性＋靈魂驅策力（用 11/2 這類複合數字相加），兩位數相加 > 9 時再加一次
+    let expRaw = personality + soul;
+    let expCompound = expRaw;
+    while (expCompound > 99) expCompound = numDigitSum(expCompound);
+    if (expCompound >= 10 && numDigitSum(expCompound) > 9) expCompound = numDigitSum(expCompound);
+    const expression = numRoot(expRaw);
+    const maturity = numRoot(expression + lifePath);
+    result.name = {
+      raw: String(nameRaw || '').trim(),
+      letters, letterValues,
+      consonantSum, vowelSum,
+      personality: numRoot(personality), personalityCompound: personality, personalityLabel: numLabel(personality),
+      soul: numRoot(soul), soulCompound: soul, soulLabel: numLabel(soul),
+      expressionRaw: expRaw, expression, expressionCompound: expCompound, expressionLabel: numLabel(expCompound),
+      maturity,
+      counts,
+      missing: [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => counts[n] === 0),
+      temperament: {
+        mind: counts[1] + counts[8],
+        emotion: counts[2] + counts[3] + counts[6],
+        physical: counts[4] + counts[5],
+        intuitive: counts[7] + counts[9]
+      }
+    };
+  }
+  return result;
+}
+
+// =========================================================================
+// 【🔢 生命靈數：畫面】解盤順序照講義：
+// A 生命道路 → B 個性 → C 靈魂驅策力 → D 制約（從小）→ E 今年流年＋Key
+// → F 生命四階段 → G 表現數字（工作）→ H 成熟數字（36 歲後）→ I 業的圖表 → J 性情氣質
+// =========================================================================
+let lastNumResult = null;
+
+function renderNumChartOptions() {
+  const sel = document.getElementById('numChartSelect');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">— 不帶入，手動輸入 —</option>` +
+    savedCharts.map((c, idx) =>
+      `<option value="${idx}">${esc(c.profile_name)}（${esc(String(c.birth_date || '').slice(0, 10))}）</option>`
+    ).join('');
+  if (prev && savedCharts[parseInt(prev, 10)]) sel.value = prev;
+}
+
+function onSelectNumChart() {
+  const val = document.getElementById('numChartSelect').value;
+  if (val === '') return;
+  const chart = savedCharts[parseInt(val, 10)];
+  if (chart && chart.birth_date) {
+    document.getElementById('numBirthDate').value = String(chart.birth_date).slice(0, 10);
+  }
+}
+
+function numBall(n, extraClass) {
+  return `<span class="num-ball${extraClass ? ' ' + extraClass : ''}">${esc(n)}</span>`;
+}
+
+function numRow(label, html) {
+  return `<div class="num-row"><span class="num-row-label">${label}</span><span class="num-row-text">${html}</span></div>`;
+}
+
+function numSection(id, letter, title, bodyHtml, open) {
+  return `
+    <details class="card-box num-section" id="${id}"${open ? ' open' : ''}>
+      <summary><span class="num-letter">${letter}</span><span class="num-section-title">${title}</span></summary>
+      <div class="num-section-body">${bodyHtml}</div>
+    </details>`;
+}
+
+function numPastLife(r) {
+  if (r.lifePathCompound === 22) return NUM_PAST_LIFE.master22;
+  if (r.lifePathCompound === 11) return NUM_PAST_LIFE.master11;
+  if (r.lifePathCompound === 33) return NUM_PAST_LIFE.master33;
+  if (r.lifePath === 7) return NUM_PAST_LIFE.seeker7;
+  if (r.lifePath === 9) return NUM_PAST_LIFE.seeker9;
+  return NUM_PAST_LIFE.ordinary;
+}
+
+function numReduceSteps(total) {
+  const steps = [];
+  let n = total;
+  while (n >= 10) {
+    const s = numDigitSum(n);
+    steps.push(`${String(n).split('').join('+')} = ${s}`);
+    n = s;
+  }
+  return steps;
+}
+
+function numNoNameHint() {
+  return `<div class="num-empty">這一段要用英文姓名計算。請在上方填入護照上的英文姓名（例如 WANG TA MING），再按一次計算。</div>`;
+}
+
+function buildNumSummaryHtml(r) {
+  const n = r.name;
+  const py = r.personalYear.current;
+  const tile = (label, value, sub) => `
+    <div class="num-tile${value === '—' ? ' muted' : ''}">
+      <div class="num-tile-label">${label}</div>
+      <div class="num-tile-value">${esc(value)}</div>
+      ${sub ? `<div class="num-tile-sub">${sub}</div>` : ''}
+    </div>`;
+  const past = numPastLife(r);
+  return `
+    <div class="num-summary-head">
+      <div>生日 ${esc(r.dateStr)}・${r.age} 歲${n ? `・${esc(n.raw.toUpperCase())}` : ''}</div>
+      <div class="num-past-badge">前世：${past.title}</div>
+    </div>
+    <div class="num-tile-grid">
+      ${tile('生命道路', r.lifePathLabel, '本質')}
+      ${tile('個性', n ? n.personalityLabel : '—', '外在')}
+      ${tile('靈魂驅策力', n ? n.soulLabel : '—', '內在')}
+      ${tile('表現數字', n ? n.expressionLabel : '—', '工作')}
+      ${tile('成熟數字', n ? String(n.maturity) : '—', '36 歲後')}
+      ${tile('制約數字', String(r.conditioning), '從小')}
+      ${tile('個人年', String(py.py), `${py.period.start}～${py.period.end}`)}
+      ${tile('鑰匙 Key', String(py.key), '今年指引')}
+    </div>`;
+}
+
+function buildNumLifePathHtml(r) {
+  const lp = NUM_LIFE_PATH[r.lifePath];
+  const past = numPastLife(r);
+  const d = r.digits;
+  const calc = `${d.join('+')} = ${r.sum}` + (r.sum >= 10 ? `；${numReduceSteps(r.sum).join('；')}` : '') + `　→ <strong>${esc(r.lifePathLabel)}</strong>`;
+  const extras = [];
+  if (NUM_KARMIC[r.lifePathCompound]) extras.push(`<div class="num-note warn">🔁 業力數 ${esc(r.lifePathLabel)}：${NUM_KARMIC[r.lifePathCompound]}<br><span class="num-sub">${NUM_KARMIC_NOTE}</span></div>`);
+  if (r.sum >= 10 && r.sum % 10 === 0) extras.push(`<div class="num-note">🌱 ${NUM_LATE_BLOOMER}</div>`);
+  const outerInner = (r.sum >= 10 && r.lifePathCompound !== 11)
+    ? `<div class="num-sub">講義看法：${String(r.sum)[0]} 是外在、${String(r.sum)[1]} 是內在狀態，${r.lifePath} 是主要的生命道路。</div>` : '';
+  return `
+    <div class="num-big">${numBall(r.lifePathLabel, 'big')}<div><div class="num-theme">${lp.theme}</div><div class="num-sub">此生要學習的主題，可以當作太陽星座來看</div></div></div>
+    <div class="num-calc">${calc}</div>
+    ${outerInner}
+    <div class="num-note gold">🔮 前世：<strong>${past.title}</strong>　${past.text}${past !== NUM_PAST_LIFE.ordinary ? `<br><span class="num-sub">${NUM_PAST_LIFE_NOTE}</span>` : ''}</div>
+    ${extras.join('')}
+    ${numRow('天賦', lp.gift)}
+    ${numRow('生命課題', lp.lesson)}
+    ${numRow('正面', lp.plus)}
+    ${numRow('負面', lp.minus)}
+    <div class="num-affirm">🕯️ 肯定宣言：${NUM_AFFIRMATION[r.lifePath]}</div>`;
+}
+
+function buildNumPersonalityHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const p = NUM_PERSONALITY[n.personality];
+  const combo = p.combos[n.personalityCompound];
+  const consonants = n.letters.split('').map((ch, i) => NUM_VOWELS.includes(ch) ? 0 : n.letterValues[i]);
+  return `
+    <div class="num-big">${numBall(n.personalityLabel, 'big')}<div><div class="num-theme">${p.type}</div><div class="num-sub">外在呈現的面具：和人互動、穿著打扮、處理日常的方式（可當上升星座看）</div></div></div>
+    <div class="num-calc">子音：${consonants.join('+')} = ${n.consonantSum} → <strong>${esc(n.personalityLabel)}</strong></div>
+    <p class="num-p">${p.text}</p>
+    ${combo ? `<div class="num-note gold">✦ ${esc(n.personalityLabel)}：${combo}</div>` : ''}
+    ${NUM_KARMIC[n.personalityCompound] ? `<div class="num-note warn">🔁 個性帶業力數 ${esc(n.personalityLabel)}，前世的影響會表現在外在個性上。</div>` : ''}`;
+}
+
+function buildNumSoulHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const s = NUM_SOUL[n.soul];
+  const combo = s.combos[n.soulCompound];
+  const vowels = n.letters.split('').map((ch, i) => NUM_VOWELS.includes(ch) ? n.letterValues[i] : 0);
+  return `
+    <div class="num-big">${numBall(n.soulLabel, 'big')}<div><div class="num-theme">內在最深的渴望</div><div class="num-sub">也是你會被什麼樣的對象吸引（可當月亮／金星看）</div></div></div>
+    <div class="num-calc">母音（A E I O U）：${vowels.join('+')} = ${n.vowelSum} → <strong>${esc(n.soulLabel)}</strong></div>
+    <p class="num-p">${s.text}</p>
+    ${combo ? `<div class="num-note gold">✦ ${esc(n.soulLabel)}：${combo}</div>` : ''}
+    ${numRow('負向', s.minus)}`;
+}
+
+function buildNumConditioningHtml(r) {
+  const c = NUM_CONDITIONING[r.conditioning];
+  return `
+    <div class="num-big">${numBall(r.conditioning, 'big')}<div><div class="num-theme">主要課題：${c.topic}</div><div class="num-sub">7 歲前（甚至還沒有記憶時）形成的存活模式，像羊群裡長大的獅子</div></div></div>
+    <div class="num-calc">月＋日：${r.cycles[0].value}+${r.cycles[1].value} → <strong>${r.conditioning}</strong>（也是第一階段的高峰數字）</div>
+    ${numRow('從小就是個…', c.pattern)}
+    ${numRow('療癒方向', c.heal)}
+    <div class="num-note">${NUM_CONDITIONING_GROUP[r.conditioning]}</div>
+    <div class="num-sub">這些模式大多在無意識中運作，業力也多半從這裡來。改善的方法是「看見」：帶著覺知觀察自己，制約數字就是療癒的鑰匙。</div>`;
+}
+
+function buildNumPersonalYearHtml(r) {
+  const P = r.personalYear;
+  const cur = P.current;
+  const t = NUM_PERSONAL_YEAR[cur.py];
+  const tags = NUM_PERSONAL_YEAR_TAGS.filter(g => g.nums.includes(cur.py)).map(g => `<span class="num-tag">${g.text}</span>`).join('');
+  const yearRow = (y, isCur) => `
+    <div class="num-py-row${isCur ? ' current' : ''}">
+      <span>${y.year} 年</span>
+      <span>宇宙年 ${y.universal}</span>
+      <span>個人年 <strong>${y.py}</strong></span>
+      <span>${y.period.start}～${y.period.end}</span>
+    </div>`;
+  const rows = [P.prevYear, P.thisYear, P.nextYear]
+    .filter(y => y === cur || y.year >= cur.year)
+    .map(y => yearRow(y, y === cur)).join('');
+  return `
+    <div class="num-big">${numBall(cur.py, 'big')}<div><div class="num-theme">${t.topic}</div><div class="num-sub">目前正在走的個人年（${cur.period.start}～${cur.period.end}）</div></div></div>
+    <div class="num-calc">月＋日＋宇宙年：${r.cycles[0].value}+${r.cycles[1].value}+${cur.universal}（${cur.year} 年）→ <strong>${cur.py}</strong></div>
+    ${tags ? `<div class="num-tags">${tags}</div>` : ''}
+    ${numRow('白話說明', t.plain)}
+    ${numRow('學習', t.learn)}
+    <div class="num-note gold">🗝️ 鑰匙 Key ${cur.key}（個人年＋制約數字）：${NUM_KEY[cur.key]}</div>
+    <div class="num-py-table">${rows}</div>
+    <div class="num-sub">個人年不是從 1 月開始：起始月份＝10 − 個人年，一般走 11 個月，個人年 9 走 20 個月。流年不是預言事件，而是這段時間可能遇到的學習；看懂它，就能換個角度面對眼前的事。</div>`;
+}
+
+function buildNumStagesHtml(r) {
+  const rows = r.stages.map(s => {
+    const range = s.to === null ? `${s.from} 歲～` : `${s.from}～${s.to} 歲`;
+    const years = s.calYearTo === null ? `${s.calYearFrom} 年起` : `${s.calYearFrom}～${s.calYearTo} 年`;
+    return `
+      <div class="num-stage${s.current ? ' current' : ''}">
+        <div class="num-stage-head">
+          <strong>第 ${s.no} 階段</strong><span>${range}</span><span class="num-sub">${years}</span>
+          ${s.current ? '<span class="num-now">● 目前</span>' : ''}
+        </div>
+        <div class="num-stage-line">${numBall(s.pinnacle, 'peak')}<div><span class="num-mini">高峰（${s.pFormula}）</span>${NUM_PINNACLE[s.pinnacle]}</div></div>
+        <div class="num-stage-line">${numBall(s.challenge, 'chal')}<div><span class="num-mini">挑戰（${s.cFormula}）</span>${NUM_CHALLENGE[s.challenge]}</div></div>
+      </div>`;
+  }).join('');
+  const cyc = r.cycles.map(c => {
+    const label = c.master || String(c.value);
+    const text = (c.master && NUM_CYCLE_TEXT[c.master]) || NUM_CYCLE_TEXT[c.value] || '講義沒有特別說明這個數字';
+    return `<div class="num-cycle">${numBall(label)}<div><span class="num-mini">${c.label}（${c.key === 'year' ? '各位數相加 ' + c.raw : c.key === 'month' ? r.dateStr.slice(5, 7) : r.dateStr.slice(8, 10)}）</span>${text}</div></div>`;
+  }).join('');
+  return `
+    <div class="num-sub" style="margin-bottom:8px;">一生分成四個階段，第一階段到「36 − 生命道路」歲，之後每 9 年一段。高峰數字是潛能與學習的方向，挑戰數字是實現潛能時最困難的部分。</div>
+    ${rows}
+    <div class="num-subhead">循環數字（隱藏特質）</div>
+    <div class="num-sub">不明顯，卻像生活的背景色，默默影響人生：月份影響出生到第一階段、日影響第二到第三階段、年影響第四階段以後。</div>
+    <div class="num-cycle-list">${cyc}</div>
+    <div class="num-sub">循環數字、高峰、挑戰和制約數字會同時影響四個階段，要一起看。</div>`;
+}
+
+function buildNumExpressionHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const e = NUM_EXPRESSION[n.expression];
+  const combo = e.combos[n.expressionCompound];
+  return `
+    <div class="num-big">${numBall(n.expressionLabel, 'big')}<div><div class="num-theme">做事的型態與專長</div><div class="num-sub">透過工作與做事分享天賦（可當水星／火星／木星看）</div></div></div>
+    <div class="num-calc">個性＋靈魂驅策力：${esc(n.personalityLabel)} ＋ ${esc(n.soulLabel)} = ${n.expressionRaw} → <strong>${esc(n.expressionLabel)}</strong></div>
+    <p class="num-p">${e.text}</p>
+    ${combo ? `<div class="num-note gold">✦ ${esc(n.expressionLabel)}：${combo}</div>` : ''}
+    ${numRow('負向', e.minus)}
+    ${numRow('適合工作', e.jobs)}`;
+}
+
+function buildNumMaturityHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const styleOf = num => NUM_WORK_STYLE.filter(g => g.nums.includes(num)).map(g => g.text).join('；');
+  return `
+    <div class="num-big">${numBall(n.maturity, 'big')}<div><div class="num-theme">36 歲之後…</div><div class="num-sub">約 36 歲開始展現的力量，年紀越大越明顯（可當土星看）</div></div></div>
+    <div class="num-calc">生命道路＋表現數字：${r.lifePath}+${n.expression} → <strong>${n.maturity}</strong>（只看個位數）</div>
+    <p class="num-p">${NUM_MATURITY[n.maturity]}</p>
+    <div class="num-subhead">36 歲前後的工作樣貌</div>
+    ${numRow(`36 歲前（表現 ${n.expression}）`, styleOf(n.expression))}
+    ${numRow(`36 歲後（成熟 ${n.maturity}）`, styleOf(n.maturity))}`;
+}
+
+function buildNumKarmaHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const order = [3, 6, 9, 2, 5, 8, 1, 4, 7];
+  const grid = order.map(k => `
+    <div class="num-karma-cell${n.counts[k] === 0 ? ' zero' : ''}">
+      <div class="num-karma-digit">${k}</div>
+      <div class="num-karma-count">${n.counts[k]}</div>
+    </div>`).join('');
+  const letterLine = n.letters.split('').map((ch, i) =>
+    `<span class="num-letter-pair"><b>${ch.toUpperCase()}</b>${n.letterValues[i]}</span>`).join('');
+  const challenges = new Set(r.stages.map(s => s.challenge));
+  const missing = n.missing.length
+    ? n.missing.map(k => `<div class="num-row"><span class="num-row-label">缺 ${k}</span><span class="num-row-text">今生要學：${NUM_KARMA_THEME[k]}${challenges.has(k) ? `<span class="num-tag warn">和挑戰數字 ${k} 重疊</span>` : ''}</span></div>`).join('')
+    : `<div class="num-note gold">🌄 1～9 都有出現：生命高原期，方向很廣，端看自己選擇。</div>`;
+  const eight = n.counts[8] <= 9 ? NUM_KARMA_EIGHT[n.counts[8]] : null;
+  const present = [1, 2, 3, 4, 5, 6, 7, 9].filter(k => n.counts[k] > 0).map(k => {
+    const c = n.counts[k];
+    const txt = c <= 9 ? NUM_KARMA_COUNT[k][c - 1] : '出現 10 次以上，講義沒有對應的說明';
+    return numRow(`${k}（${c} 次）`, txt);
+  }).join('');
+  return `
+    <div class="num-sub">從前世帶到今生的能量模式：數字出現 1 次以上，代表前世已經修過、有烙印；出現 0 次的數字，就是今生要學的功課。</div>
+    <div class="num-letters">${letterLine}</div>
+    <div class="num-karma-grid">${grid}</div>
+    <div class="num-subhead">出現 0 次：今生的功課（和挑戰數字一起看）</div>
+    ${missing}
+    <div class="num-sub">東方人的姓名拼音常缺 2、4、6。</div>
+    <div class="num-subhead">💰 用錢的方法（8 出現 ${n.counts[8]} 次）</div>
+    ${eight ? `${numRow('賺錢方式', eight.money)}${numRow('創業方式', eight.biz)}` : '<div class="num-sub">出現 10 次以上，講義沒有對應的說明。</div>'}
+    <div class="num-subhead">已烙印的能量</div>
+    ${present}`;
+}
+
+function buildNumTemperamentHtml(r) {
+  const n = r.name;
+  if (!n) return numNoNameHint();
+  const keys = ['mind', 'emotion', 'physical', 'intuitive'];
+  const sorted = keys.slice().sort((a, b) => n.temperament[b] - n.temperament[a]);
+  const rows = sorted.map(k => {
+    const t = NUM_TEMPERAMENT[k];
+    const c = n.temperament[k];
+    const txt = c <= 9 ? t.rows[c] : '出現 10 次以上，講義沒有對應的說明';
+    return `<div class="num-temp-row"><div class="num-temp-head"><strong>${t.label}</strong><span class="num-sub">（${t.sub} 共 ${c} 次）</span></div><div>${txt}</div></div>`;
+  }).join('');
+  return `
+    <div class="num-sub">生命四種基本層面的運作方式，從業的圖表計算。出現次數多的先看。</div>
+    ${rows}`;
+}
+
+function calculateNumerology() {
+  const dateStr = document.getElementById('numBirthDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    showToast('請先輸入完整的出生年月日');
+    return;
+  }
+  const yr = Number(dateStr.slice(0, 4));
+  if (yr < 1900 || yr > new Date().getFullYear()) {
+    showToast('出生年份請輸入 1900 年到今年之間');
+    return;
+  }
+  const nameRaw = document.getElementById('numName').value.trim();
+  if (nameRaw && !numParseName(nameRaw)) {
+    showToast('姓名請輸入英文字母（護照拼音），例如 WANG TA MING');
+    return;
+  }
+  const r = computeNumerology(dateStr, nameRaw);
+  if (!r) return;
+  lastNumResult = r;
+
+  document.getElementById('numSummary').innerHTML = buildNumSummaryHtml(r);
+  document.getElementById('numSections').innerHTML = [
+    numSection('numA', 'A', `生命道路 ${esc(r.lifePathLabel)}`, buildNumLifePathHtml(r), true),
+    numSection('numB', 'B', `個性 ${r.name ? esc(r.name.personalityLabel) : ''}`, buildNumPersonalityHtml(r), true),
+    numSection('numC', 'C', `靈魂驅策力 ${r.name ? esc(r.name.soulLabel) : ''}`, buildNumSoulHtml(r), true),
+    numSection('numD', 'D', `制約數字 ${r.conditioning}：從小就是個…`, buildNumConditioningHtml(r), false),
+    numSection('numE', 'E', `今年流年：個人年 ${r.personalYear.current.py}・Key ${r.personalYear.current.key}`, buildNumPersonalYearHtml(r), false),
+    numSection('numF', 'F', '生命四階段（高峰・挑戰・循環）', buildNumStagesHtml(r), false),
+    numSection('numG', 'G', `表現數字 ${r.name ? esc(r.name.expressionLabel) : ''}：工作表現`, buildNumExpressionHtml(r), false),
+    numSection('numH', 'H', `成熟數字 ${r.name ? r.name.maturity : ''}：36 歲之後`, buildNumMaturityHtml(r), false),
+    numSection('numI', 'I', '業的圖表：用錢的方法與今生功課', buildNumKarmaHtml(r), false),
+    numSection('numJ', 'J', '性情氣質', buildNumTemperamentHtml(r), false)
+  ].join('');
+  document.getElementById('numMatchResult').innerHTML = '';
+  document.getElementById('numResultBox').classList.remove('hidden');
+  document.getElementById('numSummary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleAllNumSections() {
+  const all = Array.from(document.querySelectorAll('#numSections details'));
+  const openAll = all.some(d => !d.open);
+  all.forEach(d => { d.open = openAll; });
+  document.getElementById('numToggleAllBtn').textContent = openAll ? '全部收合' : '全部展開';
+}
+
+// 合盤速配指數：用自己的靈魂驅策力，對照對方的靈魂驅策力、生命道路、個性
+function calculateNumMatch() {
+  const box = document.getElementById('numMatchResult');
+  if (!lastNumResult || !lastNumResult.name) {
+    showToast('請先在上方填入自己的英文姓名並計算');
+    return;
+  }
+  const dateStr = document.getElementById('numMatchDate').value;
+  const nameRaw = document.getElementById('numMatchName').value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || !numParseName(nameRaw)) {
+    showToast('請輸入對方的生日和英文姓名');
+    return;
+  }
+  const other = computeNumerology(dateStr, nameRaw);
+  const me = lastNumResult.name;
+  const theirs = {
+    soul: { compound: other.name.soulCompound, digit: other.name.soul, label: other.name.soulLabel },
+    life: { compound: other.lifePathCompound, digit: other.lifePath, label: other.lifePathLabel },
+    personality: { compound: other.name.personalityCompound, digit: other.name.personality, label: other.name.personalityLabel }
+  };
+  const hits = [];
+  NUM_MATCH_RULES.forEach(rule => {
+    const t = theirs[rule.field];
+    if (t.compound === me.soulCompound && me.soulCompound >= 10) hits.push({ rule, score: rule.exact, label: t.label, exact: true });
+    else if (t.digit === me.soul) hits.push({ rule, score: rule.digit, label: t.label, exact: false });
+  });
+  hits.sort((a, b) => b.score - a.score);
+  const head = hits.length
+    ? `<div class="num-match-score">${hits[0].score}%<span>${hits[0].rule.kind}</span></div>`
+    : `<div class="num-match-score none">—<span>沒有對上的數字</span></div>`;
+  const list = NUM_MATCH_RULES.map(rule => {
+    const t = theirs[rule.field];
+    const hit = hits.find(h => h.rule === rule);
+    return numRow(`對方${rule.label}`, `${esc(t.label)}${hit ? `　→ <strong style="color:var(--pink);">${hit.score}% ${rule.kind}</strong>` : '　→ 沒有對上'}`);
+  }).join('');
+  box.innerHTML = `
+    ${head}
+    ${numRow('我的靈魂驅策力', esc(me.soulLabel))}
+    ${list}
+    <div class="num-sub">配對規則：拿自己的靈魂驅策力去對對方。完全相同（例如 22/4 對 22/4）分數最高，個位數相同（xx/4）次之；對上對方的靈魂驅策力是靈魂伴侶，對上生命道路是學習伴侶，對上個性是互補伴侶。</div>`;
+}
+
+function numShareText(r) {
+  const n = r.name;
+  const py = r.personalYear.current;
+  const lines = [
+    '【✦ 星語占卜 ✦ 生命靈數】',
+    `生日：${r.dateStr}`,
+    `生命道路：${r.lifePathLabel}（${NUM_LIFE_PATH[r.lifePath].theme}）・前世：${numPastLife(r).title}`
+  ];
+  if (n) {
+    lines.push(`個性：${n.personalityLabel}（${NUM_PERSONALITY[n.personality].type}）`);
+    lines.push(`靈魂驅策力：${n.soulLabel}`);
+    lines.push(`表現數字：${n.expressionLabel}・成熟數字：${n.maturity}`);
+  }
+  lines.push(`制約數字：${r.conditioning}（${NUM_CONDITIONING[r.conditioning].topic}）`);
+  lines.push(`個人年：${py.py}（${py.period.start}～${py.period.end}，${NUM_PERSONAL_YEAR[py.py].topic}）・Key ${py.key}`);
+  const cur = r.stages.find(s => s.current);
+  if (cur) lines.push(`目前第 ${cur.no} 階段：高峰 ${cur.pinnacle}・挑戰 ${cur.challenge}`);
+  lines.push(`肯定宣言：${NUM_AFFIRMATION[r.lifePath]}`);
+  return lines.join('\n');
+}
+
+function buildNumFlex(r) {
+  const n = r.name;
+  const py = r.personalYear.current;
+  const cell = (label, value) => flexBox([
+    flexText(label, { size: 'xxs', color: FLEX_COLORS.muted, align: 'center', wrap: false }),
+    flexText(String(value), { size: 'lg', weight: 'bold', color: FLEX_COLORS.gold, align: 'center', wrap: false })
+  ], { flex: 1 });
+  const rowOf = items => flexBox(items, { layout: 'horizontal', spacing: 'sm', margin: 'md' });
+  const bubble = flexBubble([
+    flexText('✦ 星語占卜 ✦ 生命靈數', { size: 'sm', weight: 'bold', color: FLEX_COLORS.gold }),
+    flexText(`生日 ${r.dateStr}`, { size: 'xs', color: FLEX_COLORS.muted }),
+    rowOf([cell('生命道路', r.lifePathLabel), cell('制約', r.conditioning), cell('個人年', py.py), cell('Key', py.key)]),
+    n ? rowOf([cell('個性', n.personalityLabel), cell('靈魂', n.soulLabel), cell('表現', n.expressionLabel), cell('成熟', n.maturity)]) : null,
+    { type: 'separator', margin: 'md', color: '#2a3152' },
+    flexText(`🔮 前世：${numPastLife(r).title}`, { margin: 'md' }),
+    flexText(`🌟 ${NUM_LIFE_PATH[r.lifePath].theme}：${NUM_LIFE_PATH[r.lifePath].gift}`, { margin: 'sm' }),
+    flexText(`📅 個人年 ${py.py}（${py.period.start}～${py.period.end}）：${NUM_PERSONAL_YEAR[py.py].plain}`, { margin: 'sm' }),
+    flexText(`🗝️ ${NUM_KEY[py.key]}`, { margin: 'sm', size: 'xs', color: FLEX_COLORS.gold })
+  ], null, 'mega');
+  return {
+    type: 'flex',
+    altText: clipText(`✦ 星語占卜 ✦ 生命靈數：生命道路 ${r.lifePathLabel}・個人年 ${py.py}`, 300),
+    contents: bubble
+  };
+}
