@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.6.5" />
+  <link rel="stylesheet" href="style.css?v=3.6.6" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -523,14 +523,14 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v3.6.5
+    Official LINE @209opdwb 專屬占卜系統 · v3.6.6
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
-    window.__APP_VERSION__ = 'v3.6.5';
+    window.__APP_VERSION__ = 'v3.6.6';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
@@ -550,6 +550,6 @@
   </script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.6.5" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.6.6" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
