@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.6.5 主程式（app.js）
+// 星語占卜 v3.6.6 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2650,6 +2650,38 @@ function renderDeckSwitcher() {
   }).join('');
 }
 
+// v3.6.6：把下拉選單改成按鈕（選單仍保留在背後，程式照樣讀取它的值）
+function renderChoiceChips(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  let box = document.getElementById(selectId + 'Chips');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = selectId + 'Chips';
+    box.className = 'choice-chips';
+    box.setAttribute('role', 'radiogroup');
+    sel.insertAdjacentElement('afterend', box);
+  }
+  sel.classList.add('visually-hidden-select');
+  box.innerHTML = Array.from(sel.options).map(o => {
+    const m = /^(.*?)（(.*)）$/.exec(o.text);
+    const title = m ? m[1] : o.text;
+    const sub = m ? m[2] : '';
+    const on = o.value === sel.value;
+    return `<button type="button" class="choice-chip ${on ? 'active' : ''}" role="radio" aria-checked="${on}" data-value="${esc(o.value)}" onclick="pickChoiceChip('${selectId}', this.dataset.value)">
+      <span class="choice-chip-title">${esc(title)}</span>${sub ? `<span class="choice-chip-sub">${esc(sub)}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function pickChoiceChip(selectId, value) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.value = value;
+  sel.dispatchEvent(new Event('change'));
+  renderChoiceChips(selectId);
+}
+
 function selectDeck(deckId) {
   const cfg = DECK_CONFIGS.find(d => d.id === deckId && d.enabled);
   if (!cfg) return;
@@ -2665,6 +2697,8 @@ function selectDeck(deckId) {
   spreadSel.innerHTML = cfg.spreads.map((sp, idx) =>
     `<option value="${sp.id}" ${idx === 0 ? 'selected' : ''}>${sp.name}</option>`
   ).join('');
+  renderChoiceChips('tarotSpread');
+  renderChoiceChips('angelTopic');
 
   document.getElementById('tarotGrid').innerHTML = '';
   document.getElementById('tarotResultBox').classList.add('hidden');
