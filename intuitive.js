@@ -1,5 +1,6 @@
 // =========================================================================
-// 星語占卜 v3.8.4：✨ 直覺塔羅牌庫（intuitive.js）
+// 星語占卜 v3.9.0：✨ 直覺塔羅牌庫（intuitive.js）
+// v3.9.0：加入英文版牌義（INTUITIVE_EN），依右上角 EN／中文 切換。
 // 78 張牌的解讀依直覺塔羅講義（2021）濃縮改寫；牌圖在 intuitive/ 資料夾。
 // =========================================================================
 const INTUITIVE_CARDS_RAW = [
@@ -1457,12 +1458,1483 @@ const INTUITIVE_CARDS_RAW = [
 ];
 
 
+
 // =========================================================================
-// 【✨ 直覺塔羅：牌庫與牌陣邏輯（v3.8.0）】
+// 【✨ 直覺塔羅：英文版牌義（v3.9.0）】依卡號對照 intuitive.js 的中文資料
+// 文字依講義內容重新用自己的話寫成英文，非書籍原文
+// =========================================================================
+const INTUITIVE_EN = {};
+Object.assign(INTUITIVE_EN, {
+  0: { theme: 'Freedom',
+    essence: 'Freedom, spontaneity, living in the moment, innocence, giving yourself space, the courage to take a risk; it can also mean scattered attention.',
+    image: 'A Dionysus-like figure; the grapes stand for the ecstasy of life. A tiger bites his leg, representing fear, but he ignores it, so it cannot hurt him. The cord winding around his heart shows that he is connected to the whole through the heart.',
+    note: 'The Fool is both the start and the end of the spiritual journey. At the start he is like a child with no ego yet, energy scattered and impulsive; at the end he has regained innocence after merging with the whole, able to respond bravely to the moment and unafraid of the future.',
+    r: [
+      'You look at life with free eyes, open to each moment; you may also be a little distracted and without direction.',
+      'You deal with people casually and say whatever comes to mind.',
+      'Work follows the moment with no fixed goal, or your energy is spreading in many directions at once.',
+      'Inside you feel spacious, at ease and unbound; you may also feel you have lost your way.',
+      'Your sexual energy is free and not tied to a relationship; brief encounters come easily.',
+      'Your body is open to the moment; if you are not centred, you may feel scattered.',
+      'There is no fixed relationship right now (even if your mind thinks there is). You are free, and relationships are fairly open.',
+      'Live in the moment and let things happen naturally; there is no rush to finish anything.',
+      'You are thinking about freedom and space, or you don’t want to decide and would rather wait for things to happen on their own.',
+      'The best approach is to stay present and let things unfold. That takes the courage to stay open and innocent; no planning needed.',
+      'Seek more freedom and space and live with innocence; you can also shake off old habits that smother your spontaneity.',
+      'Try not arranging things in advance and act on impulse; it will help you right now.',
+      'There is a lot of space in your life. You don’t necessarily know where you are going; you take each day as it comes and feel that anything could happen.'
+    ] },
+  1: { theme: 'Doing',
+    essence: 'Action and communication; acting with purpose and using the resources at hand to make things happen.',
+    image: 'Represented by the messenger god, who smiles as he deftly handles the elements and tools. The ibis and the golden ape both stand for Thoth, god of wisdom, a reminder to act and speak cleverly and flexibly.',
+    note: 'The Magus is the first masculine figure among the majors: the birth of personal will, wanting to say or do something in your own way. In the negative, it is being unable to stop, always trying to make things go your way instead of letting them flow.',
+    r: [
+      'You feel you must do or say something to keep busy; when things go quiet you feel uneasy.',
+      'You communicate actively, outgoingly and directly, often with some purpose in mind.',
+      'You work with drive and determination and make good use of every resource to reach your goal.',
+      'You judge yourself by what you can achieve; your energy goes mainly outward rather than inward or into solitude.',
+      'In sex and relationships you are the masculine driving force, wanting to make things happen.',
+      'Your body is very active, perhaps because you are focused on something or full of energy and eager to act.',
+      'You are proactive and talkative with the people around you; you may also want to steer the relationship a certain way and can’t yet relax in intimacy.',
+      'Do or say something about the situation; don’t just wait for change.',
+      'You are thinking that you need to do or say something.',
+      'It is better to take the initiative and speak up; sitting and waiting won’t help.',
+      'You are encouraged to be more active and use more masculine energy: start things, do more, and speak more directly and clearly.',
+      'Your lesson now is how to put your energy to use and get things done; if you feel lazy or blocked in communication, get moving.',
+      'Life revolves around outward action: you are busy making something happen or moving toward a goal.'
+    ] },
+  2: { theme: 'Sensitivity',
+    essence: 'Intuition, subtle energy, delicate feminine power, telepathic or psychic ability; it can also mean being spaced out or oversensitive.',
+    image: 'Her upper body curls upward like an antenna, receiving messages from afar; her lower body is rooted in the earth, grounding what she receives. The camel stands for self-sufficiency: able to travel far without outside nourishment.',
+    note: 'The Priestess is connection with intuition: receiving information beyond the mind and the senses and trusting inner guidance. The less you depend on others, the better you hear yourself. In the negative, it is being spaced out and detached from reality, used to escape real physical or emotional feelings.',
+    r: [
+      'You live by intuition and “feel”; you may also be a little oversensitive or spaced out.',
+      'You relate to people through inner intuition and often sense what is left unsaid.',
+      'At work you let intuition guide you and work with subtle energy.',
+      'You are gentle and attentive with yourself and trust your inner voice.',
+      'Sexual desire may not be strong now; if it is there, it is delicate and calm rather than fiery. You are sexually self-sufficient.',
+      'Be gentle with yourself; your body may be a little oversensitive, ungrounded, or taking in too much from outside.',
+      'You may feel self-sufficient and not need a relationship; if you have a partner, your connection is delicate and sensitive, and you trust what you know.',
+      'You can trust your intuition and its guidance.',
+      'You are thinking about intuition or psychic power; trust what your intuition tells you.',
+      'The best approach is to trust your inner intuitive knowing — you already know the answer.',
+      'Go deeper into your sensitive feminine side, and discover and trust your inner voice; card reading or energy-healing groups can also help.',
+      'Your growth lies in following your intuition, slowly opening your sensitivity and trusting what you receive.',
+      'Your intuition clearly shows where your life is heading; even though the outcome is unknown, you seem willing to trust it.'
+    ] },
+  3: { theme: 'Compassion',
+    essence: 'Compassion, giving space, motherly care, empathy, sympathy and nurturing.',
+    image: 'Her right hand holds a lotus at her heart, showing she can share love with wisdom; her left hand is open, showing she can receive without defending. Giving and receiving, caring for others and caring for herself, are in balance in her.',
+    note: 'The Empress is the archetype of the mature woman. At her best she is compassion: calm, accepting and giving space. But motherly love can turn into over-giving and control, or a way of escaping yourself by caring for others. Only by being compassionate with yourself first can you truly be compassionate with others. Both men and women can have this quality.',
+    r: [
+      'You look at your whole life with a caring heart.',
+      'You are empathetic and can comfort and nourish people; but notice whether you neglect yourself in the process.',
+      'Your work energy goes into caring for and looking after others.',
+      'You are very accepting and compassionate with yourself right now, giving yourself space.',
+      'This energy leans toward caring for others rather than passion; you are more like a mother than a lover.',
+      'Your energy is warm and nurturing; turned outward you want to do things for those around you, turned inward you take good care of yourself.',
+      'You easily look after the people around you; but check whether you are hiding behind the “mother” role to avoid your own vulnerable side.',
+      'Why not accept things as they are and give yourself and others space to go through what is happening?',
+      'You are thinking that compassion or care is needed, or thinking about your mother or the role of mother.',
+      'Meet this with compassion and care, especially toward yourself: give yourself space and feel how you are right now.',
+      'Explore the quality of compassion; learn to look after yourself first and don’t be so hard on yourself.',
+      'The key to growth is accepting what happens to you or others with love rather than judgment; compassion means giving everything room to exist.',
+      'You are facing your own compassionate, caring nature; perhaps the situation calls for it, or perhaps you have found you have worn yourself out caring for others.'
+    ] },
+  4: { theme: 'Responsibility',
+    essence: 'Responsibility, authority, fatherhood.',
+    image: 'The strong Emperor holds the globe, his legs crossed in the shape of a 4, symbolizing order and law. The lamb at his feet carries a white flag: his power comes from surrendering to a higher cosmic law, not from control.',
+    note: 'The Emperor is the father symbol, mature masculine energy that can decide and bear the consequences. If responsibility means “having to do the right thing”, it becomes a burden and a form of control. True responsibility is being responsible for your own truth; then there is no more blame or guilt, and you become your own master.',
+    r: [
+      'You see life through “responsibility”, and perhaps feel it as a burden.',
+      'You communicate seriously and with authority; check whether it is your true authority.',
+      'You hold an important position at work and people trust you to get things done; also look at whether you are responding to a real need or acting only out of duty.',
+      'How you feel about yourself is tied to your sense of duty; if you take responsibility for the outside world, you may have neglected your real feelings and wishes.',
+      'Your energy toward the opposite sex is dominated by a sense of responsibility.',
+      'The pressure of outside responsibilities affects your body; or you want to take responsibility and do something physical.',
+      'Like a father, you feel responsible for the other person, which may keep you from feeling your own needs and vulnerability.',
+      'You can take responsibility for the situation you are in.',
+      'You are thinking about authority and responsibility, wanting it or wanting to be free of it; you may also be thinking about your father or your role as a father.',
+      'It is best to take responsibility for this rather than expecting someone else to.',
+      'Examine what responsibility really is: you are responsible for your own life, and if you don’t like it, change it yourself. Blaming or waiting for others only brings resentment.',
+      'Life is arranging situations to teach you about responsibility.',
+      'The theme now is responsibility; you have many chances to see how true responsibility unfolds in your life.'
+    ] },
+  5: { theme: 'Understanding',
+    essence: 'Understanding, wisdom, learning from experience, spiritual knowledge.',
+    image: 'Three Egyptian deities represent the three elements of true learning: understanding, intuition and feeling, and childlike curiosity. The empty masks warn of the emptiness of theory. The four creatures in the corners show that true understanding needs body, emotion, thought and will together.',
+    note: 'Real understanding comes from direct experience: having the courage to feel the moment, then bringing the mind’s wisdom into that experience. What comes only from the head is knowledge, not understanding. The card reminds you to ground spiritual learning in daily life; sometimes it also points to looking for answers only in your head.',
+    r: [
+      'You want to filter life through your head and figure out what is going on; the mind may actually block real experience.',
+      'You relate to people mainly through “what you know”; consider whether it is true understanding or borrowed knowledge. Or you are trying to understand your patterns with people.',
+      'You are learning or training at work.',
+      'You sincerely want to understand yourself, but watch that you don’t get lost in your head.',
+      'You may be trying to understand instinctive energy with your head, or to figure out old patterns with the opposite sex.',
+      'You want to understand your body’s energy without actually experiencing it, which gets in the way of understanding.',
+      'Every relationship is learning; but relationships are not an intellectual process, so be careful not to get lost in your head.',
+      'Have you considered what you can learn from this situation?',
+      'You want to learn or figure something out.',
+      'This is a chance to learn: open up to understanding it, stay grounded, then use your intelligence.',
+      'It is time to learn humbly from life: drop the assumption that you already know, and bring your intelligence into real feeling and experience.',
+      'Understanding what is happening in your life may not be easy, and that is exactly what to meditate on: see things as they are rather than projecting your beliefs.',
+      'Learning and understanding are becoming your direction in life; remember that real understanding comes from feeling and experience, not the head.'
+    ] },
+  6: { theme: 'Love',
+    essence: 'Love and connection on every level and in every form.',
+    image: 'Under the blessing of a faceless creator, man and woman, light and dark, unite. Everything in the picture comes in pairs, showing opposites attracting and seeking union. The children stand for the innocence intimacy needs; the iron bars behind stand for the confinement brought by conflict and possessiveness.',
+    note: 'The Lovers are about learning through connection with others. Every relationship mirrors parts of us that are undeveloped or that we won’t admit, and touches our vulnerability and childhood wounds. When these parts are seen with love, we become more whole and move toward the inner source of love; only then can relationships truly be based on love.',
+    r: [
+      'You see life through love; whether life is going well depends mainly on how things are with your lover.',
+      'You connect with people through love and know how to communicate from the heart.',
+      'You put your heart into your work, or put human feelings first at work; without work, your focus may be on friends or relationships.',
+      'Your heart is preoccupied with loving and being loved; you may have lost yourself a little.',
+      'Sex and heart meet in love; whether or not you are sleeping with someone, you are using sexual energy to “make love”.',
+      'Your body carries a beautiful loving energy; it may come from loving yourself, or more likely from a relationship — you will know.',
+      'It is time to love someone.',
+      'See whether you can be more loving toward people; or you actually have a heart connection with someone but don’t want to admit it.',
+      'You are thinking about a lover, or want to enter a loving relationship.',
+      'There is love in your life; acknowledge it, step into it and let yourself experience everything it brings.',
+      'You are encouraged to take the path of love and connection, even if it may bring sadness; the path of the heart is rich and never boring.',
+      'Love may not be going smoothly, but this is your main area of growth; stay aware of everything that happens and you can learn a lot.',
+      'The theme now is connecting with people through the heart, perhaps one person or many; this is the main path you are walking.'
+    ] },
+  7: { theme: 'Power',
+    essence: 'Power on every level: the ability to make things happen and fulfil desires; it also includes control.',
+    image: 'The golden-armoured driver sits in the chariot in a meditative posture, holding a wheel that stands for karma and the flow of existence; his power comes from merging with a higher essence. The four creatures pulling the chariot are the four elements, which must be united to have power.',
+    note: 'True power is not dominating others (that is control) but a balance of masculine and feminine: the masculine active and pushing forward, the feminine open, listening and letting things happen. In balance, you get what you want by going with the flow of existence. In the negative it often means control, or the opposite: powerlessness, giving your power away like a victim.',
+    r: [
+      'You are busy controlling your life or working hard to fulfil your desires.',
+      'You are forceful and authoritative with people; see whether you overpower them or want control.',
+      'You have a goal at work and are moving toward it; be careful not to push too hard or lose touch with your surroundings and yourself.',
+      'You are dealing with inner power; perhaps you keep yourself well under control. What would happen if you let go?',
+      'You are powerful with the opposite sex but leave little room for receiving and letting things happen; see whether you want to control this energy or the other person.',
+      'You are in control of your body and feel strong; but the same thing may also make you tense.',
+      'You are in a position of power, and there may be power struggles with people; it is hard to open up while in control.',
+      'Consider how to get what you want through inner power.',
+      'You want to use your power to make something happen.',
+      'Call up your power and go after what you want.',
+      'Explore what power means to you: are you ignoring your desires, or are you too forceful? Awareness will bring you to inner balance.',
+      'You are working on power, which is often uncomfortable; we learn how to use power through power struggles. See where they happen and learn from them.',
+      'Power is your theme now, perhaps as material success or as conflict with people. Notice whether you want to control the direction of your life — how does that feel?'
+    ] },
+  8: { theme: 'Seeing',
+    essence: 'Witnessing, seeing, meditative awareness, keeping a distance from things.',
+    image: 'The blindfolded goddess of truth and justice balances delicately on a sword, her attention turned inward and her mind still. The cosmic scales hang above her head: true justice has nothing to do with the mind’s right and wrong, and as soon as there is judgment, balance is lost.',
+    note: 'Meditation means learning to keep a distance from the mind and witness everything happening inside and out. When you stop getting caught in right and wrong, good and bad, awareness grows clearer and moves naturally toward balance and harmony. In traditional tarot this card is Justice. In the negative it is standing back and watching to avoid getting involved.',
+    r: [
+      'You tend to watch what is going on around you without taking part, feeling a certain distance from everything.',
+      'You are calm, balanced and non-judgmental with people; you can see every point of view objectively, but you don’t get very involved.',
+      'You do everything with balanced awareness, letting things happen and watching them happen, so you seem calm and objective.',
+      'You witness your inner world from a distance, perhaps in a very quiet meditative state; but also consider whether this is a way of avoiding feelings.',
+      'Your energy is cool, without passion; you keep a distance from sexual energy and the opposite sex, but not by repressing it. You may be watching your interactions with your partner very objectively.',
+      'You don’t get involved in changes in your body’s energy and let it flow; this may also make you feel a little distant from your body.',
+      'You are just witnessing what goes on in the relationship; with a partner you may feel some distance, and should notice whether you are really opening up to them.',
+      'You can step back and look at things instead of getting caught up in them.',
+      'Perhaps you are just watching, or you need more distance from this matter.',
+      'The best approach is to witness: step back and let things happen without interfering.',
+      'You are encouraged to develop the ability to find harmony in life; meditation can raise your awareness.',
+      'You need to keep a distance and witness what happens in your life; learn to meditate.',
+      'You are as if standing on a small hill, looking objectively at the direction of your life, feeling separate from what is happening.'
+    ] },
+  9: { theme: 'Aloneness',
+    essence: 'Aloneness, reflection, going your own way; it can also mean loneliness.',
+    image: 'A white-haired old man bends forward, lighting his way with his own glowing lantern, beside ripe wheat that shows the harvest after growth. He gazes at the mystic egg, new insight born from inner wisdom. The dim colours show that the outer world no longer attracts him.',
+    note: 'The Hermit is the quality of seeking understanding and fulfilment within. When you know how to be with yourself, the pain of loneliness turns into the joy of aloneness; you don’t have to actually live alone. He is not only a light to himself but can light the way for others. The card often encourages you to keep your own space and go your own way; in the negative it is loneliness or isolating yourself.',
+    r: [
+      'Right now you are most concerned with yourself and your inner workings; you may also feel isolated or lonely.',
+      'You don’t interact much with people; if you chose it, you enjoy being alone; if not, you may feel lonely.',
+      'You work alone or push projects forward your own way; the work may also relate to exploring yourself.',
+      'You are deeply connected with your inner light and enjoy your own company; perhaps you are exploring who you are and the meaning of life.',
+      'Your energy goes inward and has little to do with others; with a partner you may feel distant.',
+      'Your energy is self-contained; you are with yourself.',
+      'You may be single or feel unconnected with people. Whatever the outer situation, now you must rely on yourself; when you feel lonely, look deeper inside and you will find that aloneness is fulfilling.',
+      'Accept the fact that you must rely on yourself, and look within for your own answers.',
+      'You are thinking you need more time and space of your own, or want to go your own way.',
+      'It is best to give yourself time to look inward; the answer is not outside.',
+      'Now is the time to step into aloneness to find answers, ready to face loneliness. Accepting everything in the moment takes you deeper into your essence and lets you become yourself.',
+      'What you are really looking for is all within you.',
+      'Your main connection is still with yourself and your inner world; you are going your own way.'
+    ] },
+  10: { theme: 'Flow',
+    essence: 'Going with the flow, relaxing into life, karma or destiny.',
+    image: 'Lightning strikes and energy whirls, yet the ten-spoked wheel of fortune keeps turning: even the most dramatic or difficult experiences are part of the flow of life. The three figures on the wheel represent creation, preservation and destruction; let each come and go in its time.',
+    note: 'From a level higher than the mind, everything has its time and meaning. Relax and let things happen, and the flow of life will take you where you need to go. This is not fatalism but surrender and cooperation with existence. In the negative it can be lack of direction, avoiding responsibility, or only taking the easy road.',
+    r: [
+      'You take life in an easy-going way and go with its flow.',
+      'Communication and connection are smooth; you flow with your interactions with people.',
+      'Work goes smoothly and easily; you follow what happens and don’t let personal will get in the way, or you may just be waiting to see what happens.',
+      'You relax into your inner world and let inner processes develop in their own way.',
+      'Your connection with the opposite sex is natural and beautiful; you let this energy flow, whether or not anything happens.',
+      'Body and mind are in sync; your body flows smoothly and feels good.',
+      'Things go smoothly with your partner or those close to you; you let whatever arises be there and flow with it.',
+      'Relax and let things happen; don’t try to stop or control them.',
+      'You are considering letting things take their natural course.',
+      'It is best to let things unfold in their own way.',
+      'You are encouraged to let go of control, experience the flow of life energy, and let life happen through you.',
+      'Some things are happening that you can do nothing about; like it or not, go with the flow and you will learn a lot.',
+      'You feel life has its own plan; there is nothing to do but follow, and what needs to happen is happening by itself.'
+    ] },
+  11: { theme: 'Living energy',
+    essence: 'Life force, vitality, total energy, passion for life, sex.',
+    image: 'Like “Beauty and the Beast”: a naked woman surrenders, fully relaxed, to wild energy. She holds a grail from which serpents of transformation rise, and the reins in her hand connect to a seven-headed lion, many personalities fused into one by the same passion. The grey faces in the background are old moral constraints left behind.',
+    note: 'This is pure life force (sex being its most basic level), filling everything in life with passion. In traditional tarot it is Strength: taming not through repression but through acceptance and surrender, letting energy transform and rise. In the negative it is over-indulgence in stimulation and the senses.',
+    r: [
+      'You are full of vitality and looking forward to life; you may leap out of bed each morning eager to greet the day.',
+      'You have lots of positive social energy and may spend much time socializing or chatting.',
+      'You are in great shape at work and throw yourself into it with passion; giving it your all like this will surely bring good results.',
+      'You feel full of energy and are enjoying it.',
+      'You are full of living energy and will attract, or be attracted to, the opposite sex.',
+      'Your body’s energy is free and lively; use it well and whatever you do will be joyful — being alive is itself a joy.',
+      'You have a lot of energy to give others, and the passion may reach the bedroom too, or you wish it would.',
+      'Put all your energy into what you are doing and let your passion flow.',
+      'You are thinking about passion or vitality, perhaps enjoying it or wanting it; but just thinking about it won’t help.',
+      'The best approach is to put your full energy into what you are doing: not controlling it, but experiencing it totally.',
+      'Rediscover your passion for life: what interests and excites you? The mind can’t find the answer; listen to your energy.',
+      'Totality is the key to your meditation now: whatever you do, do it with all your energy.',
+      'Whatever happens, experience it passionately; this living energy will take you where you need to go.'
+    ] },
+  12: { theme: 'Suffering',
+    essence: 'Transformation through difficulty or suffering; an uncomfortable inner process; challenging outdated conditioned patterns.',
+    image: 'A naked man hangs upside down, nailed so he cannot move, his senses closed and turned inward. The serpent beside him represents the potential for transformation; the grid behind him stands for old patterns and social customs that no longer work.',
+    note: 'This is bringing awareness to old conditioning from childhood or past lives, hidden deep in the unconscious. The old no longer works and the new hasn’t been found, like hanging upside down. Awareness is the only way to change it. In the negative it is suffering without learning, or unnecessary suffering.',
+    r: [
+      'You are going through a painful phase; also look at the cards in other positions — perhaps “suffering” is just the way you see things.',
+      'Communication is difficult: it is hard to express yourself or be understood; the old ways of relating don’t work and you haven’t found new ones.',
+      'Work is changing and feels awful; perhaps the old situation no longer suits you. Use this chance to learn.',
+      'You are facing many difficulties about yourself and finding that old habits no longer work; being willing to see and deal with it already deserves credit.',
+      'You are going through a process with the opposite sex or with your life energy, possibly involving a partner or perhaps an inner pattern.',
+      'Change is showing up mainly through the body, perhaps as some illness; feel and express your feelings.',
+      'Getting along with people is harder now; become aware of your conditioned patterns.',
+      'Learn through the difficulty; don’t suppress or resist it.',
+      'You believe you are suffering, but it may only be something your mind is “thinking”.',
+      'Let yourself experience the suffering that is under way and complete the process of transformation.',
+      'This is a major period of transformation in your life; you are encouraged to learn and grow from what happens.',
+      'Treat the current difficulty as a great lesson and let it become your meditation; without awareness you will miss the learning.',
+      'This is a hard time for you and the old ways no longer fit; face the difficulty constructively and it can change the whole direction of your life.'
+    ] }
+});
+Object.assign(INTUITIVE_EN, {
+  13: { theme: 'Death',
+    essence: 'An ending, death, a gap or emptiness, letting go.',
+    image: 'A black skeleton swings a scythe in harvest while some souls move forward, ready to be born in a new form. The phoenix rising from the helmet stands for transformation and rebirth within death; the wilted lily reminds us that everything is impermanent.',
+    note: 'Life keeps moving from one stage to the next, and the new cannot come unless the old is let go. We fear death and fear releasing what is familiar, but without going through endings and the gap that follows, life stagnates. Trust that what leaves is no longer needed. It can also point to a process of grief.',
+    r: [
+      'There may be a major change in your life that has affected how you see things, or left you in a gap.',
+      'Communication with others has broken off and old connections no longer happen; you are in a gap and don’t yet know how to reconnect.',
+      'Work has ended; you may have lost your job or part of it. In any case it is a major change.',
+      'There is a strong sense of letting go inside; you can see that something within you has died.',
+      'A sexual relationship may have ended, or the person you were joined with is gone.',
+      'Something dramatic may have happened in your body or life that strongly affects your physical energy; take good care of yourself.',
+      'Someone very close to you is gone, and the feeling of loss hurts.',
+      'Have you considered that what you are dealing with is actually already over?',
+      'You are thinking about losing someone or something; perhaps it has already happened, or perhaps you wish it would.',
+      'Something has ended. Experience it and let it go so there is room for the new; don’t run away out of fear.',
+      'You are encouraged to step into the gap: the past is gone and the future hasn’t come, and here there is powerful rebirth and spiritual growth.',
+      'Something or some relationship has ended; you will grow a great deal through letting go and grieving. Bring awareness and let it become meditation.',
+      'There is a sense of loss or ending in your life that affects every area; the future will unfold from this ending, but for now you are in the gap.'
+    ] },
+  14: { theme: 'Integration',
+    essence: 'Integration, synthesis, alchemical change; putting things together, refining, blending, digesting.',
+    image: 'The couple married in the Lovers have become one alchemist here, the two sides in opposite colours, showing the fusion of male and female and of the parts of the psyche. She turns fire and water into steam: joining opposites to refine something higher and purer.',
+    note: 'This is the subtle process of integrating the light and dark sides of your nature or situation into one whole. After a major transformation you need time to digest; sometimes you only feel that something is happening without being able to say what. Other tarot decks call it Temperance. In the negative it is over-refining until things are diluted and weakened.',
+    r: [
+      'Some subtle change seems to be happening in your life, but you aren’t sure what.',
+      'Your connections with people are changing subtly; perhaps you are integrating new ways of relating.',
+      'A time to integrate through doing: you want to bring the things you’re working on together, or you are digesting changes at work.',
+      'A subtle integration is going on inside, refining your state.',
+      'Your sexual energy is being refined, perhaps in your own patterns or in your connection with a partner, so you can use your energy better.',
+      'There are subtle changes in your body; your energy is being refined as it digests and synthesizes. If something comes up, take care of it; no need to worry.',
+      'The way you relate to people close to you is being refined; perhaps an important change just happened and you are still integrating it, or the other person has prompted a natural adjustment in you.',
+      'Can you give yourself some time to integrate?',
+      'You are thinking about how to integrate the contradictions in your life, or you believe it is already happening.',
+      'The best approach is to give yourself time to digest and integrate rather than rushing ahead or changing things.',
+      'Use this time for inner alchemy; give it space and you will find the rough or extreme parts slowly fading, leaving you more whole.',
+      'The outer situation needs time to be digested and integrated; it is also a chance to balance the extremes in your personality. Let it become meditation.',
+      'The integration you are going through is a necessary step toward your future.'
+    ] },
+  15: { theme: 'Accepting the facts',
+    essence: 'Basic facts, things as they are, accepting reality, working within limits.',
+    image: 'The picture shows Pan, the Greek god of the senses and humour, labelled “the Devil” by medieval moral judgment. The wide-open third eye is the clarity that comes from accepting that you are in a body; the grin is the humour that acceptance brings. The pillar connecting earth and sky shows that only by accepting the lower levels can you enter the higher ones.',
+    note: 'After the journey so far, you now see things as they are. Seeing the facts clearly actually takes a lot of awareness; real acceptance comes with humour, because how could things be other than they are? The body is the most basic fact. In the negative it is being stuck or trapped in the body.',
+    r: [
+      'See things as they are and deal with them that way.',
+      'You are practical with people and say things as they are, even if you sometimes feel limited.',
+      'You may feel limited at work, but you experience and accept it as it really is.',
+      'You accept yourself and are experiencing your inner facts and limits; hopefully with humour.',
+      'In your sexual relationship you are facing certain facts and limits, mainly enjoying physical pleasure.',
+      'You are physically strong and your energy is in your body; you may also need to accept certain physical limits.',
+      'You see and accept certain limits in your intimate relationship clearly, without getting lost in romantic dreams.',
+      'Experience the reality of things; perhaps it is not what you think.',
+      'You see things very practically, and may also feel limited by that view.',
+      'For now there is nothing you can do except see and accept the facts; experience them first, and only then can things change.',
+      'Look closely at the reality of things without rushing to change them — just look and experience. You may be surprised by obvious facts you never noticed.',
+      'You may not like what is happening and feel limited, so you pretend it isn’t so. Drop judgment, accept and experience it; only then will change and growth come.',
+      'You are experiencing certain facts about yourself or your life, and they are important for your future direction.'
+    ] },
+  16: { theme: 'Breaking down',
+    essence: 'Major transformation, the collapse of the old, everything falling apart, chaos; destroying old mental patterns to come closer to a deeper truth.',
+    image: 'The tower falls and four geometric figures tumble from it: surface layers of mind, emotion, body and spirit that are no longer needed. Fire from the dragon’s mouth burns away outdated structures; the dove carrying an olive branch is a reminder that by surrendering with awareness you can stay at peace even in chaos.',
+    note: 'This is dramatic change and complete transformation: an old situation or pattern no longer fits and must be destroyed to make room for the new. Inner and outer security is taken away, and the mind judges it as bad. The process happens because your awareness has deepened and you are ready. In the negative it is blind, meaningless destruction.',
+    r: [
+      'Life seems chaotic; nothing goes the way you think, as if your whole life has fallen apart.',
+      'Old ways of relating must break down; until you find a more genuine way to connect, being with people will feel uncomfortable.',
+      'A lot of old security is being taken away; your job, or how you think about work, is facing big change.',
+      'A major inner reorganization is under way: old personality patterns are being shed so you can connect more deeply with your true self. In the chaos, remember it wouldn’t happen if you weren’t ready.',
+      'Old sexual conditioning or ways of expressing yourself are changing greatly; with a partner, the foundation of the relationship may be collapsing and transforming.',
+      'Your body’s energy is being heavily readjusted, which may cause discomfort or illness; take care of yourself.',
+      'Your relationships or ways of being intimate are changing greatly; old safe games are breaking down. Trust that this is based on a deeper truth.',
+      'Perhaps you can let things fall apart instead of forcing them back together.',
+      'Your mind has hit a difficulty; it needs to connect with something deeper inside to become clear.',
+      'It is best to tear down your ideas of how things “should” be and see what is left; the more you let go of security, attachment and possessiveness, the closer you are to the truth.',
+      'This is a time of change and healing; give yourself to it fully, let some areas of life break down, and trust that whatever falls away is not what you need.',
+      'Your meditation is letting go of control and allowing some parts of life to be in chaos.',
+      'A lot of old stuff is falling away from you, and your future direction may be in chaos; with awareness, this opens the door to truth.'
+    ] },
+  17: { theme: 'Trust',
+    essence: 'Trust: in yourself and in existence.',
+    image: 'The sky goddess holds two cups and pours energy to the earth in spirals; gazing up at the starlight, she lets the energy fall with complete trust. The water turns into crystals where it lands, the clarity trust brings; the flowers and butterflies are blossoming and transformation.',
+    note: 'Real trust brings out inner beauty and confidence. It is not believing that what you want will happen, but trusting that whatever happens is right, beyond personal likes and dislikes. In general readings it stands for trust on every level, including misplaced trust: expectations that end in disappointment, or using trust to dodge responsibility.',
+    r: [
+      'You trust life deeply and let things be as they are; beautiful, but also check whether you are avoiding facing something.',
+      'You get along harmoniously with people because you trust yourself and others; also see whether the trust is misplaced.',
+      'You are confident about your work or direction, perhaps deeply inspired; also look at the card in the “advice” position to make sure this trust isn’t wishful expectation.',
+      'There is trust and confidence inside you, not from the ego but from letting the ego go so existence can express itself through you.',
+      'You truly trust life, and your sexual energy moves naturally toward love; with a partner you trust them deeply on an energy level.',
+      'You trust your body and don’t control it with your head, which gives you confidence.',
+      'There is deep trust between you and the most important person in your life, letting you handle anything that comes up.',
+      'Have you considered simply trusting everything that happens without trying to change it?',
+      'You have decided, or want, to trust everything; check the “New Perspective” card — sometimes trust is a way of avoiding responsibility or action.',
+      'The best approach is to trust. Nothing that is happening now is wrong; only the mind thinks so, and trying to figure it out or change it won’t help.',
+      'You are encouraged to trust yourself and the course of life more deeply; everything is happening as it should.',
+      'Your meditation now is conscious trust: again and again bring your awareness back to the feeling of trust and put doubt down.',
+      'Trust is the theme you are working on, through yourself or through what is happening in your life.'
+    ] },
+  18: { theme: 'The unknown',
+    essence: 'The unconscious mind; the unknown and unknowable, the mysterious or hidden.',
+    image: 'Two jackal-headed guards watch the narrow path to the underworld, leading to the waning moon, the unconscious. The wild dogs at their feet warn that forcing your way into the unknown before you are ready is dangerous. The scarab pushing the sun forward brings light into darkness, making the unconscious conscious.',
+    note: 'The unconscious makes up most of the mind; we think we know what we are doing, but mostly we are run by programs in the unconscious. Before entering a new stage you must leave familiar ground and step into the unknown, where the unconscious surfaces more easily. In general readings it refers to any unknown area.',
+    r: [
+      'Your life seems a little mysterious, vague or confused; it may really be so, or you may be in the habit of not looking clearly.',
+      'Perhaps you don’t know how to connect with people, or you unconsciously pick up what others leave unsaid, like getting mixed messages.',
+      'You aren’t clear about this area yet, unsure what is happening or which way to go.',
+      'You are going deeper into yourself than before, ready to explore hidden parts of the mind; experience them with awareness rather than with your head.',
+      'Your sexual energy is receptive and mysterious; you may be dealing with unconscious patterns around sex and can’t yet make sense of this energy or how you relate to the opposite sex.',
+      'There is something in your body you don’t understand, perhaps something you unconsciously don’t want to see or feel, expressing itself through the body.',
+      'You feel something hard to name in the relationship; intimacy is a mystery. Perhaps that’s simply how it is now; let it be.',
+      'Relax into the mystery; don’t rush to find answers.',
+      'Your mind knows that it doesn’t know. Allow it to admit this is beyond its understanding, and the unconscious may reveal itself.',
+      'The force guiding you now is not under the conscious mind’s control. Accept this, and you can experience the mystery deep inside or step into an unknown direction in outer life.',
+      'You are at a key point in your spiritual development; much will be revealed to you, but only when the mind is in a state of not knowing.',
+      'Let life be a mystery to experience rather than a problem to solve.',
+      'You sense something hidden but don’t know what it is or where it will lead; experience the mystery.'
+    ] },
+  19: { theme: 'Wholeness in relationship',
+    essence: 'Interaction between people, learning to become whole in relationship; the lessons of connection, and conventional relationship patterns and limits.',
+    image: 'The sun lights the twelve signs of the zodiac, the parts that make up the whole. Two winged children dance in ecstasy, a free union. But a wall on the hilltop blocks the way to the sun: relationships that bind each other for security block our way to wholeness.',
+    note: 'Relationships are a mirror that shows us our hidden parts; joining with people in a genuine way expands awareness and creativity. But most relationships are limited by conditioning: going along with others for security, stuck in fixed roles of parent, child, teacher, boss. The card often reminds us that bound relationships are limiting our wholeness and expansion.',
+    r: [
+      'You see life through your relationships with others and may find you are playing many roles.',
+      'You have fixed ways of relating; see whether you are stuck in old ideas that limit your freedom and keep you from connecting genuinely and naturally.',
+      'Your work energy is mostly about working with people; sincere connections bring lots of creativity, while connections made for security limit your potential.',
+      'You connect with yourself mainly through the mirror of relationship, or you are looking from within at the roles you play in relationships.',
+      'You may be in a committed sexual relationship, playing a role to keep it safe; or you are looking at that role from within.',
+      'It may be wholeness of inner energy, but more likely your body reflects the limits of relationship patterns and roles.',
+      'You are in a stable, committed relationship, and everything you do is affected by the other person. If you enjoy it, good; if not, see whether roles are limiting your freedom.',
+      'Look at your relationships: how much of your behaviour comes from roles or ideas about how things “should” be?',
+      'How you get along with others occupies most of your thoughts.',
+      'It is best to see your relationships clearly and what you can do for yourself and your patterns; don’t withdraw by pretending to be independent.',
+      'Bring awareness to how you connect with people: do you avoid connection for safety or comfort, afraid to show your true self?',
+      'Your meditation now is relationship: you will touch your conditioned patterns. Seeing them is uncomfortable, but living in the moment and experiencing it is the greatest learning.',
+      'You are working on how you connect with others and may feel there isn’t much room for change; look for the door that leads toward your future direction.'
+    ] },
+  20: { theme: 'A higher perspective',
+    essence: 'Rebirth; a new beginning or new perspective from higher understanding, finding new ways, a wider view.',
+    image: 'The star goddess arches her body to hold up the whole starry sky. The transparent child is the god of wisdom, the innocence a new perspective needs; the hawk-headed ancient god in a womb-like space is the old wisdom that appears when personal opinion is dropped, and the three embryos are new forms born from new understanding.',
+    note: 'After intense inner and outer change, you can often see your life from a higher, deeper angle, like gazing at the stars and feeling the vastness of the universe and the smallness of the self. You then see things in a new way, with a sense of understanding and rebirth. In the negative it is getting lost in the big picture and losing touch with details.',
+    r: [
+      'The way you see the world has changed; you can look at things from a more detached, wider angle.',
+      'Your connections with people are developing in new ways: you step back from old habits and personal opinions and see relationships with a wider view.',
+      'There is positive change or new development at work, or your view of work has become wider and deeper as you look at it from another angle.',
+      'You are looking deeply at yourself in a new way and have opened an inner door.',
+      'There is a new partner, or you see and connect with your current partner in a different, more mature way.',
+      'You are experiencing your energy in a new way, perhaps from changing old habits or from a shift in your mental patterns.',
+      'You have a new view of intimacy, from a higher, less ego-centred perspective.',
+      'Look at your situation in a new way, and include other people’s views too.',
+      'You are thinking of seeing or handling things in a new way, perhaps because you know some old things need to change.',
+      'It is best to find a completely new view or approach, step out of your narrow angle and see things from a wider, more objective perspective.',
+      'Change how you see life and allow new things to happen; operating only from the small self and old beliefs is no longer enough.',
+      'Look at things from a less personal angle; the new has already begun. Stay aware and don’t fall back into subjective judgments and old frames.',
+      'Life is heading in a new direction, perhaps because of a new insight that has widened your view.'
+    ] },
+  21: { theme: 'Completion',
+    essence: 'The completion or natural flowering of a situation; an inevitable outcome; merging with the whole.',
+    image: 'A naked woman dances in a womb-like space enclosed by a thin web: the force that separates us from the whole is actually very weak. The sickle in her hand comes from the eye of awareness, showing that awareness alone can pierce the web. The four corners are the four sides of human nature, here become channels to existence.',
+    note: 'The journey that began with the Fool is complete: once the seed is planted, the flower can only bloom as what it is, and the outcome is inevitable. Reaching a peak is not necessarily an end; it may be the start of a new stage, but the way of being will certainly change. At the end of the journey you merge with existence, then become the free, spontaneous Fool again. In general readings it means something completing or bearing fruit.',
+    r: [
+      'You feel a stage or situation in your life is naturally coming to an end; all you can do is let it happen.',
+      'Something in your connection with others has naturally reached its end.',
+      'Work has produced a result; like it or not, it is finally done, and you feel it could only have gone this way.',
+      'Inside, it is like a flower bearing fruit; there is nothing to do now but let it happen and see what comes next.',
+      'Your energy connection with a partner or the opposite sex has reached a stage of natural flowering; all is well now, and change will happen by itself.',
+      'A natural energy cycle is completing, perhaps related to the physical training you are doing, how you connect with your body, or natural ageing.',
+      'Your intimate relationship has reached a moment of natural transition: one stage completes, then growth follows, as it must.',
+      'Have you considered that everything happening now is inevitable, simply the natural continuation of the past?',
+      'You are thinking about achieving something and feel it is inevitable.',
+      'It is best to let things develop along their own course; the result will come naturally, and you will know when the time has come.',
+      'Acknowledge that a stage of life is nearing completion; judging it good or bad is pointless. Watch it patiently and let it bloom in its own time.',
+      'Give the things in your life time to ripen and reach their natural outcome; rushing or cutting off the process means missing the growth.',
+      'You feel something has reached its natural outcome; perhaps you are willing to let it take its own path and see where it leads.'
+    ] },
+  22: { sub: 'Fire of Fire',
+    essence: 'Moving toward a specific outer direction; focused, dynamic action.',
+    image: 'The knight charges forward on horseback, his flaming cloak streaming behind him, a burning torch in hand, using the pure energy of fire to burn away obstacles in his path. His snakeskin armour shows he can shed what is old and unnecessary like a snake sheds its skin. He stands for using masculine energy and will in a mature, steady way.',
+    shadow: 'Compulsive action or movement; unable to be still.',
+    r: [
+      'You have made decisions about your life and have a specific direction in mind that you are moving toward.',
+      'You are outgoing and forceful with people, even a little aggressive; you know clearly what you want and express it strongly.',
+      'You are putting mature, goal-oriented energy into what you are doing; things are moving, or you may have just changed jobs.',
+      'You are at one with masculine energy and use it for positive action; your focus is outward.',
+      'With or without a partner, you meet the opposite sex with active, confident masculine power.',
+      'Your body’s energy is strong, active and outgoing; you may be doing a lot of purposeful exercise or activity.',
+      'Your energy in the relationship is outgoing and clear; you know where you want to go and what you want the relationship to become.',
+      'Think about how to focus your energy and get yourself moving.',
+      'You are thinking you need to act or grow in a particular direction.',
+      'It is best to let your energy move in a clear, decided direction; you may need to take concrete action.',
+      'Focus your energy and act: bring out your masculine energy, throw off old ideas that limit you, and find the strength to move forward from within.',
+      'You need to focus your energy in a positive direction and actually get yourself moving; it may be a little hard, but try.',
+      'Your energy is positive, firm and full of drive; you know where your life is heading.'
+    ] },
+  23: { sub: 'Water of Fire',
+    essence: 'Receiving energy and directing it inward; using the energy you have to develop self-awareness.',
+    image: 'The queen sits with closed eyes on a throne of flames, the fire rising into her body as she absorbs and experiences the energy around her. Her hand rests lightly on a leopard, showing she understands the energy she is experiencing. The knight rushes to do something about things; the queen first takes them in and experiences them.',
+    shadow: 'Passivity; lack of will and drive.',
+    r: [
+      'Whatever happens, you open up and take it in, getting to know yourself better through it.',
+      'You are open, accepting and mature; see whether you are too passive, listening without acting.',
+      'There is receptive energy at work; you can learn from your work and share it with others.',
+      'You are well connected with feminine energy and at ease with your inner nature, able to learn from anything.',
+      'You are open and receptive, with little need for the opposite sex; see whether you tend toward passivity.',
+      'Your body’s energy is soft yet strong, and you are well connected inside.',
+      'You are receptive in your main relationship and at ease with your feminine energy; see whether you are suppressing your own desires.',
+      'Consider whether you can affirm everything that happens and treat it as a chance to know yourself.',
+      'You are thinking about how to use outer events to help yourself grow.',
+      'It is best to draw on your inner maturity, take the experience in and learn from it.',
+      'It is time to give your inner feminine side some space: look inward, experience natural feminine energy, and affirm the maturity you have reached.',
+      'Your main learning is to absorb experience and use it to understand yourself; it may be a little hard, but try.',
+      'You let life take you where you need to go, open and responsive to what happens, using it to grow in self-awareness.'
+    ] },
+  24: { sub: 'Air of Fire',
+    essence: 'Passion or sharpness; intensity and urgency; a fresh approach.',
+    image: 'A naked young man drives a chariot pulled by a lion, arms wide and the lotus at his heart open, completely undefended. His flaming cloak is shorter than the knight’s: passionate but not yet mature, like a teenager who hasn’t learned caution. The phoenix wand in his hand shows he has no fixed way and can be creative with anything.',
+    shadow: 'Too impulsive or too intense.',
+    r: [
+      'You see life with passion and positivity, sometimes perhaps too impulsively.',
+      'You are outgoing and passionate with people; watch whether you are sometimes so intense that you lose control.',
+      'Passion and creativity go into everything you do.',
+      'There is a fresh, innocent quality to how you approach yourself and your life.',
+      'Your energy toward the opposite sex is passionate and innocent, like a teenager’s.',
+      'Your body’s energy flows outward strongly and positively.',
+      'There is passion in intimacy; perhaps there is someone you want to get closer to — just don’t be too impulsive.',
+      'Perhaps you can bring a little more intensity and passion to this.',
+      'You are thinking in a new way, or feel some things need more passion.',
+      'It is best to bring more passion into your life.',
+      'Push yourself a little and get your energy moving; open your heart and step into life with innocent passion.',
+      'You may feel dull, lazy or bored; the key to growth is putting more positive passion into what you do.',
+      'You are open and passionate about life, and it will take you where you need to go.'
+    ] },
+  25: { sub: 'Earth of Fire',
+    essence: 'Flowing with the energy; saying yes to everything that happens, floating.',
+    image: 'The naked princess stands fearlessly in the flames, already holding the tail of the tiger that stands for fear; the energy that fear had locked up is released. She doesn’t need to defend or manipulate, only to go with the flow. The sun atop her wand shows she is connected to the source of energy.',
+    shadow: 'Weak will, drifting with the current, not standing firmly in your own energy.',
+    r: [
+      'You simply flow with life; if you feel aimless, see whether you should listen to your own energy rather than outside voices.',
+      'You connect with people easily; see whether you are too easily led by others.',
+      'You do whatever needs doing and say yes to what happens.',
+      'You are at ease with yourself, but see whether you sway easily with outside influences.',
+      'Your energy flows and is full of life, saying yes to everything that happens.',
+      'Your body’s energy flows freely.',
+      'With or without a partner, your intimate energy flows smoothly and undramatically; watch whether you go along with others too much and miss your inner feelings.',
+      'Consider whether you can relax a little and easily say yes to everything.',
+      'What you need is simply to flow with what happens.',
+      'There is little to do except say yes to this situation and go with the flow.',
+      'Relax into life and say yes to what happens instead of trying to make things happen; try “easy is right”.',
+      'Growth lies in saying yes and relaxing into the flow of life; if you notice yourself stiff and serious, take a deep breath and let go of fear and tension.',
+      'You are simply flowing toward the future; if it feels good, great; if not, see whether you need to find a direction instead of drifting.'
+    ] }
+});
+Object.assign(INTUITIVE_EN, {
+  26: { sub: 'Root of Fire',
+    essence: 'Very pure, raw and powerful energy; creative life force or will.',
+    image: 'A huge torch shaped like the Tree of Life bursts out flames in all directions like an explosion of power. We can use or transform it, but this powerful energy is essential for making things happen. It is the pure creative impulse before anything takes form.',
+    r: [
+      'You may have no direction in life, but you are full of energy and intensity.',
+      'A lot of raw energy goes into your interactions; your drive is strong and others can feel your presence.',
+      'You have strong momentum to use at work, perhaps the drive for a new direction; with intelligence and awareness you can use it creatively.',
+      'You are burning inside; let this energy settle instead of getting restless or throwing it away, and it will become a powerful force of transformation.',
+      'You have a lot of pure sexual energy; without a partner, let it be there and transform it into creativity or love.',
+      'Your body has a lot of energy; perhaps you don’t know how to use it yet, or you have already started to.',
+      'You have lots of energy for intimate connection, perhaps focused on one person, or you want to find someone but haven’t started; don’t be reckless.',
+      'Can you pull yourself together and get your energy moving?',
+      'You may feel a little restless, thinking about how to use your energy or wanting more of it.',
+      'It is best to use your energy with awareness and follow it: don’t listen to your head or feelings; merge with the life force and see where it takes you.',
+      'Merge with and follow your own energy; no need to understand or feel it — move your body: dance, run, or do active meditation.',
+      'Experience every level of energy in meditation; move your body with awareness and without any set form, and you will learn a lot.',
+      'A lot of energy is flowing inside you; perhaps you don’t know where it is going, yet you are in a hurry to get there.'
+    ] },
+  27: {
+    essence: 'A new direction, a dynamic new course.',
+    image: 'Two red wands like Tibetan dorjes cross, symbols of sacred thunderbolt power: the personal power that arises only when you are balanced and centred. The masks at the ends uproot the old; the serpents stand for regeneration after destruction. “Dominion” means mastering yourself and the situation, setting out on a new course from inner strength.',
+    r: [
+      'You see life in a new way, or see it heading in a new direction.',
+      'You are connecting with people in a new way and feel something different happening in your interactions.',
+      'There are new developments at work, perhaps entering a new field or doing old things in new ways.',
+      'You are connecting with yourself in a new way and feel your inner world heading in a new direction.',
+      'Your sexual energy is changing: a new way of relating to the opposite sex, a new partner, or a different connection with your current partner.',
+      'Your body is changing in some way, perhaps from starting a diet or exercise, or from inner changes.',
+      'Perhaps you are entering a new relationship, connecting in a new way within your current one, or seeing intimacy with new eyes.',
+      'Can you head in a new direction, or find a new way of doing what you’re doing?',
+      'You want to go in a new direction or make a new move.',
+      'It is best to handle the current situation in a completely new way; the old ways no longer work.',
+      'You are ready to head in a new direction in life, and you are ready inside too; know that holding on to the old no longer fits.',
+      'Growth lies in moving toward a new direction or new things; you may feel fear or resistance, but you must be ready, or you wouldn’t have drawn this card.',
+      'Inside or out, a new direction is affecting your whole life.'
+    ] },
+  28: {
+    essence: 'Integrity, authenticity, naturalness, ordinariness.',
+    image: 'Three similar, vibrant wands stand for body, mind and heart working together in harmony. When thought, feeling and action agree, your inner truth won’t be compromised for any reason: this is integrity and honesty. Petal-like flames shoot out where they meet, and lotuses bloom at the tips, the flowering that follows inner unity.',
+    shadow: 'Plainness to the point of being artless.',
+    r: [
+      'You meet life in a very natural, genuine way.',
+      'You are genuine with people: you are simply yourself and say things as they are, hiding nothing.',
+      'At work you keep your wholeness and integrity and don’t compromise your truth for any reason.',
+      'You see yourself very honestly and with integrity.',
+      'You are genuine sexually and won’t bend yourself to please others or for any other purpose.',
+      'You are in natural harmony with your body’s energy and don’t let your head interfere with its signals.',
+      'There is a beautiful genuineness between you and the people close to you; perhaps not always nice, but real.',
+      'Have you considered just being your genuine self?',
+      'You are thinking about your integrity and authenticity; perhaps you want to be that way, perhaps you already are.',
+      'It is best to be natural and genuine about what is happening and how you feel; being false won’t give you anything.',
+      'Drop the pretence and masks and become more and more genuine; integrity and natural ordinariness are what you are here to learn.',
+      'Again and again come back to what is truly happening inside and become it, rather than trying to act some other way; this is your meditation.',
+      'You face life very genuinely, and that is your path to the future.'
+    ] },
+  29: {
+    essence: 'Completion, resolution, outcome.',
+    image: 'The wands join into an unbroken circle: things have come to completion. At one end is a dove, symbol of love and beauty; at the other a ram’s head, symbol of new beginnings. Opposites merge so the old can truly be completed inside, a necessary step before any new beginning.',
+    r: [
+      'You know something or some stage in your life must be completed.',
+      'Part of your old way of relating has ended; you may find you can no longer talk and act as before.',
+      'Something at work is coming to an end, or a phase or way of doing things is nearly complete.',
+      'You are resolving and completing an inner situation.',
+      'Old ways of using sexual energy or relating to the opposite sex are about to end; you may also be ending an old tie.',
+      'A process in your body has reached its end; perhaps an imbalance has healed, or it is a subtler energy process.',
+      'A stage of a relationship is about to end, and a new stage may come, but first complete this one gracefully; without an intimate relationship, old ways of connecting must also end before you can welcome the new.',
+      'Have you considered that something in this situation needs to be ended?',
+      'You are thinking about resolving or completing something.',
+      'You need to do something gracefully to complete the current situation.',
+      'Something in your life needs completing; there may be much uncertainty, but until it is resolved you can’t move to the next stage.',
+      'Something needs to be resolved or completed; even if you don’t like it, this is your main growth.',
+      'Inside or out, you feel something needs completing, and it is affecting the direction of your whole life.'
+    ] },
+  30: {
+    essence: 'Problems, conflict, difficulty, blocked energy, being stuck.',
+    image: 'In the middle is a wand of powerful energy; on either side, the faces on the phoenix-headed wands turn away from each other, and the lotus wands are grey and lifeless. The yellow background shows energy that wants expression but is held back. It usually means meeting a problem, conflict or difficulty, inside or out.',
+    r: [
+      'You always see life from the angle of difficulty; there may really be a problem to solve, or you may see everything as hard.',
+      'There is conflict and frustration with people; you often disagree, or simply find it hard to express yourself.',
+      'Work or what you’re doing is full of difficulties; you may feel very limited and frustrated.',
+      'There is a lot of inner conflict; you are fighting with one side of yourself and are facing it now.',
+      'You feel your sexual energy is blocked, most likely by sexual conditioning.',
+      'There is a clear blockage in your body’s energy that needs releasing or it may cause problems; if you already feel unwell, move your body or give yourself space to express emotions.',
+      'This is where your difficulty lies now; there may be a problem with your partner you can’t explain, because blocked energy is clouding your clarity.',
+      'Have you considered accepting that you have a difficulty and dealing with it, instead of pretending it isn’t there?',
+      'You see something as a problem and your mind is worried; it may be true, or it may only be your mind’s idea.',
+      'There is a situation you really need to face: meet the limits and problems head-on; they won’t go away by themselves.',
+      'Deal with the problem you have been avoiding for a while; you are ready, or you wouldn’t have drawn this card.',
+      'Your meditation now is to look at your difficulties; it may not feel good, but it will surely help you grow.',
+      'A difficulty in your life is affecting everything else; you may be dealing with something that needs to be seen so your future path can continue.'
+    ] },
+  31: {
+    essence: 'Positive, good, uncomplicated, no problems.',
+    image: 'The lilac background meant victory in ancient Egypt. The difficulty of the Five has passed: the wands are back in harmony and balance, supporting each other and catching fire. The sun in the middle is no longer blocked, the phoenix heads face each other in harmony, and the lotuses open golden: clear insight has returned.',
+    shadow: 'Staying on the surface and avoiding deeper issues.',
+    r: [
+      'Your outlook on life is bright, and you see what happens positively.',
+      'Things are easy with people; perhaps some difficulty has been resolved, or there just aren’t any problems in this area.',
+      'Positive energy goes into what you’re doing; perhaps you just achieved something or solved a problem, and you feel good now.',
+      'You feel you don’t have many problems; you aren’t working on inner issues right now, and even if there are some you don’t plan to touch them.',
+      'Your sexual energy flows simply, without problems.',
+      'Your body’s energy flows easily and happily.',
+      'Your intimate connection is steady, without dramatic ups and downs or difficulties.',
+      'Have you thought of looking on the bright side? Maybe this isn’t a problem at all.',
+      'Whatever comes up, your mind is positive and relaxed.',
+      'It is best to look at this positively.',
+      'There is no need to create problems or dramatize things; everything is fine just as it is.',
+      'You may be used to facing problems and struggling, but your growth now is finding the simple, problem-free side; don’t overcomplicate things.',
+      'On the whole, life is working well, with no problems in the foreseeable future.'
+    ] },
+  32: {
+    essence: 'Courage, strength, effort.',
+    image: 'The purple background deepens and the warrior’s masculine energy enters. The new wand in the centre is like a rough club, notched with life experience, strong and powerful. After Strife and Victory, more courage and effort are now needed to leave comfort behind and move forward despite difficulties.',
+    shadow: 'Pushing energy that goes against the natural flow.',
+    r: [
+      'You feel everything takes effort, or that you need courage to keep going.',
+      'Dealing with people takes effort; perhaps you are working hard to express yourself, which takes a lot of courage.',
+      'You are working hard to reach a goal at work and feel some pressure because of it.',
+      'You aren’t relaxed with yourself; you keep pushing and urging yourself on, which may be uncomfortable. Perhaps you are actively facing inner difficulties, or it comes from not accepting yourself.',
+      'You are pushing with your sexual energy, perhaps trying to make something happen or using courage to break through old sexual conditioning.',
+      'You are forcing your body’s energy against its natural flow; sometimes that is needed, sometimes not.',
+      'In close relationships you may be pushing for something to happen, or need courage to show your true self.',
+      'Have you considered putting a bit more effort into this, or finding more courage to do it?',
+      'You are thinking you need to work hard at something.',
+      'It is best to find the courage to give the necessary push; just waiting for things to happen isn’t good.',
+      'Develop your warrior side; you have let life flow by itself long enough. Even if it is scary or hard, now is not the time to give up.',
+      'Growth lies in finding the courage to do what must be done; whenever you want to give up, push yourself once more.',
+      'Keeping your life as it is takes some effort, which is necessary to get where you need to go; but don’t forget to go with the flow too.'
+    ] },
+  33: {
+    essence: 'A change of mindset, a new perspective, finding the knack.',
+    image: 'The cube of blocked energy turns slightly and becomes a crystal-like diamond, releasing red lightning; the rainbow shows that when your mind shifts, wishes come true. Drop old ideas and look with clear, present eyes, and difficulties you thought insurmountable disappear.',
+    r: [
+      'You have a new view of life.',
+      'Your way of relating has changed; you have a new understanding of your patterns with people.',
+      'You have a new view of work; the change may be inside or out, and some difficulty may no longer exist.',
+      'What you thought was a difficulty is no longer one when you look at it from another angle; you can move on.',
+      'Your sexual energy has shifted; your relationship with your partner or with your life force may have changed, affecting how you relate to the opposite sex.',
+      'A blockage in your body’s energy has cleared; you may feel a release, or have a new understanding of your physical condition.',
+      'Something has changed in your intimate relationship, letting you see things in a new way and be clearer about what is going on and what you want.',
+      'Have you considered looking at this differently, so it stops being a difficulty?',
+      'You believe you have found a new angle on what you’re doing or on a situation you face.',
+      'It is best to change your view; you will find the thing itself changes too.',
+      'Look at life with new eyes: one shift of mind can turn earlier difficulties into lessons or blessings. You can also consult someone and hear an outside view.',
+      'Your habitual views and ways of doing things are being challenged; remind yourself that this isn’t really a difficulty — you know there is a better way to reach your goal.',
+      'Your view of life has changed, deeply affecting your whole future direction.'
+    ] },
+  34: {
+    essence: 'Wholeness, independence, individuality, self-generated strength.',
+    image: 'The sturdy central wand links the moon (the unconscious, the inner) with the sun (the conscious, the outer); the eight arrows on either side are mind, body, emotion and spirit supporting it in harmony. Inner and outer are united; nothing outside is needed, and strength comes from a self-sufficient inner life.',
+    shadow: 'Using independence to protect your vulnerability, or an independence that resists any dependence.',
+    r: [
+      'You operate independently and aren’t influenced by those around you.',
+      'You stick to your opinions and views and aren’t unduly swayed by others.',
+      'You work independently and for yourself; even when working for someone, you act like an independent agent.',
+      'You accept your uniqueness; you are whole inside and one with yourself.',
+      'Even with a partner, your sexual energy is independent, neither bound nor compromised.',
+      'You are back at the centre of your body’s energy, not easily swayed or lost because of others, with a sense of inner strength and wholeness.',
+      'Your intimate energy is independent and doesn’t lean on anyone; in a relationship, see whether this is real wholeness or shutting yourself off and refusing to soften.',
+      'Have you considered doing what you want independently?',
+      'You have long wanted to be more independent and act from your own energy.',
+      'It is best to come back to your own energy, treat yourself as an independent, whole person and decide for yourself what you want.',
+      'Find an inner state not shaped by relationships or society, and experience yourself as an independent individual; it is time to go your own way.',
+      'Your meditation now is independence and individuality; perhaps you are leaving a dependent relationship and bringing your centre back to yourself.',
+      'You are on your own path, finding your own direction; don’t lean on others.'
+    ] },
+  35: {
+    essence: 'Suppressed energy; feeling pressed down, limited, depressed.',
+    image: 'Two dorjes as hard as metal in front press down on eight thin wands behind; the flames shooting out in the middle show strong energy that is being suppressed. When emotional, physical, mental or spiritual expression is blocked, we lose touch with ourselves, and the energy can turn into self-destruction or depression.',
+    r: [
+      'You feel limited and tied down, even depressed about life; it may be caused by real circumstances, or it may only be a state of mind.',
+      'You are holding yourself back, or letting others limit your expression; there is a lot you want to say and show, but you keep it down.',
+      'You feel limited at work and can’t move forward the way you want.',
+      'You feel limited or depressed; perhaps you hold back so much that you can’t feel yourself, and your strength can’t stretch out.',
+      'Your sexual energy is suppressed and you aren’t connecting with the opposite sex for now.',
+      'Your body’s energy is pressed down and you feel tense and heavy inside; do anything that gets energy moving and lets emotions out.',
+      'You are suppressing your energy in your main relationship, or not letting anyone close; look at what you are hiding.',
+      'Have you considered holding back a little, not rushing ahead with everything?',
+      'You are thinking about being tied down or limited.',
+      'It is best to step back from the direction you have been going; some of the current limits are exactly what you need.',
+      'Some limits have appeared in your life; you may want to carry on as usual, but you are encouraged to break the pattern and step back first.',
+      'You are stuck, suppressed or limited; what you can do is keep experiencing it and let it become meditation. This is a chance to grow.',
+      'A suppressed energy is limiting your progress; whether it comes from outside or inside, it may leave you feeling heavy and down.'
+    ] },
+  36: { sub: 'Fire of Air',
+    essence: 'Focus, concentrated thinking, determination, attention on a single point.',
+    image: 'The knight races through the air at full speed with a clear direction. Three swallows flying side by side are the passion that comes from uniting body, heart and mind; the four propellers on his helmet show thought unbounded by time and space. He stands for a mature, focused, quick masculine mind.',
+    shadow: 'Obsessive tunnel vision, overzealousness.',
+    r: [
+      'You know where you are going, but you may be a little too fast, rushed along without being clear why.',
+      'Your connections with people are intense and eager; see whether you are too pushy or too fixated.',
+      'You throw yourself into work with determination and focus; you have a goal or idea in mind and are eager to complete it.',
+      'You often relate to yourself through your head, perhaps thinking about your own affairs alone and intently.',
+      'You can’t simply follow your sexual energy; your mind has strong opinions about where this energy should go.',
+      'Your body is being led by your thoughts; you act on whatever comes to mind and ignore the body’s signals.',
+      'You lead your intimate relationship with your head, perhaps with a lot of exchange of opinions; watch out for only the head being at work.',
+      'Consider whether you need to be clearer about your intentions or the focus of your thinking.',
+      'You are thinking you need to focus on something.',
+      'It is best to concentrate and think about the situation, see what is really going on and clear away vague thoughts.',
+      'Find the power of the mind: make your thinking more focused and purposeful, and your spiritual journey will progress.',
+      'Your meditation now is focus; resolve to stop the habit of being loose and absent-minded.',
+      'You are moving toward your life direction with focus; also see whether that focus keeps you from noticing what is actually happening around you.'
+    ] },
+  37: { sub: 'Water of Air',
+    essence: 'An open mind, clear and objective thinking, removing false masks.',
+    image: 'The queen sits on a throne of clouds like an objective counsellor without emotional involvement. She has taken off her own mask, and with her sword cuts through the outer personality to see the truth beneath. The crystal crown stands for clarity; the child’s face above her head stands for returning to a childlike, innocent, open view.',
+    shadow: 'Too sharp or too critical.',
+    r: [
+      'You see life objectively and clearly, without defence or pretence.',
+      'You are honest, objective and very clear with people, and your word can be trusted; watch whether you are sometimes too sharp or critical.',
+      'Whatever your work, you see things clearly and objectively.',
+      'You see yourself objectively and can remove the mask of personality to see who you really are.',
+      'You have a clear, rational view of sexual energy or relationships, but it stays in your head without merging with the energy.',
+      'You watch your body’s condition objectively and clearly; perhaps that puts some distance between you and your body, but you see it as it is.',
+      'You have an open, clear view of intimacy, but it stays in your head; you may talk and think about it a lot.',
+      'Put your preconceptions aside and look at this with open, objective eyes.',
+      'You believe your view of life is clear and objective.',
+      'It is best to drop ideas, defences and masks and look at things openly and objectively.',
+      'It is time to see the truth: look clearly at your life and know who you are, without pretending or hiding.',
+      'You need to meditate on openness and objectivity; but you can’t if you hide behind a mask that keeps a safe distance.',
+      'You see your life and direction clearly and objectively; perhaps a little dull, but you can see what is real.'
+    ] },
+  38: { sub: 'Air of Air',
+    essence: 'Breaking limiting ideas or thought patterns; critical, impatient.',
+    image: 'A young man swings his sword hard, attacking the three figures pulling his chariot: past ideas and attitudes, often old beliefs from childhood, that limit his free thinking. The crystals in front of the chariot show growing clarity as old things are cleared; the green is the creativity of using the mind.',
+    shadow: 'An impatient, critical mind that can’t tolerate others’ opinions or any limits.',
+    r: [
+      'When others limit your free space you get impatient, and you may look at life critically.',
+      'You may not listen to others’ views and be impatient and critical with people, or impatient and critical with yourself.',
+      'You are in a hurry to do your work well because you want to clear the limits set by yourself or others; see whether you are too critical or rushed.',
+      'You notice old beliefs limiting you and keeping you from doing what you want, which leaves you unsatisfied inside.',
+      'Your sexual energy is filtered by your head; you may be impatient or irritable with the opposite sex, or trying to clear old ideas that block the flow of energy.',
+      'Your body may feel uncomfortable or irritable; perhaps you have noticed thought patterns limiting the natural flow of energy.',
+      'There is a crisis of impatience between you and someone close; you are a bit critical and find things hard to bear, because you want to break free of old limiting patterns.',
+      'Have you considered that you can clear away ideas that limit you and look at things with open eyes?',
+      'You want to break through limits and may feel you have run out of patience.',
+      'It is best to resolve to clear away old ideas and find a new, creative way.',
+      'Go and break the old ideas that limit you; drawing this card means you are ready.',
+      'Your meditation now is breaking old ideas and moving forward in a new way; sometimes impatience is actually a good thing.',
+      'You are moving forward with urgency and little patience, because you are trying to break through things or ideas that limit you.'
+    ] }
+});
+Object.assign(INTUITIVE_EN, {
+  39: { sub: 'Earth of Air',
+    essence: 'Clearing the clouds that hang over practical thinking; battling emotions, cleaning the mind’s windscreen; it can also mean a clouded, anxious mind.',
+    image: 'The princess leans on a solid altar covered with coins (rooted in reality) while the air around her is chaotic. She swings her sword to sweep away the rain and clouds, the bad moods that obscure clear thinking, like a windscreen wiper, so you can see which way to go.',
+    shadow: 'An emotionally unsteady, uneasy or anxious mind.',
+    r: [
+      'Your view is a little cloudy, but you are working hard to clear your mind and see the situation clearly.',
+      'You may be somewhat anxious with people and want to clear away stray thoughts and emotions so things go more clearly and smoothly.',
+      'You aren’t yet clear about the direction of your work, but you are working to push aside mental interference and be more practical.',
+      'You feel a bit vague and unsure about yourself, but you are trying to clear whatever keeps you from seeing your emotions clearly.',
+      'You want to clear the emotions covering your sexual energy and look more practically at what is going on between you and the opposite sex.',
+      'Emotions are affecting your body’s energy; you may feel irritable and want to shake it off.',
+      'Emotions are like clouds covering your awareness, making it hard to see your intimate relationship clearly; perhaps you are trying to clear them.',
+      'Have you considered that if you sweep away stray thoughts and emotions, you can see what is real?',
+      'You want to clear away the emotions or unease that fog your mind.',
+      'It is best to clear the emotional fog first; then you can deal with things more practically.',
+      'Don’t waste time on ideas and emotions that don’t help your life; work at awareness and see what is real.',
+      'Meditation is sweeping away the clouds and emotions in your mind that hide your ability to see things as they are; keep at it.',
+      'There is emotional interference or a lack of clarity right now; you are trying to push it aside and see the direction to go.'
+    ] },
+  40: { sub: 'Root of Air',
+    essence: 'Making decisions, a clear mind, a flash of insight.',
+    image: 'The sun of consciousness rises from the sea, burning away the clouds of doubt and confusion. The two crescent moons on the hilt (the unconscious) unite with the sun; the coiled serpent stands for the transformation of consciousness, and the sword’s tip pierces a crown, higher consciousness. New insight often comes before a decision, so the card also means a decision is being or has been made.',
+    r: [
+      'A decision you just made, or need to make, is affecting how you see life.',
+      'You may have made a decision or had an insight about how you relate to people; see whether something is blocking your expression.',
+      'At work you may have just made a decision or had an insight, or you are trying to decide.',
+      'You have had an insight into your inner nature, or made a decision that affects your relationship with yourself.',
+      'Knowingly or not, you may have made a decision with your head that affects your sexual energy or how you relate to the opposite sex.',
+      'You have made a decision about your body, or a decision is strongly affecting it; neither good nor bad, but know that your will is steering the body.',
+      'You have had an insight or made a decision about your main relationship; either way, you have reached a conclusion.',
+      'Have you considered that this situation needs a clear decision?',
+      'You want to make a decision, or to get something in your life clear.',
+      'It is best to make a clear decision and carry it through; stop hesitating.',
+      'You are able to throw off doubt and confusion and make a decision with far-reaching effects on your life; it may be hard, but delay will hold back your spiritual growth.',
+      'You need to make some decisions; it may not be easy, but it will help your growth greatly. Treat it as meditation.',
+      'You have had an insight or made a decision, and it is guiding your current direction in life.'
+    ] },
+  41: {
+    essence: 'Peace of mind; letting fate take its course.',
+    image: 'Two swords meet in a blue-white rose, symbol of wisdom and love: the mind rests on the heart. The praying angels on the hilts show that although the decision is personal, it has been placed in the hands of fate; the mind has nothing more to do and can rest and relax.',
+    shadow: 'The mind ignoring or avoiding something that deserves attention.',
+    r: [
+      'You are at peace with your surroundings, at least on the surface; see whether you are using surface calm to avoid something.',
+      'You are fairly passive with people, not very interested in being understood or proving anything, as if everything were fine.',
+      'Work is not a problem; so far you have handled it well.',
+      'You are calm when alone; it may be true serenity, the calm after conflict, or a way to avoid looking deeply at yourself.',
+      'Not much is happening with your sexual energy: no conflict and no passion, generally smooth.',
+      'Your body is relaxed, without conflict or problems; you are at peace with it.',
+      'There are no big problems in your main relationship; you are peaceful with your partner, and at ease on your own too.',
+      'Can you let yourself rest a while, without worrying or rushing for results? Perhaps this is beyond your control; leave it to fate.',
+      'You may want to find a peaceful mind, or your mind is already very calm.',
+      'It is best to stop worrying, accept the current situation and let your mind rest.',
+      'Don’t rush to understand or decide; if you are in the habit of worrying or judging, the mind gets anxious. Trust that life can work fine without you steering it.',
+      'Meditation is peace of mind; perhaps you aren’t there yet. Keep reminding yourself that you don’t need the mind right now, and let it relax.',
+      'You have a peaceful attitude toward where your life is going and see no conflict or problems as you look ahead.'
+    ] },
+  42: {
+    essence: 'Pain, frustration, anger, negativity.',
+    image: 'Three swords pierce the heart of a rose and its petals fall: the mind’s negative energy reaching deep into feeling and bringing sorrow. The two smaller swords are bent, the background is dark, and the shapes are sharp and jagged, showing pain, anger and frustration tightly tangled together.',
+    r: [
+      'You see life negatively; the pain or anger may have real causes, or it may just be an attitude. Either way it is hard.',
+      'Dealing with people is hard right now; you may feel frustrated, keep finding yourself angry, or have been hurt.',
+      'You have run into setbacks or difficulties at work, perhaps with the work itself or in conflicts with colleagues; either way it hurts.',
+      'There is a lot of pain or anger inside, so you aren’t happy; as you experience these emotions, don’t add self-criticism on top.',
+      'There is anger or pain in your sexual centre, perhaps related to a partner or to early conditioning; old wounds surface as aversion toward the opposite sex.',
+      'There is pain in your body, either real pain or anger and heartbreak that weren’t fully felt and have surfaced in the body; take care of it and express it, or it may become illness.',
+      'There may be pain or anger in your main relationship; look carefully at whether it can be resolved, and don’t let things get worse.',
+      'Have you considered feeling your pain and anger?',
+      'A lot of negative thoughts are circling in your head.',
+      'The best approach is to go into the pain and anger, and become aware of and experience this negative state as it really is.',
+      'Feel the pain, anger and frustration you may have avoided for years; pain is a door to your inner depths.',
+      'Allow yourself to go through the pain or anger that is happening and let it become meditation: cry consciously, speak gibberish, let the energy come up.',
+      'Life is hard; negative energy is affecting your whole life and can’t be avoided. Let these experiences be your teacher and they will take you where you need to go.'
+    ] },
+  43: {
+    essence: 'Accepting things as they are; accepting the facts, suchness.',
+    image: 'Four swords of equal size meet in a round floral emblem: the unity of body, heart, mind and spirit. The blue background stands for clarity; the net pattern shows the conflict is still there. This is not a resolution but a pause both sides agree to: staying flexible and balanced, not insisting on your position, acknowledging the facts and no longer trying to change them.',
+    shadow: 'Putting up with things, or accepting because you don’t want to do something.',
+    r: [
+      'Like it or not, you accept life as it is; it may be real acceptance, or it may just be easier than changing.',
+      'You don’t really want to connect with people now and may feel a little bored among them.',
+      'You simply accept your work: no passion, but no real problems either.',
+      'You accept yourself as you are; this may mean you don’t want to look deeper or change, but not necessarily.',
+      'Your sex life may lack passion; more likely you have temporarily withdrawn from relating to the opposite sex and set it aside.',
+      'Your body is accepting a certain state, or your energy is a little low because your mind has backed down.',
+      'With or without an intimate relationship, you accept things as they are.',
+      'Have you considered simply accepting things as they are?',
+      'You are thinking about accepting the situation; part of you may still be fighting, or your mind has already backed down.',
+      'It is best to leave things as they are; fighting the facts is pointless — facts are facts.',
+      'Face and accept the facts without fighting or trying to change them; you can only start the journey from where you are now.',
+      'Your meditation is simply accepting everything that happens, which also means you may be finding it a bit of a struggle right now.',
+      'You accept life as it is; no real problems, but not much passion either.'
+    ] },
+  44: {
+    essence: 'Defeat, failure, hopelessness.',
+    image: 'Five bent, chipped, unbalanced swords destroy the pink rose in the centre, its petals scattered into an inverted pentagram: negative thinking touching the deepest fears of loss, helplessness and abandonment. Yet there is still light at the centre and green in the background: when the mind lets go of old ideas, there is room for something new.',
+    r: [
+      'A sense of defeat colours how you see life, or perhaps just an “I will fail” mindset makes everything fail.',
+      'You feel defeated with people; the old ways don’t work, or you have given up on being understood.',
+      'Work is clouded by defeat; what you have been doing or wanting to do hasn’t succeeded, which may leave you feeling helpless.',
+      'There is a sense of failure or despair inside; you may be dealing with old wounds of abandonment or feeling not good enough. What isn’t handled inside also affects the outside.',
+      'There is a sense of failure around sexual energy; perhaps a sexual relationship didn’t work, or you feel defeated about your gender identity.',
+      'There may be a physical weakness you can’t overcome, or an old sense of despair slowly surfacing in the body.',
+      'Your intimate relationship is in defeat: things aren’t going your way and you are forced to face failure. Feeling it this way shows you came in wanting to win, or wanting things to go a certain way.',
+      'Have you considered that it is time to give up and admit defeat?',
+      'You are thinking about a situation that leaves you feeling defeated.',
+      'It is best to admit defeat: there is nowhere to go and nothing more to do; things simply aren’t working.',
+      'Find a space in your mind to stop fighting life and allow yourself to feel the deep defeat; it happens only on the level of the ego. Let go of personal desires and goals, and you can merge with a higher flow.',
+      'You are being forced to face defeat; you may want to run, but you are advised to go into it — it may become a transformation.',
+      'Defeat and despair are affecting your life right now; become aware of it and let it guide you. This may be the darkness before something new appears.'
+    ] },
+  45: {
+    essence: 'Objective clarity, analysis, scientific inquiry, impersonal thinking.',
+    image: 'Six swords in fine symmetry, balanced and harmonious, meet at the rose of the heart in the centre of a cross. The surrounding circle stands for the whole mind and the ability to see the big picture; the intricate pattern on the cool grey background shows this state of mind is precise and exact.',
+    r: [
+      'You see life from a very cool, impersonal angle.',
+      'You are calm and practical with people and analytical in communication, exploring and researching to find the facts.',
+      'You are rational and objective at work; perhaps you are researching something, or simply seeing your situation very clearly and in an organized way.',
+      'You look into your inner world with objective, clear inquiry.',
+      'You see sexual energy very rationally, which usually isn’t very exciting.',
+      'You are objectively aware of your body’s condition, and may also feel a bit distant from it and not very involved.',
+      'You are very rational in intimacy and act objectively, but it isn’t very warm or exciting.',
+      'What would happen if you explored this from a rational, objective angle?',
+      'You see yourself as rational and analytical, or want to be.',
+      'It is best to step back from subjective opinions and emotions and look at things from a wider, more objective angle.',
+      'Analyse your life objectively, see things clearly and impersonally, and let go of many old judgments.',
+      'Your meditation now is keeping objective clarity, and seeing how reason gets carried away when you identify with feelings or desires.',
+      'You have a rational view of events and your life direction, objectively exploring everything that happens; this will shape your future direction.'
+    ] },
+  46: {
+    essence: 'Futility, meaninglessness, wasted time.',
+    image: 'The central sword, standing for clarity and knowing what you want, is besieged by six small swords of negative ideas. The different symbols on their hilts are the mind’s tricks for explaining why things won’t work, sapping motivation and making everything seem pointless. This isn’t necessarily bad: seeing futility clearly lets you direct energy toward what is more worthwhile.',
+    r: [
+      'You see life gloomily and without energy; even getting up in the morning feels pointless. It may just be a mindset, or a way of living may truly have lost its meaning.',
+      'You don’t want to connect with people and feel nobody understands or wants to know, or you see clearly that you no longer want certain connections.',
+      'Whatever you do feels meaningless and a waste of time, or you aren’t really doing anything and just feel bored and unmotivated.',
+      'Deep inside you feel it is futile, dull and empty, which is also making you question parts of your life.',
+      'Something about your sexual energy feels like wasted effort: a relationship, some sexual conditioning, or sex itself.',
+      'Your body feels tired and weak, without vitality.',
+      'Whether with one person or intimacy in general, it all feels useless, troublesome and meaningless.',
+      'Have you considered that something you are doing is actually meaningless, just a waste of time?',
+      'You are thinking that something, or life, is useless.',
+      'It is best to see clearly that it is no use, and become aware that you are wasting your time.',
+      'Allow the feeling of meaninglessness to be there; sometimes it is a fact of existence and can take you beyond surface desires to deeper motives. Even if it is dull, stay with the feeling.',
+      'The meaninglessness you are experiencing is great growth; don’t run from it or fill it with more desires.',
+      'Life is surrounded by dullness and meaninglessness; perhaps you see that carrying on the same way no longer makes sense.'
+    ] },
+  47: {
+    essence: 'Confusion, not knowing, indecision, conflicting thoughts.',
+    image: 'The two central swords are the two poles of the dualistic mind, or two equally reasonable options; the six swords of different sizes behind them are the reasons that support first one side, then the other. The nature of the mind is to swing between poles, and the more you analyse the more confused you get. Allowing “not knowing” makes room for clear insight or intuition.',
+    r: [
+      'Your view of life is confused; you don’t know what is going on but keep trying to figure it out.',
+      'You aren’t sure how to get along with people; perhaps the old ways don’t fit, or as soon as you try to express yourself it gets muddled and comes out wrong.',
+      'Work is confusing; you may be stuck between two choices or not know what to do. The more you try to sort it out, the more confused you get, because you really don’t know.',
+      'There is deep confusion inside; perhaps you don’t know who you are or what life is about.',
+      'Your connection with sexual energy or your partner is confused; your head is full of concepts and ideas, and you can’t feel the actual energy.',
+      'You are puzzled about your body’s condition, or mental confusion keeps you from being in your body; come back and feel how your body really is.',
+      'Your intimate relationship confuses you; the head can’t give an answer, so go back to the actual energy and feel what is going on.',
+      'Have you considered simply admitting you don’t know and seeing what happens next?',
+      'You are worried about your confusion or your “not knowing”.',
+      'It is best to admit you don’t know and allow your mind to be confused, without rushing to understand or find answers.',
+      'Relax into not knowing; sometimes allowing confusion is necessary. Knowing that you don’t know is how you find a place beyond the mind.',
+      'Your meditation now is staying in confusion and not knowing; don’t escape by hunting for answers. Come back to your present state and stay there.',
+      'You don’t know where you are going or what life is about; accept it and let life be a mystery to live rather than a problem to solve.'
+    ] },
+  48: {
+    essence: 'Self-doubt, self-criticism, guilt, psychological insecurity; examining yourself.',
+    image: 'Nine chipped, rusty swords of uneven length hang down, blood dripping from their tips against a weeping background: the wounds made when the mind turns doubt and criticism against itself. It often appears when you don’t trust your own thoughts and feelings, and turns into guilt. The habit mostly comes from criticism absorbed in childhood; sometimes the card also reminds us that we need to question our beliefs.',
+    r: [
+      'You see the world through a layer of uncertainty and self-doubt, which makes it hard to see the truth.',
+      'With people you don’t trust yourself or what you want to say, so connecting is hard; you may call it shyness or social anxiety.',
+      'You are full of doubt about what you do, feeling it is wrong or not good enough; in short, you lack confidence.',
+      'Self-criticism and doubt are hurting you, leaving you insecure and unable to see the facts; use this chance to see the old pattern and find where it comes from.',
+      'You feel insecure about your sexual energy or a sexual connection, probably because of ideas in your head rather than how you really are.',
+      'Self-criticism is already affecting your body; deal with it more consciously or symptoms may appear. Or your physical condition is making you feel vulnerable and insecure.',
+      'You have a lot of negative energy turned against yourself, so others can hardly get close; it forms a wall between you and the people close to you.',
+      'Have you considered that you are not perfect, can’t always be right, and may question yourself and your beliefs?',
+      'You are doubting or questioning your own ideas, or thinking about your lack of confidence.',
+      'It is best to question your ideas and beliefs; you seem to have been running on mistaken ones, and now you are ready to see clearly.',
+      'It is time to examine yourself seriously and reassess your direction, while learning to stop judging yourself as wrong.',
+      'Become aware of self-doubt and guilt; don’t push them away.',
+      'You feel uneasy and unsure about your life direction; that is how it is right now, and it needs to be this way.'
+    ] },
+  49: {
+    essence: 'Letting go, the point of giving up, cutting attachments.',
+    image: 'The points of nine swords turn toward the tenth sword in the centre, marked with a heart, and destroy it completely: the mind has tried everything, has no more moves, and can only give up. Unlike the major card Death, which is the end of actual events, the Ten of Swords is letting go of attachments in the mind and heart; the situation itself may not end.',
+    r: [
+      'Look inside at what attitude or hope you have recently given up; it is affecting your whole view of life.',
+      'There is a sense of giving up with people; you don’t want to try any more.',
+      'You have reached the point of wanting to give up at work; perhaps you have tried everything and now just want to let go.',
+      'Inside you are in a state of giving up, perhaps on something, on some thought, or simply on trying to understand your feelings with your head.',
+      'You may have given up a sexual connection with someone, or let go of old ideas about relating to the opposite sex.',
+      'You have let go of mental control over your body and feel as if it has been released; or a deep mental and emotional letting go is reflected in the body.',
+      'You may be letting go of attachment to an intimate relationship or parts of it, or letting go of certain ideas or expectations about intimacy.',
+      'Have you considered that it is time to give up or let go?',
+      'You want to let go, which also shows you are still holding on.',
+      'It is best to give up and let go; the mind has run out of options, and you must loosen your grip.',
+      'Give up: stop controlling, stop trying to understand or strive. Holding too tight blocks the flow of life; letting go of the mind makes room for the new.',
+      'Meditation is letting go of something you are attached to, and it will help you grow.',
+      'Giving something up is affecting your whole life, whether it is an outer or inner process; either way the effect is deep.'
+    ] },
+  50: { sub: 'Fire of Water',
+    essence: 'Giving; expressing or sharing feelings, putting your heart into something.',
+    image: 'The knight rides a galloping winged horse, holding the cup of feeling high and forward. The crab in the cup shows he feels safe and enjoys sharing his heart; he is the only knight without a helmet, willing to be seen for who he is and what he feels. The faded peacock hints at his pride in being “a giver”. He stands for mature masculine emotion.',
+    shadow: 'Pride in being a “loving giver”, or giving for security or to be liked.',
+    r: [
+      'You want to play the giving, sharing role, either from a real wish to share your feelings or from a belief that you must give first to be safe or get what you want.',
+      'You are full of giving and sharing energy with people, or express a lot of feelings; your energy is emotional and outgoing.',
+      'You put a lot of heart into your work.',
+      'You may have given yourself a lot, or connect with yourself by giving to others; also look at why you always feel you must keep giving.',
+      'Your sexual energy is full of love and giving, perhaps toward one person, or just a wish to share loving feelings with the opposite sex.',
+      'Your body’s energy goes outward in giving and sharing; see whether it comes from the heart or just from feeling you have to.',
+      'In intimacy you are giving and sharing; it may simply be sharing your true feelings, or habitual giving so you feel worthy of love.',
+      'Have you considered sharing more of your feelings?',
+      'You want to express feelings and share love, or are thinking about where to put your heart.',
+      'It is best to express your feelings; trying to stay rational or suppress what you feel won’t bring anything.',
+      'You are encouraged to learn what sharing is and to learn to express emotion.',
+      'Meditation is sharing everything that happens to you; it may not be easy, but only by expressing it will you see clearly what is inside.',
+      'Your theme is how to share and express your heart; perhaps you are looking for something worth putting your heart into, or the “giver” role is shaping your future direction.'
+    ] },
+  51: { sub: 'Water of Water',
+    essence: 'An open heart, receptivity, vulnerability, dependence, the victim.',
+    image: 'The queen is as delicate as mist, almost hidden behind spirals of light; her head is the least visible part, showing that the mind is unimportant in the realm of feeling. Her reflection on the still water is almost perfect: she can let go of herself and mirror the people and things around her. The white lotus growing from the mud is love growing from the depths of the unconscious; the stork links motherly love with openness to the new.',
+    shadow: 'The destructive side of feminine emotion: overwhelmed by feelings, passive and dependent, giving away power and becoming a victim.',
+    r: [
+      'You see life from a vulnerable, open place; beautiful, but also see whether you are acting like a victim.',
+      'You are sensitive and accepting with people; you may be shy and find it hard to express yourself, so mostly you listen and go along with others.',
+      'Your energy at work is sensitive and open; you may hand over control and become too passive.',
+      'You feel soft and sensitive inside; perhaps you can rest in vulnerability without defending, or perhaps it makes you dependent or a victim.',
+      'Whatever your gender, you are emotionally open to the opposite sex, especially one person; it is a sensitive love that may lean toward depending on them.',
+      'Your body’s energy is vulnerable and open; take good care of this sensitivity.',
+      'You are very open in intimacy; remember that you are surrendering to love, not to a person, or you will give away your power and become a dependent victim.',
+      'Have you considered opening up and seeing what happens?',
+      'You want to be vulnerable or dependent, or are thinking of yourself as a victim.',
+      'Stay soft and accepting and let yourself feel, rather than looking for feelings with your head.',
+      'Put down your defences and become receptive; receiving is subtler than giving, because it dissolves the ego.',
+      'Your growth lies in staying open and willing to receive; perhaps you want to avoid it — really let it become your meditation.',
+      'You are living in an open, passive way and may feel lost and helpless; basically, just allow what happens to happen and don’t try to control it.'
+    ] }
+});
+Object.assign(INTUITIVE_EN, {
+  52: { sub: 'Air of Water',
+    essence: 'Emotional desires, wishes, hopes, dreams, fantasies.',
+    image: 'A naked young man skims over the water in a shell chariot drawn by an eagle. He doesn’t really enter the water of feeling; he is pushed up into the air, into the head, where feeling becomes “wanting things to be a certain way”. The lotus of love in his hand droops, ignored; his attention is on the serpent in his cup, hoping desire will transform him. True longing is like a planted seed; false longing is a dream that escapes reality.',
+    r: [
+      'You are full of longings and expectations, which may keep you from seeing the facts; you are living a little in a dream.',
+      'You have expectations and ideas about your relationships with others; they may be based on facts, or they may just be daydreams.',
+      'You very much want to do or achieve something at work.',
+      'When alone you fantasize about what you hope will happen and who you want to be; you often daydream.',
+      'Your sexual energy carries emotional longing, perhaps for one person, or simply a pursuit of romance.',
+      'Your body seems to be dreaming, leaving you absent-minded; or you want to change your mind in some way.',
+      'You want something in intimacy, something from a particular person, or just closeness; be careful that this doesn’t keep you from seeing the other person and the facts.',
+      'Have you considered examining what you really want?',
+      'You are thinking about what you want, which may mean you don’t know, or are lost in a dream.',
+      'Acknowledge your longing and feel where it takes you: what do you really want?',
+      'Examine your longings and priorities and let them come from deep in your heart; you are planting seeds for the future.',
+      'Your meditation now is becoming aware of what you want.',
+      'You have many ideas and dreams about the future and what you want in life, taking up a lot of attention; see whether they are based on facts or are a way of escaping reality.'
+    ] },
+  53: { sub: 'Earth of Water',
+    essence: 'Emotional freedom, non-attachment; friendliness, love with freedom.',
+    image: 'The princess in a shell gown dances lightly; the crystals on her hem show emotional clarity. She holds the lotus of the heart far from her body, keeping a distance from feelings. The swan stands for emotional freedom and independence, the dolphin for emotional depth and clear expression, and the turtle in the shell shows she is safe in her feelings, so she needs no control or possessiveness.',
+    shadow: 'Not taking feelings seriously.',
+    r: [
+      'You have a friendly attitude to life and a light heart, able to connect with those around you without falling into old emotional patterns.',
+      'You connect with people in an open, friendly way; you are loving and easy to get along with.',
+      'You bring a positive, relaxed mood into your work, or an open, friendly relationship with your colleagues matters most to you.',
+      'You are friendly with yourself; whatever happens inside, you can accept yourself with love and without judgment.',
+      'Your relationship with your partner or the opposite sex is loving, open and non-possessive.',
+      'You treat your body with love and friendliness, allowing all kinds of energy to happen without judging or grasping.',
+      'You are loving and open in intimacy and feel secure in yourself, needing no agreements or control; just sometimes a little too casual.',
+      'Have you considered being friendlier to the important people in your life?',
+      'You want to be a little friendlier.',
+      'It is best to be friendly toward everything that happens; in relationships, move toward a higher space with the other person and love with an open, spacious heart rather than through agreements and possession.',
+      'Find the quality of friendliness inside and treat yourself, others and every emotion without judgment; understand your heart, don’t cling to feelings — emotions come and go.',
+      'Meditation is joining love with freedom, letting go of the need for agreements to guarantee things.',
+      'There is a sense of emotional freedom and friendly happiness in your life; things are good now, and you see the future positively and freely.'
+    ] },
+  54: { sub: 'Root of Water',
+    essence: 'Pure loving energy; loving and affirming yourself and your feelings; it can also mean wanting to prove yourself.',
+    image: 'The grail rests on a white lotus of pure love, filled with light pouring from above, which runs through the cup down to the ground, like divine energy poured into the human heart and flowing on to the earth. The patterns above and below are the same: the spiritual realm is mirrored in the watery realm of feeling. The most basic experience of love is loving and honouring yourself.',
+    shadow: 'Self-centredness or a rush to prove yourself, often rooted in not being valued as a child.',
+    r: [
+      'Right now you are most concerned with yourself; you may be enjoying truly loving and accepting yourself, or you may need to prove yourself to others because you don’t yet accept yourself.',
+      'With people you give yourself lots of room to be genuine; or your behaviour comes from a need to prove yourself to others.',
+      'At work you may be doing what you want, your own way and for yourself; if you feel you are pushing too hard, see whether you are trying to prove something.',
+      'You are enjoying loving and accepting yourself; cultivate this inner love, and love for others will follow naturally.',
+      'Your sexual energy is deeply connected with your heart; even when sharing with someone, the focus stays on you rather than them.',
+      'You love your body, and a lot of energy is gathered in your heart.',
+      'You relate to your partner from the heart but care more about your own feelings than theirs, which can also be beautiful.',
+      'Have you considered listening to your heart, staying with your feelings, loving and affirming yourself instead of focusing on others?',
+      'You want to do something for yourself.',
+      'It is best to bring the focus back to yourself and see what you want; love yourself and cherish your feelings, whatever they are.',
+      'Your path now is loving yourself; there may be psychological obstacles, but it is time to learn to affirm yourself without worrying too much about the effect on others.',
+      'Your meditation now is loving yourself and feeling your own love; however hard, come back to the heart again and again, feel your feelings and longings, and affirm them unconditionally.',
+      'You are going your own way, affirming yourself and what you want; also check whether it is truly what you want and not a way of proving something.'
+    ] },
+  55: {
+    essence: 'Being in love or falling in love, romantic love; conditioned patterns around love and emotional needs.',
+    image: 'The self-sufficient Ace splits into two, and the need for another half appears. The water of feeling flows from a large lotus, filling both cups and overflowing: one love filling two hearts. Two fish wind around the lotus, picturing the entanglement and ties of love. Falling in love is often a brief illusion, like a bubble, and reason soon returns.',
+    note: 'This card often points to conditioning about love imprinted before age seven by parents, family or environment: it affects how we connect with people and decides how we feel about ourselves.',
+    r: [
+      'You are seeing life through old conditioned patterns rather than as it really is.',
+      'Your interactions are shaped by old patterns, connecting in fixed ways; perhaps you have already recognized the habit.',
+      'Something at work has stirred up disturbing emotional and psychological patterns; what you are experiencing is your own thoughts and stories, not the facts. Seeing this will make you more objective.',
+      'You are touching basic emotional patterns and may be lost in them.',
+      'You may have fallen into a net of love or desire; be aware. If not, you may be facing old conditioned behaviour with the opposite sex.',
+      'Your body’s energy is affected by conditioning from early experiences.',
+      'You may be madly and joyfully in love, and you will know it; if not, you may be caught in conditioned patterns of intimacy, and you should know that too, because you have been through it many times.',
+      'Are you aware that what you are experiencing comes from conditioned patterns, not the real situation?',
+      'You are thinking about, or have already noticed, that you have fallen into an old habitual pattern.',
+      'It is best to know that you are caught in a pattern, then go fully into the emotions that arise and feel them with awareness.',
+      'This is a chance to deal with the basic conditioned patterns that have been running your life: don’t judge or suppress them; feel and experience them consciously, and only then will they change.',
+      'Watch with awareness how old emotional patterns manipulate your life and experience them fully; that is how to break free of them.',
+      'Your life direction is mostly shaped by habitual conditioning; you are repeating old mistakes. Becoming aware of this gives you a chance to see and change it.'
+    ] },
+  56: {
+    essence: 'A playful mood, lightness, ease, overflowing abundance, celebration; it can also be shallow and frivolous.',
+    image: 'Many yellow lotuses pour golden emotional energy into red pomegranate cups; the pomegranate is rare and often linked with wealth and royalty. The whole card overflows with abundance, lightness and playfulness: when the heart’s energy is rich, fun and celebration come naturally; like the young, everything feels like play.',
+    shadow: 'Shallow, frivolous socializing, hiding the truth behind a persona.',
+    r: [
+      'You see life with light, playful eyes and can find fun in almost everything.',
+      'You share with people in a light, overflowing mood; being with you is fun and not serious, even a little shallow.',
+      'You work with a playful spirit; if you aren’t really enjoying it, see whether you are just playing a role or a game.',
+      'You are relaxed inside, perhaps enjoying your own existence, or perhaps not reflecting on yourself deeply.',
+      'With or without a partner, you have fun with the opposite sex; or you may have slipped into some sexual role or game.',
+      'Your body’s energy is rich and overflowing, making you feel happy and playful.',
+      'There is plenty of lightness and fun in intimacy, but you may not want to touch serious things; in a relationship, see whether the real you is hiding behind the surface interaction.',
+      'Have you considered relaxing more and not taking things so seriously?',
+      'You want to be lighter and more playful, less serious; perhaps you know some part of life is like a game.',
+      'Don’t take things too seriously; keep a light, playful mood.',
+      'You may be taking things too seriously; give yourself room to be a bit silly and less tense, don’t insist that everything mean something, and really relax.',
+      'Your meditation now is finding a way to celebrate everything that is happening, and seeing whether you can laugh it off.',
+      'You live in a light, playful way and may really enjoy social time; if not, see whether you are stuck in a role and have lost touch with your true self.'
+    ] },
+  57: {
+    essence: 'Emotional security issues; keeping things comfortable and safe.',
+    image: 'Four golden cups are filled by one pink lotus: comfortable, content and secure, but no longer overflowing, because there is only one emotional source. The lotus roots are tangled, the sky is darkening and the water has begun to ripple. When security comes first, you stop taking risks and following your feelings, and you have to compromise.',
+    r: [
+      'You don’t like taking risks; your main concern in life is keeping and gaining security.',
+      'You want to stay safe with people, saying and doing nothing that would upset the status quo, perhaps limiting yourself to what you think others expect.',
+      'There are worries about security at work; the job itself may be unstable, or inner insecurity leaves you lacking confidence and holding back.',
+      'You are dealing with inner security: perhaps you want to stay safe, more likely you feel insecure and want to be rid of it; either way you aren’t very confident right now.',
+      'With sexual energy your main concern is emotional security: you want to keep things safe with your partner, or don’t want to let anyone close.',
+      'There is physical insecurity, or the need for emotional security has turned into protectiveness of the body.',
+      'The theme of your intimate relationship is security; you have compromised to some extent to find or keep emotional safety.',
+      'Have you considered that you can actually feel safe, or looked at the reasons for your insecurity?',
+      'You are thinking about security.',
+      'You are dealing with security issues; also notice how much you are paying to keep things safe.',
+      'Find real inner security; it comes from a trusting heart and has nothing to do with anyone or anything. As long as security rests on outside things, there will always be insecurity and compromise.',
+      'Your main growth is dealing with emotional security; don’t buy safety with avoidance or compromise. Become aware of your insecurity.',
+      'The main issue concerns security; you may feel uneasy about the future, or have noticed you compromised for safety and now want to change.'
+    ] },
+  58: {
+    essence: 'Disappointment, dissatisfaction, unfulfilment, the heart’s longing.',
+    image: 'The cups are fragile glass, the lotuses are almost dead, and nothing flows into the cups; the water below is a dull, stagnant green, the symbol of emotional disappointment: what you hoped for didn’t happen, and the heart feels empty and fragile. Yet the lotus roots form the shape of a butterfly, a sign that transformation is possible; this emptiness, unable to say what it wants, is often the start of the spiritual search.',
+    r: [
+      'You feel empty and see life through disappointment and dissatisfaction; there may be a specific reason, or it may be habitual dissatisfaction, but either way it spoils everything.',
+      'Dealing with people isn’t easy; you may feel empty with nothing to give or say, or be disappointed that your expectations of others weren’t met.',
+      'You are very unhappy with your work; perhaps what you expected didn’t happen, or it is just a feeling of dissatisfaction.',
+      'You feel empty or unfulfilled, perhaps from disappointment, or simply from inner emptiness; with awareness it can change.',
+      'You feel unfulfilled or disappointed with your sexual energy, perhaps because you aren’t getting what you want from your partner, or because you have no partner.',
+      'Your body needs something; you may not be nourishing yourself well.',
+      'Your intimate relationship leaves you unfulfilled, perhaps because you haven’t found a partner, or your expectations of your partner weren’t met. No one is obliged to meet your expectations; think about how you can fulfil yourself.',
+      'Have you considered allowing yourself to feel the disappointment or dissatisfaction?',
+      'You are thinking about your emptiness or dissatisfaction.',
+      'It is best to admit your disappointment and dissatisfaction, without running away or filling it with substitutes.',
+      'Acknowledge your inner emptiness and longing; don’t avoid or hide them. No need to rush to find out what you long for — the mind may not know. Stay with the feeling, and the heart will take you where you need to go.',
+      'Your meditation now is allowing inner emptiness and dissatisfaction to be there; you will find it slowly opening into a heart willing to receive.',
+      'Emptiness and dissatisfaction are the theme of your life, and they are guiding your future direction; even if you don’t feel this, becoming more aware of what you have missed will help.'
+    ] },
+  59: {
+    essence: 'Enjoyment, bringing in pleasure, keeping things pleasant.',
+    image: 'Six orange-yellow lotuses pour emotional energy into copper cups; the cups are full but don’t overflow, showing that pleasure has limits and is not a very deep feeling. Pleasure comes from allowing yourself to do what you want simply because you enjoy it; we have the right to enjoy ourselves without guilt. It can also be chasing pleasure and keeping things pleasant to avoid deeper levels of life.',
+    r: [
+      'Pleasure is your main concern right now; being able to enjoy good times is great, but also see whether you are really enjoying it or avoiding deeper feelings.',
+      'You really enjoy being with people; see whether it stays at surface-level fun.',
+      'If the work itself is fun and rewarding, you are in a great place; or you may be on holiday.',
+      'You enjoy your own state, or connect with yourself through pleasure; also know there are levels deeper than pleasure.',
+      'You enjoy your connection with your partner, or simply enjoy having the opposite sex around.',
+      'You get pleasure from your body or its energy.',
+      'You enjoy being with the people close to you; perhaps you don’t want to go deeper, but you aren’t avoiding or afraid of intimacy, and this harmony is good.',
+      'Can you simply enjoy everything going on, or let yourself do what you like?',
+      'You are thinking about pleasure, and may want more.',
+      'All you can do is enjoy it; no need to be serious or figure it out or do it well — just enjoy.',
+      'Allow yourself simply to enjoy and do what you want, just because you like it; perhaps you never thought of living for pleasure, and now is the time to learn, even if your mind thinks it is a waste of time.',
+      'Your meditation is enjoyment, which you may not be good at; when you feel miserable or too serious, remember that growth comes from allowing more pleasure, not only from solving problems.',
+      'Life is good and you are enjoying where it is taking you, perhaps for a long time; but when the pleasure stops, remember there is a deeper layer beneath to explore.'
+    ] },
+  60: {
+    essence: 'Indulgence, over-indulgence, excess.',
+    image: 'Too much pleasure becomes debauchery: the water of feeling has turned green and slimy, like stagnant water; what droops down is not a lotus but a heavy, poisonous day lily. It stands for wallowing in negative emotion, or using food, drink, shopping, sex or drugs to escape what you really feel now, which makes energy stagnate. Sometimes it also means you need to allow yourself some indulgence.',
+    r: [
+      'You are looking through very dirty glass; indulgence is affecting your life, and your view can’t be clear.',
+      'You may talk too much; more likely your way of communicating or relating is too emotional.',
+      'You may be a workaholic, or work very emotionally; know that this isn’t very healthy.',
+      'There is a lot of emotional energy inside; you may be wallowing in self-pity or feeling sorry for yourself. Be aware of it, or the energy will stagnate.',
+      'You may be using sexual indulgence to escape real feelings, or your sexual energy is blocked by emotion; either way it isn’t flowing freely.',
+      'Indulgence is affecting your body’s energy, perhaps too much alcohol, food, drugs or passion, making energy stagnate and harming your health.',
+      'There is a lot of negative emotion in your intimate relationship, and you may be so lost in it that you can’t see the truth; admitting that most of these feelings have nothing to do with the other person helps you out of the emotional mire.',
+      'Have you considered allowing yourself to indulge more in your feelings, or in whatever you want to indulge in?',
+      'You may want to indulge, or regret indulging.',
+      'It is best to go deep into your feelings and not be too rational; now is the time to immerse yourself fully in what you feel.',
+      'There is an emotional level that needs to be experienced; transformation can only happen through feeling, not through the head. Give yourself space to enter what is happening; you don’t have to express it.',
+      'Your meditation now is emotional indulgence: take time to express your emotions and transform and grow through this kind of meditation.',
+      'The main issue in your life is indulgence, emotional or external; focus your awareness on everything that happens, and you may break through the clouds to see the open sky.'
+    ] },
+  61: {
+    essence: 'Emotionally drained and depleted, exhausted, lazy or listless.',
+    image: 'Two flowers are still pouring out love, but not enough to fill the cups, which are mostly empty; the water is like a mud pool, and the dark brown water and sky are lifeless. It may be the natural result of indulgence, over-giving or over-doing, or simply not wanting to move or feel anything; sometimes we also need idleness and non-doing.',
+    r: [
+      'Getting up in the morning must be hard; you may really be exhausted, or just can’t be bothered.',
+      'You have no energy for people; perhaps there is something you should say but can’t be bothered, or you just don’t feel social right now.',
+      'You have very little energy for work; you may have burned yourself out by doing too much, or you may just be lazy.',
+      'You feel listless and drained inside, perhaps because you haven’t been nourishing yourself; listen to what you need inside.',
+      'You have no sexual energy right now, or no energy for your partner.',
+      'Your body’s energy is used up; acknowledge it and take practical care of your body.',
+      'You don’t have much energy for intimate connection; you may have given too much, beyond your emotional limits, or have no energy for your partner or anyone right now.',
+      'Have you considered that you are tired and need rest, or simply don’t want to, and don’t need to, do anything right now?',
+      'You are thinking about being drained, or about doing nothing and slacking off.',
+      'It is best to do nothing; whatever is going on, let it be. You have probably done enough.',
+      'Stop doing and enter a state without pushing; you may feel lazy, but calm down and let yourself rest.',
+      'Many things in life can only come through non-doing; your meditation now is learning to lie back and do nothing.',
+      'You may have no interest in going anywhere or doing anything, perhaps from exhaustion, perhaps just laziness; see whether you need rest and self-care, or need to pull yourself together and start acting.'
+    ] },
+  62: {
+    essence: 'Emotional happiness from fulfilled desires; hopes, expectations.',
+    image: 'Nine symmetrical cups are each filled by a beautiful lotus, even overflowing; everything flows in harmony, as if you had everything you wanted and were truly happy. But the happiness of fulfilled desire soon fades and is replaced by new desires; this brief happiness depends on outside things, unlike the inner love of the Ace. Excessive expectation can also keep us from seeing what is really happening.',
+    r: [
+      'You are very optimistic about life; perhaps you just realized some dreams, or are looking forward to something from outside.',
+      'You communicate in an outgoing, enthusiastic way, because everything is perfect, or because you expect a lot from others.',
+      'What you wanted at work may have happened, bringing great happiness; or you are working hard to get that satisfaction.',
+      'Some dreams have come true and you are happy; or you care a lot about your expectations, about what life should give you to make you happy.',
+      'You are sexually satisfied; perhaps expectations have been met, or you are looking forward to something in this area.',
+      'You may have just got what your body wanted and feel happy; or the craving is still there, affecting your body.',
+      'You may be happy from just getting what you wanted from a relationship, or full of expectations of your partner and yourself.',
+      'Have you considered making yourself happy with what you want?',
+      'You are thinking about what you expect and what you need to be happy.',
+      'If you can’t find emotional happiness now, become aware of what you expect from others, and see that perhaps you can get it yourself.',
+      'Look at what you really want and expect: what would make you emotionally fulfilled? This helps you see the truth and accept it.',
+      'To be fulfilled and happy, what do you truly long for or expect? This understanding is what your growth needs.',
+      'You may be very content right now, or your theme is seeing your hopes and expectations clearly, as they are steering your life direction.'
+    ] },
+  63: {
+    essence: 'Enough, satiety, boredom, weariness.',
+    image: 'Ten cups are arranged in the shape of the Kabbalistic Tree of Life, the symbol of learning; the huge lotus is no longer a direct source of love but distant and blurred, and the cups are full but no longer overflowing. It doesn’t judge experiences good or bad; it is the feeling that you have all you need and have learned what there was to learn, and more would be boring. It can also be weariness, losing the innocence of seeing things freshly.',
+    r: [
+      'You find life a bit boring and may be tired of how you live.',
+      'There is nothing wrong with your interactions, but you are bored, perhaps with the people or with the way you interact.',
+      'Work no longer challenges or motivates you; you feel you have had enough.',
+      'You are a little tired of yourself, perhaps weary of the mind’s games, or aware of inner boredom without knowing why.',
+      'You may be bored with your partner, bored because you have no partner, or feel this way of relating to the opposite sex has gone on long enough.',
+      'You are tired of something about your body, or of what you do or don’t do with it; or you feel dull because your body’s energy isn’t lively enough.',
+      'Perhaps you have grown so familiar that you are tired of it.',
+      'Have you considered that you have had enough of this and are tired of it?',
+      'Your mind is weary of life, or of something repetitive.',
+      'It is best to accept that you have got what you need and learned what you needed to learn; wanting more will only be boring.',
+      'You have reached a point where nothing is wrong, but life is no longer exciting or challenging. No need to rush to do anything; just feel it. Sometimes boredom becomes a deeper state of being, which may be exactly what you need.',
+      'Experience everything that happens fully, even if you feel you have had enough; this is not a card for change but for allowing boredom to be there and letting it lead you.',
+      'There is a fine line between contentment and boredom, and you are standing on it; it is affecting your future direction.'
+    ] },
+  64: { sub: 'Fire of Earth',
+    essence: 'Practicality, confidence, inner strength that is already prepared.',
+    image: 'The only knight not in motion: he has finished sowing and tilling, the grain in his field is ripe, and he is relaxing in the sunset. His short, sturdy build and heavy black armour deepen the sense of being rooted in the earth. All the preparation has been done, so he can face anything relaxed and confident.',
+    shadow: 'Stuck in the earth element; too heavy or too material.',
+    r: [
+      'You see life practically and with certainty, feeling everything is under control and you can handle anything.',
+      'You are relaxed and down-to-earth with people; perhaps you don’t say much, because you don’t need social skill to prove yourself.',
+      'You are solid and capable at work; perhaps all the preparation is done and you are enjoying the results.',
+      'You are mature inside and can accept whatever you experience without escaping or defending; or you see yourself mainly in material, practical terms.',
+      'You are confident and relaxed about your masculine sexual energy.',
+      'Your body is in excellent shape and you are confident in your physical ability.',
+      'Your intimate relationship is comfortable, without much emotion or mental noise; perhaps more like doing things together than lots of direct exchange.',
+      'Have you considered relaxing a little? You know you can handle whatever happens.',
+      'You are thinking about practical issues, or about confidence, and want to handle them easily.',
+      'It is best to affirm the practical maturity you have reached and relax in your confidence: you have done what needed doing and can handle anything.',
+      'Use your mature masculine side; you know how to handle things inside and out without fighting or defending. Relax and trust your abilities.',
+      'Your growth lies in learning to trust and believe in your abilities, relaxing as you take care of what happens; when you hesitate, bring your awareness back to your connection with the earth.',
+      'You are living your life with confidence and practicality, knowing you can handle anything.'
+    ] }
+});
+Object.assign(INTUITIVE_EN, {
+  65: { sub: 'Water of Earth',
+    essence: 'Presence of being; a relaxed, receptive state, resting in your own existence.',
+    image: 'The queen sits on a huge pineapple throne, relaxing and enjoying her fruits, quietly watching a river wind through the desert and make the land fertile; she trusts naturally and has nothing to do. Her snakeskin robe and antlered headdress show her connection with the animal world and intuition, and the globe in her hand shows she is at home in the world; she also knows how to nourish herself and others.',
+    shadow: 'Can seem dull or ordinary.',
+    r: [
+      'You live in a relaxed, grounded way and know how to follow your instincts.',
+      'You are down-to-earth and accepting with people; friends appreciate your realness and feel nourished by you.',
+      'You are practical in everything you do; perhaps you don’t do much, but when others need it you can give practical help.',
+      'You are relaxed, calm and at ease inside, and know how to take good care of yourself.',
+      'You rest in your sexual energy with acceptance and ease.',
+      'Your body has a quality of inner nourishment; you know how to listen to it and care for its needs.',
+      'In intimacy you can be yourself calmly, solidly and acceptingly; perhaps you often just enjoy being together, and this real connection is healing for you both.',
+      'Have you considered simply relaxing into being and merging with your instincts?',
+      'You want to relax and come back to your roots, or believe you already have.',
+      'All you can do is be with yourself; from a simple, grounded, accepting state you will naturally know what needs to happen in practice.',
+      'Develop the qualities of relaxation and openness; spend more time in nature, or give yourself a long holiday.',
+      'Learn to relax, ground yourself and be with yourself, without getting lost in your surroundings or in thoughts, feelings and doing; anything that connects you with the body or nature will help.',
+      'Simply being with yourself, like the Zen saying about carrying water and chopping wood every day: this ordinariness and presence is guiding your future direction.'
+    ] },
+  66: { sub: 'Air of Earth',
+    essence: 'Practical determination to make something happen; goal-oriented, future-oriented.',
+    image: 'The naked, muscular prince sits in a metal chariot drawn by a fierce bull, showing he trusts his strength, is firmly determined and needn’t hide what he wants; the big boulder behind the chariot is the obstacle he has overcome along the way. The natural scenery around him looks like a tapestry: he is so focused on his destination that he isn’t really living in the moment.',
+    shadow: 'Too concerned with getting somewhere; losing touch with the present.',
+    r: [
+      'You care more about where you are going than where you are; are you pursuing something, or is it just habit?',
+      'You have fixed ideas and patterns about relating to people and may steer conversations where you want them.',
+      'You are very clear about your direction at work, moving forward practically with a strong sense of purpose.',
+      'You spend a lot of time planning where to go and what to become, rather than staying in the present.',
+      'You are focused on how things will develop with a particular person of the opposite sex.',
+      'You are pushing your body forward instead of relaxing in its current state; if you want to exercise regularly or lose weight, this energy is great.',
+      'You care more about where the relationship is heading than about how it is now.',
+      'Would you like to look at where you want to go, or what you hope will develop in the future?',
+      'You are thinking about the future or a goal you want to reach.',
+      'It is best to see clearly where you are going and what you want, rather than waiting without a goal.',
+      'See clearly what you want in the future and commit to heading that way; perhaps you have drifted or delayed too long, and it is time to use your potential practically and plan your direction.',
+      'Your meditation now is practical focus on where you are going; also check: is it really where you want to go?',
+      'You are moving forward fast, fully focused on where you want to go or what you want to make happen.'
+    ] },
+  67: { sub: 'Earth of Earth',
+    essence: 'Patience, waiting, gestation, pregnancy.',
+    image: 'A pregnant young woman wears a large ermine cloak, her rich animal nature. The disk in her hand bears the yin-yang symbol, inner balance and the creative power of the universe; her sceptre points down to the ground, and the diamond at its tip shows she grounds her awareness in reality. Just as a tree must root downward before growing tall, and pregnancy takes time, she knows things will happen naturally when the time comes.',
+    shadow: 'Something that needs to happen is being delayed.',
+    r: [
+      'Your attitude to life is waiting for things to happen; see whether you are avoiding something.',
+      'You are open and patient with people; perhaps you want to connect differently but feel the time isn’t right, so you are a little timid with others.',
+      'This is a gestation period for work; you are waiting for things to develop in their own time. See whether that is really needed or whether you are procrastinating.',
+      'You feel something growing inside; patiently let this new part develop in its own way and time.',
+      'Your sexual energy is in waiting; with a partner, something new may be developing between you; without one, an inner pattern around sex may be developing.',
+      'Your body is waiting for something to develop: a pregnancy? Some part renewing itself? Or some deep conditioning about to surface?',
+      'Your main relationship is in a gestation period, and you may sense something developing; without a partner, you are waiting openly and patiently.',
+      'Have you considered that you have done your best and now what is needed is patient waiting?',
+      'You are thinking you need to wait patiently for something to develop, but may not really be doing it yet.',
+      'It is best to let things develop in their own way and time; be patient — forcing won’t help.',
+      'Learn the art of waiting and trust that life will give you what you need at the right time; when you want to speed things up, go into nature and see that everything happens only at the right moment.',
+      'Learn to wait patiently; bring your awareness back to your feet and to how you really are inside.',
+      'You seem to be waiting for life, or something, to start moving; if this is in the “advice” position, see whether you need to make a little more effort.'
+    ] },
+  68: { sub: 'Root of Earth',
+    essence: 'Pure essence and being; centredness; rootedness in reality and the abundance that grows from it.',
+    image: 'A golden disk is surrounded by intricate patterns of wood, leaves and pine cones, showing the natural, abundant earth element; the wings show that only in this state can consciousness rise. A tree’s roots must go deep for it to grow tall, and so it is with human consciousness: rooted in essence, the wings can reach the sky. It often comes from the body settling into the hara (the belly centre).',
+    r: [
+      'You are grounded and practical, standing in the centre of the facts.',
+      'You are real and rooted in the facts with people; whether you speak or not, you are very present with them.',
+      'Your work is solid; your ability to live in the moment gives power to whatever you do.',
+      'You have an inner abundance that comes from deep connection with your centre; a beautiful state.',
+      'You are centred in your sexual energy and very real and present with the opposite sex.',
+      'You are very centred in your body; your energy gathers around the hara, and you can feel your body’s energy well.',
+      'Whatever happens, you are present in your intimate relationship, rooted in how it really is, with no need for words or emotions.',
+      'Can you simply live in the moment and experience everything that happens?',
+      'You believe you are rooted in reality, or want to be.',
+      'It is best to stay in your centre and keep in touch with what is actually happening; just be with the facts, whatever you feel about them.',
+      'Go deeper into the centre of your being, the hara, and you will see the facts around you in a new, deeper way; physical practice will help, and martial arts are very effective.',
+      'Meditation is coming back to your centre, rooted in yourself and in reality; practising feeling the hara and connecting with the body will help.',
+      'You are rooted in life and can see things as they are and be with them, regardless of your feelings or thoughts; this being is deeper than thinking or feeling.'
+    ] },
+  69: {
+    essence: 'Change, shift.',
+    image: 'A great serpent biting its own tail forms the infinity sign: the only constant in life is change. Two yin-yang disks turn in opposite directions, showing that change can happen inside or out; the crown on top is the higher consciousness that comes from experiencing reality rather than resisting it. Change is a positive force, even when we don’t like it at the time.',
+    r: [
+      'A mindset of change is colouring how you see life; the change may have happened already, or it may be one you want to make.',
+      'The way you relate to people is changing.',
+      'Work is going through some changes, either the job itself or the way you work.',
+      'Your inner world, or how you see yourself, is changing.',
+      'There are changes in your sexual energy, perhaps in your connection with your partner or how you relate to the opposite sex.',
+      'Your body’s energy is changing; bring awareness to it — positive changes go more smoothly with awareness, and negative ones stop because of it.',
+      'Your intimate relationship is changing; perhaps the way you are with your partner has changed, or you have a new partner.',
+      'Have you considered that it is time for a change?',
+      'You are thinking about change; perhaps it is already happening, perhaps you hope it will.',
+      'It is best to admit that change is needed and work to make it happen.',
+      'You are entering a major period of change, which may bring resistance, unease and fear of the unknown; but you can trust that it is necessary, timely and positive.',
+      'Change is your meditation now; it is necessary and natural, and will help you through all kinds of transitions.',
+      'You are going through many changes that are deeply affecting your life direction.'
+    ] },
+  70: {
+    essence: 'Creative doing; making things happen.',
+    image: 'Three red wheels stand for mind, energy and heart; when the three are one, what you do is creative, and the darkness and chaos in the background become clear. Creativity isn’t about what you do but how: with your heart in it, tidying the house or cooking a meal can be very creative, rather than doing things mechanically.',
+    shadow: 'Compulsive doing out of insecurity: not daring to leave things as they are, believing nothing will come unless you “do”.',
+    r: [
+      'You have a creative attitude to life; it may be very constructive, or it may be a disbelief that things will happen without effort.',
+      'With people you always feel you must do something; you may truly enjoy it, or you may not trust yourself enough to relax and let things happen.',
+      'At work you put positive, creative energy in and make things happen.',
+      'You may be using awareness for inner growth, or you may feel your worth only through doing and results, without relaxing or allowing yourself to do nothing.',
+      'You use your sexual energy creatively, or your basic life force is being channelled into creation.',
+      'Your body has creative energy that wants to do and finish things; stopping and keeping things as they are is actually hard.',
+      'You are actively and creatively trying to make the relationship work well; watch whether you are always “doing” rather than “being”.',
+      'Have you considered doing something creative about the current situation so it helps you?',
+      'You want to do something, using your energy creatively.',
+      'Reach what you want to do in the most creative way.',
+      'Explore and use your energy creatively, for example by taking a class, putting body, heart and mind into it, and looking for fulfilment.',
+      'Meditation is being active and creative; if you are negative, uncreative or lazy, growth lies in channelling your energy into creative patterns.',
+      'You are using everything in your life in a positive, creative way, perhaps moving in a particular direction; don’t forget to balance it with rest, trust and going with the flow.'
+    ] },
+  71: {
+    essence: 'Attachment, limits, control; creating boundaries.',
+    image: 'Four square disks are the towers at the corners of a castle surrounded by a moat; everything is sealed inside and safe. This power comes from strict limits and defence against the outside; the landscape is as barren as a desert, the price of control and holding on. It can also mean setting necessary limits or boundaries.',
+    r: [
+      'What you care about most is holding on to what you think you have.',
+      'You are forceful with people, a little rigid as you stick to your opinions and defend your territory.',
+      'Attachment to certain things at work is making you strict and rigid; look at what you are holding on to.',
+      'You are a bit stiff and strict inside, perhaps from attachment to outer things, or you want to set limits or boundaries within.',
+      'You are controlling your sexual energy, perhaps out of attachment to your partner.',
+      'Your body’s strength comes from controlling energy; you may feel physically tense.',
+      'You are experiencing attachment to your partner; see whether it makes you feel closed in or limited.',
+      'Have you considered that you are attached to something, or limited by something?',
+      'You are thinking about attachment or limits.',
+      'It is best to experience the limits you have created or need to create; sometimes setting limits is necessary.',
+      'Experience living within limits: you may need to set boundaries, or to see how existing attachments are limiting your life.',
+      'Dealing with limits or attachment is the theme of your growth; you may not like it, but entering the experience fully with awareness will be a valuable lesson.',
+      'The limits you have created in life through attachment to something are affecting the whole direction you are moving in.'
+    ] },
+  72: {
+    essence: 'Worry, anxiety, brooding, concern.',
+    image: 'Five heavy dark disks mesh like gears in an old machine, linked by a belt in the shape of an inverted pentagram, showing loss of balance and clarity; they block the yellow behind them, hiding the light of consciousness. As soon as you leave the present to worry about the future or regret the past, the mind’s gears multiply; one worry brings another, ending in anxiety.',
+    r: [
+      'Worry colours your whole attitude to life; there may be a specific reason, or it may just be habitual.',
+      'You are worried about your relationships with people, perhaps about something specific, or you habitually feel anxious with others.',
+      'You are worried about work or what you are doing.',
+      'There is a lot of worry inside; you may be worried about yourself, or often worry about the future or the past when alone.',
+      'You are anxious about sexual energy, perhaps worried about your connection with your partner, or about your own sexual energy or conditioning.',
+      'You may be worried about your physical condition, or anxiety is affecting your body; watch both.',
+      'You are thinking about your main relationship or the lack of intimacy, and will find this pulls you away so you can’t experience the present.',
+      'Have you considered that some things need careful thought?',
+      'You are thinking about troubling things; perhaps you are worrying, but at least you have noticed it.',
+      'You need to think carefully; this matter needs your attentive care.',
+      'Take time to look carefully at your life; perhaps you have been taking the easy road and drifting without really stopping to look.',
+      'Bring awareness to your worrying; perhaps you are avoiding something that needs thought. If you are already worrying, let it become meditation: watch your thoughts from a distance.',
+      'Worry is ruling your life right now, perhaps general anxiety, or worry about your future direction.'
+    ] },
+  73: {
+    essence: 'Success, victory; wanting to succeed, win or get things right.',
+    image: 'Six disks are arranged harmoniously in a hexagon around pure sunlight at the centre, each with a planetary sign, the elements success needs. The strong black shapes around the edge all point to the light, with a determination to win. It also carries the quality of “must” and “should”: being taught to do what succeeds and not to follow your heart for fear of mistakes; these patterns lie deep in the subconscious.',
+    r: [
+      'You see life in terms of winning and losing, or run on how things “should” be, without giving yourself room to see where you really stand and what you really want.',
+      'You tend to relate to people the way you think is right or the way others expect, perhaps a little rigidly, or timidly for fear of getting it wrong.',
+      'You have succeeded or want to succeed at work; see whether you are too success-driven and paying a price for “getting it right”.',
+      'Your relationship with yourself is often measured by what will lead to success; you may be very hard on yourself.',
+      'You have many ideas of right and wrong about relating to the opposite sex, all from what you learned about how to get what you want.',
+      'A mindset of wanting to succeed and do things well is affecting your body’s energy, or you have many ideas about how your body “should” be.',
+      'Your intimate relationship may feel like a battlefield, because you believe your way is right, or you are so busy doing the right thing that you ignore feelings.',
+      'Can you allow yourself to believe you are right, or that you have actually already succeeded?',
+      'You are thinking that you need to succeed or get things right.',
+      'It is best to stand up for yourself and trust that your feelings and actions are right; you can succeed at your goal.',
+      'Become aware of your need for success and for “being right”; they often come from conditioned beliefs or moral codes hidden deep in the unconscious that quietly steer your behaviour. Awareness is the first step.',
+      'Your main growth is allowing yourself to be your true self, letting go of ideas of “should” and “shouldn’t”, and allowing yourself to succeed.',
+      'You are focusing your life on making things succeed and doing what you think is right; is that really what you want?'
+    ] },
+  74: {
+    essence: 'Fear (fear of failure).',
+    image: 'Seven disks are kept apart by heavy, unnaturally coloured leaves, marked with the bull’s head of Taurus and the helmeted head of Saturn; Saturn in Taurus stands for the limits we experience when afraid. Fear cuts us off from reality, the heart and trust; the real problem is that we avoid it and pretend it isn’t there. Accept fear and step into it, and it takes on a quality of excitement and adventure.',
+    r: [
+      'You see the world from a place of fear and isolation; this is an attitude, and you can change it.',
+      'Your interactions are ruled by fear, which leaves you distant and isolated; you may be afraid to express yourself or to be yourself in front of others.',
+      'Fear is seriously limiting your ability to do things, or to be yourself.',
+      'There is fear or anxiety inside; you may not know why, but it must be very uncomfortable.',
+      'You have fears around sex, perhaps afraid of sex or the opposite sex, or dealing with fear between you and your partner.',
+      'There is fear in your body; just know it is there, without trying to figure it out, and find a suitable way to release it.',
+      'You have fears about intimacy that separate you from your partner or keep you from entering an intimate relationship.',
+      'Have you considered that you are actually afraid and need to let yourself feel that fear?',
+      'You are thinking about fear and may not yet have let yourself really feel and go through it.',
+      'It is best to let yourself feel, accept and step into your fear; fear is often a door to something new, and avoiding it keeps you from where you need to go.',
+      'Experience your fear, even if you don’t know what you are afraid of; some of your life energy is tied up in fear, and if you don’t step in, life will grow narrower and narrower.',
+      'Fear is your meditation now; don’t run from it. Learn to step into it rather than shrinking back, and things will begin to change.',
+      'Fear is controlling your life; with or without a reason, it disconnects you from reality and keeps you from seeing where you are going.'
+    ] },
+  75: {
+    essence: 'Prudence, caution, protection.',
+    image: 'A strong tree, firmly rooted in rich soil, bears eight perfect flowers, each protected by a large leaf: abundance needs protecting and careful handling. What has just begun to grow is fragile and needs respect and care; the strength of this card comes from non-doing and stepping back, not from rushing. It can also be unnecessary caution and defensiveness.',
+    r: [
+      'You look at the world very cautiously; perhaps it is needed, perhaps not.',
+      'You are careful with people; there may be a reason, or old habits of self-protection may be limiting you.',
+      'You are moving carefully at work; see whether it is really necessary or overly cautious.',
+      'You feel defensive, perhaps because there are things you don’t want to see or feel.',
+      'You are protecting your sexual energy or taking a defensive stance with the opposite sex; it may be necessary, or it may just be fear of getting hurt.',
+      'You feel you need to protect your body or use its energy carefully.',
+      'You tend to protect yourself in intimacy and don’t get close easily; see whether that is really needed or unnecessary defensiveness.',
+      'Have you considered that you need to act cautiously now?',
+      'You are thinking you need to be careful.',
+      'Care or protection is needed right now; this is not the time for major decisions or actions, or you may get into danger.',
+      'Act carefully and protect yourself: perhaps you tend to be impulsive and reckless, or something fragile is growing inside or out that rushing or early exposure would harm.',
+      'You may be impatient and want to rush in some direction, but your meditation is moving in measured steps; this may be a limit life gives you, or one you need to give yourself. Learn to act carefully now.',
+      'You are living carefully and cautiously; check the card in the “advice” position to see whether it is really needed.'
+    ] },
+  76: {
+    essence: 'Gain, positivity, blessing, benefit; whatever happens is right.',
+    image: 'Nine disks are divided into three groups, and three people appear in a love triangle; although there are difficulties and it isn’t what she hoped for, through love and creative use everyone learns and benefits. The three central circles stand for the unity of wisdom, creativity and love. Like it or not, things were meant to happen this way; it is all for the best.',
+    r: [
+      'You are very positive about life and can see the bright side however things happen.',
+      'Something has happened between you and others that you feel is right and positive; perhaps you don’t like it, but you believe it is beneficial.',
+      'However work is going, you see it as a positive gain, something that needed to happen.',
+      'Like it or not, you see what you are experiencing inside as necessary and positive.',
+      'Whatever you experience with your partner or the opposite sex, you see it as beneficial and needed.',
+      'Whatever happens in your body’s energy is beneficial and needed.',
+      'Whether your intimate relationship is harmonious or in conflict, you see it as what needs to happen now.',
+      'Have you considered that whatever happens is surely what was meant to happen?',
+      'You are thinking that things simply need to happen this way.',
+      'A strong message: accept that everything under way is exactly what must happen; don’t doubt it just because you don’t like it.',
+      'Relax into the flow of life and accept that everything happens as it needs to; not forcing a positive view, but using what happens with love and creativity, so it becomes learning and blessing.',
+      'Meditation is accepting that what happens in your life is exactly what needs to happen, whether you like it or not.',
+      'You are in a very positive state, understanding that everything happening is exactly what needs to happen, and you walk your path with this understanding.'
+    ] },
+  77: {
+    essence: 'Living in the moment and letting things unfold step by step; living moment by moment, day by day.',
+    image: 'Ten coins are arranged in the shape of the Kabbalistic Tree of Life, with countless coins behind them, but only these ten glow gold, a reminder not to look at the whole heap but to stay rooted in the reality of each moment. It has nothing to do with accumulating wealth; it is the plain simplicity of carrying water and chopping wood, and trust in existence, a quality that brings abundance on every level into life.',
+    r: [
+      'You let life unfold step by step and feel content.',
+      'You communicate practically and down-to-earth, handling what is in front of you simply and in the moment.',
+      'You let your work unfold step by step in its own way; trust rather than ambition leads you, keeping you present in any job.',
+      'You can merge simply and practically with your inner being, living in the moment and feeling what happens inside, moment by moment.',
+      'You connect with your sexual energy with trust, living moment by moment, whether alone or with a partner.',
+      'You feel your body strongly, can receive its messages, and trust what it tells you.',
+      'Whatever your intimate relationship is like, you can simply live in the moment and let it unfold step by step in its own way.',
+      'Can you do things step by step, day by day, with your feet on the ground?',
+      'You want to let things unfold step by step and trust everything that happens.',
+      'It is best to go step by step and let things unfold in their own way; look only at what is happening now, without rushing to give answers or set directions.',
+      'You are ready for a Zen way of living: relaxing into the abundance of each moment. It takes trust, letting existence be your teacher.',
+      'Perhaps you are impatient, wanting things to happen fast or to reach conclusions; remember your growth now is letting go of control and just watching each moment unfold.',
+      'You have a simple trust in what happens and let life unfold in its own way; whether or not you chose it, it is worth cherishing, and this is what you are doing.'
+    ] }
+});
+
+// =========================================================================
+// 【✨ 直覺塔羅：牌庫與牌陣邏輯（v3.9.0 中英雙語）】
 // 牌圖在 intuitive/00.jpg～77.jpg（0～21 主牌；22 起依序為權杖、寶劍、聖杯、金幣，
 // 每組 14 張：騎士、皇后、王子、公主、一～十）。
+// 切換語言時呼叫 intuitiveApplyLang()，牌庫、位置說明、牌陣文字會整套換掉。
 // =========================================================================
-const INTUITIVE_POSITIONS = [
+const INTUITIVE_POSITIONS_ZH = [
   { label: '一般的看法', hint: '你此刻怎麼看待生命，對發生的事抱持什麼態度' },
   { label: '溝通與連結', hint: '在人前怎麼表達自己、怎麼和周遭的人連結' },
   { label: '工作・做事的能量', hint: '工作或做事時的能量狀態' },
@@ -1477,23 +2949,51 @@ const INTUITIVE_POSITIONS = [
   { label: '靜心', hint: '現在要帶著覺知去經驗、從中成長的功課' },
   { label: '綜觀', hint: '目前處理的主要課題，以及你正走向的方向' }
 ];
+const INTUITIVE_POSITIONS_EN = [
+  { label: 'General View', hint: 'How you see life right now and your attitude to what happens' },
+  { label: 'Communication & Connection', hint: 'How you express yourself and connect with the people around you' },
+  { label: 'Work / Doing Energy', hint: 'Your energy when working or getting things done' },
+  { label: 'Inner Self', hint: 'Your connection with your inner world and how it works' },
+  { label: 'Sexual Energy', hint: 'How you feel as a man or woman, and how you connect with the opposite sex energetically' },
+  { label: 'Body Energy', hint: 'What is happening physically, including the causes behind health issues' },
+  { label: 'Main Relationship', hint: 'The energy between you and those closest to you, or your readiness for intimacy' },
+  { label: 'New Perspective', hint: 'A new angle on cards 1 and 9; a very practical advice card' },
+  { label: 'Conscious Mind', hint: 'What you think is happening and what occupies your mind' },
+  { label: 'Peak Experience', hint: 'The best state you can be in now; the right direction' },
+  { label: 'Spiritual Message', hint: 'The purest guidance you can receive right now; the most precious gift' },
+  { label: 'Meditation', hint: 'The lesson to experience with awareness and grow from now' },
+  { label: 'Overview', hint: 'The main issue you are dealing with and where you are heading' }
+];
 
-const INTUITIVE_SUITS = {
+const INTUITIVE_SUITS_ZH = {
   w: { label: '權杖', element: '火', desc: '能量、生命力、意志的運用' },
   s: { label: '寶劍', element: '風', desc: '頭腦與思考' },
   c: { label: '聖杯', element: '水', desc: '感情與心' },
   d: { label: '金幣', element: '土', desc: '身體、物質與實際的層面' }
 };
+const INTUITIVE_SUITS_EN = {
+  w: { label: 'Wands', element: 'Fire', desc: 'energy, vitality and the use of will' },
+  s: { label: 'Swords', element: 'Air', desc: 'the mind and thinking' },
+  c: { label: 'Cups', element: 'Water', desc: 'feelings and the heart' },
+  d: { label: 'Disks', element: 'Earth', desc: 'the body, matter and practical life' }
+};
 
-const INTUITIVE_SUB_SLOTS = [
+const INTUITIVE_SUB_SLOTS_ZH = [
   { key: 'theme', label: '主題', hint: '主要的能量、核心的主題' },
   { key: 'inner', label: '內在影響', hint: '影響主題的內在能量' },
   { key: 'outer', label: '外在影響', hint: '影響主題的外在能量' },
   { key: 'base', label: '基礎', hint: '底層隱藏的東西，主題產生的基礎' },
   { key: 'above', label: '上方', hint: '延伸的結果，主題將發展成的樣子' }
 ];
+const INTUITIVE_SUB_SLOTS_EN = [
+  { key: 'theme', label: 'Theme', hint: 'The main energy, the core theme' },
+  { key: 'inner', label: 'Inner influence', hint: 'Inner energy affecting the theme' },
+  { key: 'outer', label: 'Outer influence', hint: 'Outer energy affecting the theme' },
+  { key: 'base', label: 'Foundation', hint: 'What lies hidden underneath; the ground the theme grows from' },
+  { key: 'above', label: 'Above', hint: 'Where it leads; what the theme will develop into' }
+];
 
-const INTUITIVE_CHAKRAS = [
+const INTUITIVE_CHAKRAS_ZH = [
   { name: '海底輪', color: '紅', hint: '和大地、物質世界的連結；性、生存、身體協調與基本生活需要' },
   { name: '臍輪', color: '橘', hint: '情感與情緒的中心，也是生命的中心' },
   { name: '胃輪（太陽神經叢）', color: '黃', hint: '力量中心，在世上爭取想要的東西時使用，給予活力與勇氣' },
@@ -1502,46 +3002,80 @@ const INTUITIVE_CHAKRAS = [
   { name: '眉心輪', color: '靛', hint: '直覺與內在智慧的中心，帶來洞見與認識自己的能力' },
   { name: '頂輪', color: '紫', hint: '個人與整體、宇宙能量連結的地方' }
 ];
+const INTUITIVE_CHAKRAS_EN = [
+  { name: 'Root', color: 'red', hint: 'Connection with the earth and the material world; sex, survival, physical coordination and basic needs' },
+  { name: 'Sacral', color: 'orange', hint: 'The centre of feelings and emotions, and the centre of life' },
+  { name: 'Solar Plexus', color: 'yellow', hint: 'The power centre, used to go after what you want in the world; gives vitality and courage' },
+  { name: 'Heart', color: 'green', hint: 'The centre of love and trust' },
+  { name: 'Throat', color: 'blue', hint: 'Creativity and expression' },
+  { name: 'Third Eye', color: 'indigo', hint: 'The centre of intuition and inner wisdom, bringing insight and self-knowledge' },
+  { name: 'Crown', color: 'violet', hint: 'Where the individual connects with the whole and with cosmic energy' }
+];
+
+let INTUITIVE_POSITIONS = INTUITIVE_POSITIONS_ZH;
+let INTUITIVE_SUITS = INTUITIVE_SUITS_ZH;
+let INTUITIVE_SUB_SLOTS = INTUITIVE_SUB_SLOTS_ZH;
+let INTUITIVE_CHAKRAS = INTUITIVE_CHAKRAS_ZH;
+
+const INTUITIVE_RANKS_EN = ['Knight', 'Queen', 'Prince', 'Princess', 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 function intuitiveDisplayName(c) {
+  if (LANG === 'en') {
+    if (c.id < 22) return `${c.id} ${c.en}`;
+    const k = (c.id - 22) % 14;
+    if (k <= 4) return c.en;
+    const suit = INTUITIVE_SUITS_EN[['w', 's', 'c', 'd'][Math.floor((c.id - 22) / 14)]].label;
+    return `${INTUITIVE_RANKS_EN[k]} of ${suit} · ${c.en}`;
+  }
   if (c.id < 22) return `${c.id} ${c.name}`;
   return /[一二三四五六七八九十]$/.test(c.name) && c.sub && !/之/.test(c.sub) ? `${c.name}・${c.sub}` : c.name;
 }
 
-const INTUITIVE_DECK = (typeof INTUITIVE_CARDS_RAW !== 'undefined' ? INTUITIVE_CARDS_RAW : []).map(c => {
-  const suitCode = c.id < 22 ? null : ['w', 's', 'c', 'd'][Math.floor((c.id - 22) / 14)];
-  const suit = suitCode ? INTUITIVE_SUITS[suitCode] : null;
-  return {
-    deck_id: 'intuitive',
-    card_id: c.id,
-    name: intuitiveDisplayName(c),
-    name_en: c.en,
-    is_major: c.id < 22,
-    is_hard: Boolean(c.hard),
-    icon: `intuitive/${String(c.id).padStart(2, '0')}.jpg`,
-    category: suit ? `${suit.label}・${suit.element}` : '',
-    core_meaning: c.essence,
-    details: {
-      essence: c.essence,
-      theme: c.theme || '',
-      sub: c.sub || '',
-      suit: suit ? `${suit.label}（${suit.element}）：${suit.desc}` : '',
-      image: c.image || '',
-      note: c.note || '',
-      shadow: c.shadow || ''
-    },
-    readings: c.r
-  };
-});
+function intuitiveBuildDeck() {
+  const raw = typeof INTUITIVE_CARDS_RAW !== 'undefined' ? INTUITIVE_CARDS_RAW : [];
+  const en = LANG === 'en' && typeof INTUITIVE_EN !== 'undefined' ? INTUITIVE_EN : null;
+  return raw.map(c0 => {
+    const e = en && en[c0.id];
+    const c = e ? Object.assign({}, c0, e) : c0;
+    const suitCode = c.id < 22 ? null : ['w', 's', 'c', 'd'][Math.floor((c.id - 22) / 14)];
+    const suit = suitCode ? INTUITIVE_SUITS[suitCode] : null;
+    // 「火中之火」「火之靈」這類元素副標，和數字牌的標題分開處理
+    const subIsElement = Boolean(c0.sub && /之/.test(c0.sub));
+    return {
+      deck_id: 'intuitive',
+      card_id: c.id,
+      name: intuitiveDisplayName(c),
+      name_en: LANG === 'en' ? (subIsElement ? c.sub : '') : c.en,
+      is_major: c.id < 22,
+      is_hard: Boolean(c0.hard),
+      icon: `intuitive/${String(c.id).padStart(2, '0')}.jpg`,
+      category: suit ? `${suit.label}・${suit.element}` : '',
+      core_meaning: c.essence,
+      details: {
+        essence: c.essence,
+        theme: c.theme || '',
+        sub: (en && c0.id >= 22 && !subIsElement) ? c0.en : (c.sub || ''),
+        subIsElement,
+        suit: suit ? (LANG === 'en' ? `${suit.label} (${suit.element}): ${suit.desc}` : `${suit.label}（${suit.element}）：${suit.desc}`) : '',
+        image: c.image || '',
+        note: c.note || '',
+        shadow: c.shadow || ''
+      },
+      readings: c.r
+    };
+  });
+}
+
+let INTUITIVE_DECK = [];
 
 // 牌陣設定：text 是取哪一段解讀（數字＝目前生活解讀法的位置 0～12；'essence'＝牌的本質）
 function intuitivePpf(topicIdx, topicLabel) {
   const t = topicIdx;
   return [
-    { label: '過去', text: t, hint: `${topicLabel}在過去的狀態` },
-    { label: '現在', text: t, hint: `${topicLabel}現在的狀態` },
-    { label: '未來', text: t, hint: `${topicLabel}接下來的走向` },
-    { label: '建議', text: 7, hint: '換個角度看這件事（新的觀點）' }
+    { label: L('過去', 'Past'), text: t, hint: L(`${topicLabel}在過去的狀態`, `${topicLabel} in the past`) },
+    { label: L('現在', 'Present'), text: t, hint: L(`${topicLabel}現在的狀態`, `${topicLabel} now`) },
+    { label: L('未來', 'Future'), text: t, hint: L(`${topicLabel}接下來的走向`, `Where ${topicLabel.toLowerCase()} is heading`) },
+    { label: L('建議', 'Advice'), text: 7, hint: L('換個角度看這件事（新的觀點）', 'Look at this from another angle (New Perspective)') }
   ];
 }
 
@@ -1554,7 +3088,7 @@ function intuitiveExpanded(groups) {
         group: `${g.no}　${g.title}`,
         groupHint: g.hint,
         text: i === 0 ? g.text : 'essence',
-        hint: i === 0 ? `${g.title}：${g.hint}` : s.hint,
+        hint: i === 0 ? `${g.title}${L('：', ': ')}${g.hint}` : s.hint,
         main: i === 0,
         mainNo: g.no
       });
@@ -1563,64 +3097,82 @@ function intuitiveExpanded(groups) {
   return slots;
 }
 
-const INTUITIVE_SPREAD_RULES = {
-  intu_1: { slots: [{ label: '今日靜心', text: 11, hint: '適用任何小問題；也可以當作今天的靜心題目，最好在晚上抽' }] },
-  intu_work: { slots: intuitivePpf(2, '工作能量或這個行動') },
-  intu_mind: { slots: intuitivePpf(8, '頭腦對這件事的想法') },
-  intu_love: { slots: intuitivePpf(6, '這個人的感情') },
-  intu_q3: {
-    ratio: 'question',
-    slots: [
-      { label: '1 有意識的頭腦', text: 8, hint: '你對這件事有意識的了解，只反映目前的狀態，不帶評斷', main: true },
-      { label: '2 忠告', text: [10, 11], hint: '無意識或更高意識對這件事怎麼說，你要到達那裡所需要的方法或了解', main: true },
-      { label: '3 結果', text: 9, hint: '如果覺知到第 2 張的指示，會有什麼結果；你能走向的最佳位置', main: true }
-    ]
-  },
-  intu_q15: {
-    ratio: 'question',
-    note: '可以先看每一組的主題牌，再看其餘四張；同一位置可以拿來和前一組對照，最後看看問題出在內在、外在、隱藏的基礎，還是延伸的結果。',
-    slots: intuitiveExpanded([
-      { no: 1, title: '有意識的頭腦', text: 8, hint: '有意識頭腦的反映' },
-      { no: 2, title: '忠告', text: [10, 11], hint: '真相、忠告，或來自無意識、更高能量的訊息' },
-      { no: 3, title: '結果', text: 9, hint: '結果，或你能進入的最佳位置' }
-    ])
-  },
-  intu_rel4: {
-    ratio: 'relation',
-    note: '解牌順序：1 → 4 → 2 → 3。',
-    slots: [
-      { label: '1 自己的狀態', text: 6, hint: '你認為自己在這段關係中處在什麼位置、是什麼樣子', main: true, mainNo: 1 },
-      { label: '4 對方的狀態', text: 6, hint: '對方處在什麼狀態，關於他和你的關係你需要了解什麼（解讀文字請換成對方的角度看）', main: true, mainNo: 4 },
-      { label: '2 忠告', text: [10, 11], hint: '你需要認識和體驗的更深真相，在這個情況下你需要做什麼', main: true, mainNo: 2 },
-      { label: '3 結果', text: 9, hint: '如果照第 2 張的建議去做，會有什麼結果', main: true, mainNo: 3 }
-    ]
-  },
-  intu_rel20: {
-    ratio: 'relation',
-    note: '解牌順序：1 → 4 → 2 → 3。最後看看問題出在內在、外在、隱藏的基礎，還是延伸的結果。實體牌抽法是主題牌用左手、其餘用右手。',
-    slots: intuitiveExpanded([
-      { no: 1, title: '自己的狀態', text: 6, hint: '你在這段關係中的位置' },
-      { no: 4, title: '對方的狀態', text: 6, hint: '對方在這段關係中的狀態（請換成對方的角度看）' },
-      { no: 2, title: '忠告', text: [10, 11], hint: '你需要認識的更深真相、需要做的事' },
-      { no: 3, title: '結果', text: 9, hint: '照忠告去做會有的結果' }
-    ])
-  },
-  intu_chakra: { chakra: true },
-  intu_life13: {
-    ratio: 'life',
-    slots: INTUITIVE_POSITIONS.map((p, i) => ({ label: `${i + 1} ${p.label}`, text: i, hint: p.hint, posNo: i + 1 }))
-  }
-};
+let INTUITIVE_SPREAD_RULES = {};
+let INTUITIVE_LIFE_LAYERS = [];
 
-const INTUITIVE_LIFE_LAYERS = [
-  { title: '第一層：明顯的部分', nos: [13, 1, 9, 8], hint: '先看 13 綜觀，再看 1 你看待生命的態度、9 頭腦在想什麼，最後 8 給一個更清楚的角度。' },
-  { title: '第二層：實際的部分', nos: [5, 7, 4, 6, 3, 2], hint: '親密的連結（5、7）、私下的自己（4、6）、公開的自己（3、2）。' },
-  { title: '第三層：忠告', nos: [11, 12, 10], hint: '來自最高意識的引導：11 心靈訊息、12 靜心功課，10 告訴你此刻最好的狀態與方向。' }
-];
+function intuitiveBuildRules() {
+  const ADV = L('忠告', 'Advice');
+  const RES = L('結果', 'Outcome');
+  INTUITIVE_SPREAD_RULES = {
+    intu_1: { slots: [{ label: L('今日靜心', 'Today’s meditation'), text: 11, hint: L('適用任何小問題；也可以當作今天的靜心題目，最好在晚上抽', 'Good for any small question; you can also use it as today’s meditation theme, ideally drawn in the evening') }] },
+    intu_work: { slots: intuitivePpf(2, L('工作能量或這個行動', 'Your work energy or this action')) },
+    intu_mind: { slots: intuitivePpf(8, L('頭腦對這件事的想法', 'What your mind thinks about this')) },
+    intu_love: { slots: intuitivePpf(6, L('這個人的感情', 'This person’s love life')) },
+    intu_q3: {
+      ratio: 'question',
+      slots: [
+        { label: L('1 有意識的頭腦', '1 Conscious Mind'), text: 8, hint: L('你對這件事有意識的了解，只反映目前的狀態，不帶評斷', 'Your conscious understanding of the matter; it only reflects the current state, without judgment'), main: true },
+        { label: `2 ${ADV}`, text: [10, 11], hint: L('無意識或更高意識對這件事怎麼說，你要到達那裡所需要的方法或了解', 'What the unconscious or higher consciousness says about this; the way or understanding you need to get there'), main: true },
+        { label: `3 ${RES}`, text: 9, hint: L('如果覺知到第 2 張的指示，會有什麼結果；你能走向的最佳位置', 'What happens if you take card 2 to heart; the best place you can reach'), main: true }
+      ]
+    },
+    intu_q15: {
+      ratio: 'question',
+      note: L('可以先看每一組的主題牌，再看其餘四張；同一位置可以拿來和前一組對照，最後看看問題出在內在、外在、隱藏的基礎，還是延伸的結果。',
+        'Read each group’s theme card first, then the other four; compare the same position across groups, and finally see whether the issue lies in the inner influence, the outer influence, the hidden foundation, or where it leads.'),
+      slots: intuitiveExpanded([
+        { no: 1, title: L('有意識的頭腦', 'Conscious Mind'), text: 8, hint: L('有意識頭腦的反映', 'A reflection of the conscious mind') },
+        { no: 2, title: ADV, text: [10, 11], hint: L('真相、忠告，或來自無意識、更高能量的訊息', 'The truth, advice, or a message from the unconscious or a higher energy') },
+        { no: 3, title: RES, text: 9, hint: L('結果，或你能進入的最佳位置', 'The outcome, or the best place you can reach') }
+      ])
+    },
+    intu_rel4: {
+      ratio: 'relation',
+      note: L('解牌順序：1 → 4 → 2 → 3。', 'Reading order: 1 → 4 → 2 → 3.'),
+      slots: [
+        { label: L('1 自己的狀態', '1 Your state'), text: 6, hint: L('你認為自己在這段關係中處在什麼位置、是什麼樣子', 'Where you think you stand in this relationship and what you are like in it'), main: true, mainNo: 1 },
+        { label: L('4 對方的狀態', '4 Their state'), text: 6, hint: L('對方處在什麼狀態，關於他和你的關係你需要了解什麼（解讀文字請換成對方的角度看）', 'The other person’s state and what you need to understand about their relationship with you (read the text from their point of view)'), main: true, mainNo: 4 },
+        { label: `2 ${ADV}`, text: [10, 11], hint: L('你需要認識和體驗的更深真相，在這個情況下你需要做什麼', 'The deeper truth you need to recognize and experience; what you need to do in this situation'), main: true, mainNo: 2 },
+        { label: `3 ${RES}`, text: 9, hint: L('如果照第 2 張的建議去做，會有什麼結果', 'What happens if you follow the advice of card 2'), main: true, mainNo: 3 }
+      ]
+    },
+    intu_rel20: {
+      ratio: 'relation',
+      note: L('解牌順序：1 → 4 → 2 → 3。最後看看問題出在內在、外在、隱藏的基礎，還是延伸的結果。實體牌抽法是主題牌用左手、其餘用右手。',
+        'Reading order: 1 → 4 → 2 → 3. Finally see whether the issue lies in the inner influence, the outer influence, the hidden foundation, or where it leads. With a physical deck, draw the theme cards with your left hand and the rest with your right.'),
+      slots: intuitiveExpanded([
+        { no: 1, title: L('自己的狀態', 'Your state'), text: 6, hint: L('你在這段關係中的位置', 'Your place in this relationship') },
+        { no: 4, title: L('對方的狀態', 'Their state'), text: 6, hint: L('對方在這段關係中的狀態（請換成對方的角度看）', 'Their state in this relationship (read it from their point of view)') },
+        { no: 2, title: ADV, text: [10, 11], hint: L('你需要認識的更深真相、需要做的事', 'The deeper truth you need to recognize and what you need to do') },
+        { no: 3, title: RES, text: 9, hint: L('照忠告去做會有的結果', 'The outcome of following the advice') }
+      ])
+    },
+    intu_chakra: { chakra: true },
+    intu_life13: {
+      ratio: 'life',
+      slots: INTUITIVE_POSITIONS.map((p, i) => ({ label: `${i + 1} ${p.label}`, text: i, hint: p.hint, posNo: i + 1 }))
+    }
+  };
+  INTUITIVE_LIFE_LAYERS = [
+    { title: L('第一層：明顯的部分', 'Layer 1: the obvious'), nos: [13, 1, 9, 8], hint: L('先看 13 綜觀，再看 1 你看待生命的態度、9 頭腦在想什麼，最後 8 給一個更清楚的角度。', 'Start with 13 Overview, then 1 your attitude to life and 9 what your mind is thinking; finally 8 gives a clearer angle.') },
+    { title: L('第二層：實際的部分', 'Layer 2: the practical'), nos: [5, 7, 4, 6, 3, 2], hint: L('親密的連結（5、7）、私下的自己（4、6）、公開的自己（3、2）。', 'Intimate connection (5, 7), the private self (4, 6), the public self (3, 2).') },
+    { title: L('第三層：忠告', 'Layer 3: advice'), nos: [11, 12, 10], hint: L('來自最高意識的引導：11 心靈訊息、12 靜心功課，10 告訴你此刻最好的狀態與方向。', 'Guidance from the highest consciousness: 11 Spiritual Message, 12 the meditation lesson, and 10 your best state and direction right now.') }
+  ];
+}
+
+function intuitiveApplyLang() {
+  const en = LANG === 'en';
+  INTUITIVE_POSITIONS = en ? INTUITIVE_POSITIONS_EN : INTUITIVE_POSITIONS_ZH;
+  INTUITIVE_SUITS = en ? INTUITIVE_SUITS_EN : INTUITIVE_SUITS_ZH;
+  INTUITIVE_SUB_SLOTS = en ? INTUITIVE_SUB_SLOTS_EN : INTUITIVE_SUB_SLOTS_ZH;
+  INTUITIVE_CHAKRAS = en ? INTUITIVE_CHAKRAS_EN : INTUITIVE_CHAKRAS_ZH;
+  INTUITIVE_DECK = intuitiveBuildDeck();
+  intuitiveBuildRules();
+}
 
 function intuitiveReadingText(card, text) {
-  if (text === 'essence') return `本質：${card.details.essence}`;
-  if (Array.isArray(text)) return text.map(i => `${INTUITIVE_POSITIONS[i].label}：${card.readings[i]}`).join('\n');
+  if (text === 'essence') return `${L('本質：', 'Essence: ')}${card.details.essence}`;
+  if (Array.isArray(text)) return text.map(i => `${INTUITIVE_POSITIONS[i].label}${L('：', ': ')}${card.readings[i]}`).join('\n');
   return card.readings[text];
 }
 
@@ -1636,7 +3188,7 @@ function intuitiveShuffle() {
 function intuitiveDrawnItem(card, slot, extra) {
   const copy = Object.assign({}, card, {
     core_meaning: intuitiveReadingText(card, slot.text),
-    details: Object.assign({}, card.details, { posHint: slot.hint || '' })
+    details: Object.assign({}, card.details, { posHint: slot.hint || '', isEssence: slot.text === 'essence' })
   });
   return Object.assign({ position: slot.label, card: copy, isReversed: false, group: slot.group || '', main: Boolean(slot.main), mainNo: slot.mainNo, posNo: slot.posNo }, extra || {});
 }
@@ -1648,9 +3200,9 @@ function intuitiveRatio(rule, drawn) {
     const n = mains.filter(d => d.card.is_major).length;
     const pct = [0, 30, 60, 100][n];
     return {
-      summaryText: `主牌 ${n}/3 張（影響約 ${pct}%）`,
-      html: banner(`✨ 主牌影響比例：${n} / 3 張（${pct}%）`,
-        n === 0 ? '1～3 號位沒有出現主牌，這個問題對你的影響比較小。' : `1～3 號位出現 ${n} 張主牌，這個問題對你的影響約 ${pct}%。`)
+      summaryText: L(`主牌 ${n}/3 張（影響約 ${pct}%）`, `Majors ${n}/3 (about ${pct}% influence)`),
+      html: banner(L(`✨ 主牌影響比例：${n} / 3 張（${pct}%）`, `✨ Major card influence: ${n} / 3 (${pct}%)`),
+        n === 0 ? L('1～3 號位沒有出現主牌，這個問題對你的影響比較小。', 'No major cards in positions 1–3: this question has relatively little influence on you.') : L(`1～3 號位出現 ${n} 張主牌，這個問題對你的影響約 ${pct}%。`, `${n} major card${n > 1 ? 's' : ''} in positions 1–3: this question influences you by about ${pct}%.`))
     };
   }
   if (rule.ratio === 'relation') {
@@ -1660,23 +3212,23 @@ function intuitiveRatio(rule, drawn) {
     const notes = [];
     const me = mains.find(d => d.mainNo === 1);
     const other = mains.find(d => d.mainNo === 4);
-    if (me && me.card.is_major) notes.push('第 1 張是主牌：對方對你來說很重要。');
-    if (other && other.card.is_major) notes.push('第 4 張是主牌：你對對方來說很重要。');
+    if (me && me.card.is_major) notes.push(L('第 1 張是主牌：對方對你來說很重要。', 'Card 1 is a major: the other person is very important to you.'));
+    if (other && other.card.is_major) notes.push(L('第 4 張是主牌：你對對方來說很重要。', 'Card 4 is a major: you are very important to them.'));
     return {
-      summaryText: `主牌 ${n}/4 張（緣分約 ${pct}%）`,
-      html: banner(`💞 兩人緣分：主牌 ${n} / 4 張（${pct}%）`,
-        (n === 0 ? '1～4 號位沒有出現主牌，兩人的緣分目前不深。' : `1～4 號位出現 ${n} 張主牌，兩人緣分約 ${pct}%。`) + (notes.length ? `<br>${notes.join('<br>')}` : ''))
+      summaryText: L(`主牌 ${n}/4 張（緣分約 ${pct}%）`, `Majors ${n}/4 (bond about ${pct}%)`),
+      html: banner(L(`💞 兩人緣分：主牌 ${n} / 4 張（${pct}%）`, `💞 Your bond: ${n} / 4 majors (${pct}%)`),
+        (n === 0 ? L('1～4 號位沒有出現主牌，兩人的緣分目前不深。', 'No major cards in positions 1–4: the bond between you is not deep for now.') : L(`1～4 號位出現 ${n} 張主牌，兩人緣分約 ${pct}%。`, `${n} major card${n > 1 ? 's' : ''} in positions 1–4: your bond is about ${pct}%.`)) + (notes.length ? `<br>${notes.join('<br>')}` : ''))
     };
   }
   if (rule.ratio === 'life') {
     const majors = drawn.filter(d => d.card.is_major);
     const hards = drawn.filter(d => d.card.is_hard);
-    const pos = list => list.map(d => `「${d.position.replace(/^\d+ /, '')}」`).join('、');
+    const pos = list => list.map(d => L(`「${d.position.replace(/^\d+ /, '')}」`, `“${d.position.replace(/^\d+ /, '')}”`)).join(L('、', ', '));
     return {
-      summaryText: `主牌 ${majors.length} 張・難題牌 ${hards.length} 張`,
-      html: banner(`🔍 能量分布：主牌 ${majors.length} 張・副牌 ${drawn.length - majors.length} 張・難題牌 ${hards.length} 張`,
-        (majors.length ? `主牌落在 ${pos(majors)}，生命的這些部分目前有更多能量。` : '這次沒有主牌，生活以日常的能量為主。') +
-        (hards.length ? `<br>難題牌落在 ${pos(hards)}，表示那裡有困難或某個過程正在進行，是主要的問題點。` : '<br>沒有出現難題牌。'))
+      summaryText: L(`主牌 ${majors.length} 張・難題牌 ${hards.length} 張`, `${majors.length} major${majors.length === 1 ? '' : 's'}・${hards.length} hard card${hards.length === 1 ? '' : 's'}`),
+      html: banner(L(`🔍 能量分布：主牌 ${majors.length} 張・副牌 ${drawn.length - majors.length} 張・難題牌 ${hards.length} 張`, `🔍 Energy spread: ${majors.length} major${majors.length === 1 ? '' : 's'}・${drawn.length - majors.length} minor${drawn.length - majors.length === 1 ? '' : 's'}・${hards.length} hard card${hards.length === 1 ? '' : 's'}`),
+        (majors.length ? L(`主牌落在 ${pos(majors)}，生命的這些部分目前有更多能量。`, `Major cards fall in ${pos(majors)}: these areas of life have more energy right now.`) : L('這次沒有主牌，生活以日常的能量為主。', 'No major cards this time: life is mostly running on everyday energy.')) +
+        (hards.length ? L(`<br>難題牌落在 ${pos(hards)}，表示那裡有困難或某個過程正在進行，是主要的問題點。`, `<br>Hard cards fall in ${pos(hards)}: there is difficulty or a process under way there; these are the main problem points.`) : L('<br>沒有出現難題牌。', '<br>No hard cards appeared.')))
     };
   }
   return null;
@@ -1684,22 +3236,22 @@ function intuitiveRatio(rule, drawn) {
 
 function intuitiveCardTileHtml(item, idx, cfg) {
   const c = item.card;
-  const pill = c.is_major ? '<div class="tarot-orient major-pill">✦ 主牌</div>'
-    : (c.is_hard ? '<div class="tarot-orient hard-pill">難題牌</div>' : `<div class="tarot-orient">${c.category}</div>`);
+  const pill = c.is_major ? `<div class="tarot-orient major-pill">${L('✦ 主牌', '✦ Major')}</div>`
+    : (c.is_hard ? `<div class="tarot-orient hard-pill">${L('難題牌', 'Hard card')}</div>` : `<div class="tarot-orient">${c.category}</div>`);
   return `
-    <div class="tarot-card revealed ${c.is_major ? 'is-major-card' : ''} ${item.processCard ? 'intu-process-card' : ''}" onclick="openCardLightbox(${idx})" title="點擊放大檢視完整解讀">
+    <div class="tarot-card revealed ${c.is_major ? 'is-major-card' : ''} ${item.processCard ? 'intu-process-card' : ''}" onclick="openCardLightbox(${idx})" title="${L('點擊放大檢視完整解讀', 'Tap to see the full reading')}">
       <div class="tarot-pos">${esc(item.position)}</div>
       ${renderCardVisualHtml(c, cfg.defaultSymbol)}
       <div class="tarot-title">${esc(c.name)}</div>
       <div class="tarot-subtitle">${esc(c.name_en)}</div>
       ${pill}
-      <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">🔍 點擊放大</div>
+      <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">${L('🔍 點擊放大', '🔍 Tap to enlarge')}</div>
     </div>`;
 }
 
 function intuitiveReadingHtml(item) {
   const c = item.card;
-  const tag = c.is_major ? '（✦ 主牌）' : (c.is_hard ? '（難題牌）' : '');
+  const tag = c.is_major ? L('（✦ 主牌）', ' (✦ Major)') : (c.is_hard ? L('（難題牌）', ' (Hard card)') : '');
   return `
     <div class="reading-card${c.is_hard ? ' intu-hard' : ''}">
       <h4>【${esc(item.position)}】${esc(c.name)}${tag}</h4>
@@ -1709,13 +3261,16 @@ function intuitiveReadingHtml(item) {
     </div>`;
 }
 
-function drawIntuitiveCards(cfg, spread, question) {
+function drawIntuitiveCards(cfg, spread, question, presetIds) {
   const rule = INTUITIVE_SPREAD_RULES[spread.id];
   if (!rule || INTUITIVE_DECK.length !== 78) {
-    showToast('直覺塔羅牌庫沒有載入成功，請重新整理');
+    showToast(L('直覺塔羅牌庫沒有載入成功，請重新整理', 'The Intuitive Tarot deck didn’t load. Please refresh.'));
     return;
   }
-  const deck = intuitiveShuffle();
+  // v3.9.0：切換語言時用同一副洗好的牌重畫（presetIds 是上次的牌序）
+  const byId = {};
+  INTUITIVE_DECK.forEach(c => { byId[c.card_id] = c; });
+  const deck = (Array.isArray(presetIds) && presetIds.length === INTUITIVE_DECK.length) ? presetIds.map(id => byId[id]) : intuitiveShuffle();
   let drawn = [];
   let gridHtml = '';
   let readingsHtml = '';
@@ -1732,25 +3287,25 @@ function drawIntuitiveCards(cfg, spread, question) {
       while (p < deck.length) {
         const card = deck[p++];
         if (card.is_major) {
-          drawn.push(intuitiveDrawnItem(card, { label: `${label}（主牌）`, text: 'essence', hint: `${ch.name}（${ch.color}）：${ch.hint}` }, { group: label, chakra: ci }));
+          drawn.push(intuitiveDrawnItem(card, { label: `${label}${L('（主牌）', ' (major)')}`, text: 'essence', hint: L(`${ch.name}（${ch.color}）：${ch.hint}`, `${ch.name} (${ch.color}): ${ch.hint}`) }, { group: label, chakra: ci }));
           break;
         }
         process.push(card);
-        drawn.push(intuitiveDrawnItem(card, { label: `${label}・過程 ${process.length}`, text: 'essence', hint: '到達這個能量中心的過程' }, { group: label, chakra: ci, processCard: true }));
+        drawn.push(intuitiveDrawnItem(card, { label: `${label}・${L('過程', 'process')} ${process.length}`, text: 'essence', hint: L('到達這個能量中心的過程', 'The process of reaching this energy centre') }, { group: label, chakra: ci, processCard: true }));
       }
       const items = drawn.slice(start);
       const major = items[items.length - 1];
-      gridHtml += `<div class="intu-group-head" style="grid-column:1/-1;"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}<span>${items.length === 1 ? '敞開' : `過程 ${items.length - 1} 張`}</span></div>` +
+      gridHtml += `<div class="intu-group-head" style="grid-column:1/-1;"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}<span>${items.length === 1 ? L('敞開', 'open') : L(`過程 ${items.length - 1} 張`, `${items.length - 1} process card${items.length > 2 ? 's' : ''}`)}</span></div>` +
         items.map((it, k) => intuitiveCardTileHtml(it, start + k, cfg)).join('');
-      readingsHtml += `<div class="intu-layer-head"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}（${ch.color}）</div><div class="intu-layer-hint">${esc(ch.hint)}</div>` +
-        `<div class="reading-card"><h4>【狀態】${esc(major.card.name)}（✦ 主牌${major.card.details.theme ? `・${esc(major.card.details.theme)}` : ''}）</h4><p>${esc(major.card.core_meaning)}</p>${items.length === 1 ? '<p style="margin-top:4px;color:var(--success);">直接抽到主牌：這個能量中心是敞開的，運作沒有特別的問題。</p>' : ''}</div>` +
-        (items.length > 1 ? `<div class="reading-card intu-process"><h4>【過程】到達這個能量中心的過程</h4>${items.slice(0, -1).map(it => `<p>・${esc(it.card.name)}：${esc(it.card.details.essence)}</p>`).join('')}</div>` : '');
-      lines.push(`${ch.name}：${major.card.name}${items.length > 1 ? `（過程 ${items.length - 1} 張）` : '（敞開）'}`);
+      readingsHtml += `<div class="intu-layer-head"><span class="intu-chakra-dot c${ci}"></span>${esc(label)}${L(`（${ch.color}）`, ` (${ch.color})`)}</div><div class="intu-layer-hint">${esc(ch.hint)}</div>` +
+        `<div class="reading-card"><h4>【${L('狀態', 'State')}】${esc(major.card.name)}（${L('✦ 主牌', '✦ Major')}${major.card.details.theme ? `・${esc(major.card.details.theme)}` : ''}）</h4><p>${esc(major.card.core_meaning)}</p>${items.length === 1 ? `<p style="margin-top:4px;color:var(--success);">${L('直接抽到主牌：這個能量中心是敞開的，運作沒有特別的問題。', 'A major card came straight away: this energy centre is open and working without any particular problem.')}</p>` : ''}</div>` +
+        (items.length > 1 ? `<div class="reading-card intu-process"><h4>【${L('過程', 'Process')}】${L('到達這個能量中心的過程', 'The process of reaching this energy centre')}</h4>${items.slice(0, -1).map(it => `<p>・${esc(it.card.name)}：${esc(it.card.details.essence)}</p>`).join('')}</div>` : '');
+      lines.push(`${ch.name}：${major.card.name}${items.length > 1 ? L(`（過程 ${items.length - 1} 張）`, ` (${items.length - 1} process)`) : L('（敞開）', ' (open)')}`);
     });
     const openCount = INTUITIVE_CHAKRAS.filter((_, ci) => drawn.filter(d => d.chakra === ci).length === 1).length;
     ratioInfo = {
-      summaryText: `直接敞開的能量中心 ${openCount}/7`,
-      html: `<div class="major-ratio-banner"><div class="major-ratio-title">🌈 能量中心：${openCount} / 7 個直接抽到主牌（敞開）</div><div style="color:#dce1f0;">主牌代表那個能量中心的運作和狀態；主牌之前抽到的副牌，是到達這個能量中心的過程，可能同時有好幾個過程在進行。</div></div>`
+      summaryText: L(`直接敞開的能量中心 ${openCount}/7`, `Open energy centres ${openCount}/7`),
+      html: `<div class="major-ratio-banner"><div class="major-ratio-title">${L(`🌈 能量中心：${openCount} / 7 個直接抽到主牌（敞開）`, `🌈 Energy centres: ${openCount} / 7 got a major card straight away (open)`)}</div><div style="color:#dce1f0;">${L('主牌代表那個能量中心的運作和狀態；主牌之前抽到的副牌，是到達這個能量中心的過程，可能同時有好幾個過程在進行。', 'The major card shows how that energy centre is working; the minor cards drawn before it are the process of reaching that centre, and several processes may be under way at once.')}</div></div>`
     };
   } else {
     drawn = rule.slots.map((slot, i) => intuitiveDrawnItem(deck[i], slot));
@@ -1783,8 +3338,8 @@ function drawIntuitiveCards(cfg, spread, question) {
       const idx = drawn.map((d, i) => ({ d, i })).filter(o => o.d.chakra === ci).map(o => o.i);
       const major = idx[idx.length - 1];
       return {
-        title: `${ci + 1} ${ch.name}（${ch.color}）`, dot: ci,
-        hint: `${ch.hint}。${idx.length === 1 ? '直接抽到主牌：這個能量中心是敞開的。' : `主牌之前的 ${idx.length - 1} 張是到達這裡的過程。`}`,
+        title: L(`${ci + 1} ${ch.name}（${ch.color}）`, `${ci + 1} ${ch.name} (${ch.color})`), dot: ci,
+        hint: L(`${ch.hint}。${idx.length === 1 ? '直接抽到主牌：這個能量中心是敞開的。' : `主牌之前的 ${idx.length - 1} 張是到達這裡的過程。`}`, `${ch.hint}. ${idx.length === 1 ? 'A major came straight away: this energy centre is open.' : `The ${idx.length - 1} card${idx.length > 2 ? 's' : ''} before the major show the process of getting here.`}`),
         items: [major, ...idx.slice(0, -1)]
       };
     });
@@ -1810,11 +3365,12 @@ function drawIntuitiveCards(cfg, spread, question) {
     majorRatioText: ratioInfo ? ratioInfo.summaryText : '',
     drawn,
     readSections,
-    readOrder: readSections.flatMap(s => s.items)
+    readOrder: readSections.flatMap(s => s.items),
+    intuDeckIds: deck.map(c => c.card_id)
   };
 
   document.getElementById('tarotGrid').innerHTML = intuitiveBoardHtml(spread.id, drawn);
-  document.getElementById('tarotResultTitle').textContent = `✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`;
+  document.getElementById('tarotResultTitle').textContent = L(`✦ ${cfg.label}・${spread.name.split('（')[0]}解讀`, `✦ ${cfg.label}・${spread.name.split(' (')[0].split('（')[0].replace(/ reading$/i, '')} reading`);
   document.getElementById('tarotMajorRatioBox').innerHTML =
     (ratioInfo ? ratioInfo.html : '') + (rule.note ? `<div class="intu-spread-note">📌 ${esc(rule.note)}</div>` : '');
   renderTarotSummaryList();
@@ -1824,10 +3380,10 @@ function drawIntuitiveCards(cfg, spread, question) {
 function intuitiveDetailsHtml(c) {
   const d = c.details || {};
   const rows = [];
-  if (!/^本質：/.test(c.core_meaning || '')) rows.push(`<div class="osho-dim-row"><strong>🔑 本質：</strong>${esc(d.essence)}</div>`);
-  if (d.theme) rows.push(`<div class="osho-dim-row"><strong>✦ 主題：</strong>${esc(d.theme)}</div>`);
-  if (d.suit) rows.push(`<div class="osho-dim-row"><strong>🜂 牌組：</strong>${esc(d.suit)}${d.sub && /之/.test(d.sub) ? `；${esc(d.sub)}` : ''}</div>`);
-  if (d.shadow) rows.push(`<div class="osho-dim-row"><strong>⚠️ 負面時：</strong>${esc(d.shadow)}</div>`);
+  if (!d.isEssence) rows.push(`<div class="osho-dim-row"><strong>${L('🔑 本質：', '🔑 Essence: ')}</strong>${esc(d.essence)}</div>`);
+  if (d.theme) rows.push(`<div class="osho-dim-row"><strong>${L('✦ 主題：', '✦ Theme: ')}</strong>${esc(d.theme)}</div>`);
+  if (d.suit) rows.push(`<div class="osho-dim-row"><strong>${L('🜂 牌組：', '🜂 Suit: ')}</strong>${esc(d.suit)}${d.sub && d.subIsElement ? `${L('；', '; ')}${esc(d.sub)}` : ''}</div>`);
+  if (d.shadow) rows.push(`<div class="osho-dim-row"><strong>${L('⚠️ 負面時：', '⚠️ In the negative: ')}</strong>${esc(d.shadow)}</div>`);
   return rows.length ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
 }
 
@@ -1835,9 +3391,9 @@ function intuitiveDetailsHtml(c) {
 function intuitiveLightboxExtra(c) {
   const d = c.details || {};
   const rows = [];
-  if (d.posHint) rows.push(`<div class="osho-dim-row"><strong>📍 這個位置：</strong>${esc(d.posHint)}</div>`);
-  if (d.image) rows.push(`<div class="osho-dim-row"><strong>🖼️ 牌面象徵：</strong>${esc(d.image)}</div>`);
-  if (d.note) rows.push(`<div class="osho-dim-row"><strong>📖 講義補充：</strong>${esc(d.note)}</div>`);
+  if (d.posHint) rows.push(`<div class="osho-dim-row"><strong>${L('📍 這個位置：', '📍 This position: ')}</strong>${esc(d.posHint)}</div>`);
+  if (d.image) rows.push(`<div class="osho-dim-row"><strong>${L('🖼️ 牌面象徵：', '🖼️ Imagery: ')}</strong>${esc(d.image)}</div>`);
+  if (d.note) rows.push(`<div class="osho-dim-row"><strong>${L('📖 講義補充：', '📖 Class notes: ')}</strong>${esc(d.note)}</div>`);
   return rows.length ? `<div class="osho-dim-box">${rows.join('')}</div>` : '';
 }
 
@@ -1907,11 +3463,11 @@ function intuitiveLayout(spreadId, drawn) {
 }
 
 function intuitiveBoardHtml(spreadId, drawn) {
-  const L = intuitiveLayout(spreadId, drawn);
+  const LY = intuitiveLayout(spreadId, drawn);
   const host = document.getElementById('tarotGrid');
   const avail = Math.max(280, ((host && host.clientWidth) || 340) - 6);
   const minUnit = (spreadId === 'intu_life13' || spreadId === 'intu_chakra') ? 38 : 46;
-  const unit = Math.max(minUnit, Math.min(spreadId === 'intu_1' ? 130 : 96, Math.floor(avail / L.W)));
+  const unit = Math.max(minUnit, Math.min(spreadId === 'intu_1' ? 130 : 96, Math.floor(avail / LY.W)));
   const u = v => `${(v * unit).toFixed(1)}px`;
   const badge = (d, i) => {
     if (spreadId === 'intu_chakra') return d.processCard ? '' : '✦';
@@ -1919,7 +3475,7 @@ function intuitiveBoardHtml(spreadId, drawn) {
     return m ? m[1] : String(i + 1);
   };
   const tiles = drawn.map((d, i) => {
-    const p = L.pos[i];
+    const p = LY.pos[i];
     if (!p) return '';
     const c = d.card;
     const cls = ['intu-slot', c.is_major ? 'major' : '', c.is_hard ? 'hard' : '', d.processCard ? 'process' : ''].filter(Boolean).join(' ');
@@ -1927,18 +3483,18 @@ function intuitiveBoardHtml(spreadId, drawn) {
     return `<button type="button" class="${cls}" style="left:${u(p[0])};top:${u(p[1])};width:${u(1)};height:${u(INTU_CARD_H)};" onclick="openCardLightbox(${i})" title="${esc(d.position)}：${esc(c.name)}">
         <img src="${c.icon}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${esc(c.name).replace(/'/g, '')}'}))" />
         ${b ? `<span class="intu-badge">${b}</span>` : ''}
-      </button>` + (L.caption
+      </button>` + (LY.caption
         ? `<div class="intu-slot-cap" style="left:${u(p[0] - 0.1)};top:${u(p[1] + INTU_CARD_H + 0.05)};width:${u(1.2)};">${esc(d.position.replace(/^\d+ /, ''))}</div>`
         : '');
   }).join('');
-  const labels = L.labels.map(l =>
+  const labels = LY.labels.map(l =>
     `<div class="intu-board-label${l.small ? ' small' : ''}" style="left:${u(l.x)};top:${u(l.y)};width:${u(l.w)};">${l.chakra !== undefined ? `<span class="intu-chakra-dot c${l.chakra}"></span>` : ''}${esc(l.text)}</div>`).join('');
-  const scroll = L.W * unit > avail + 1;
+  const scroll = LY.W * unit > avail + 1;
   return `
     <div class="intu-board-wrap" style="grid-column:1/-1;">
-      <div class="intu-board-tip">👆 依講義陣型排列，點牌看大圖與解讀${scroll ? '；可以左右滑動' : ''}</div>
+      <div class="intu-board-tip">${L('👆 依講義陣型排列，點牌看大圖與解讀', '👆 Cards are laid out in the class spread shape; tap a card for the image and reading')}${scroll ? L('；可以左右滑動', '; swipe sideways to see more') : ''}</div>
       <div class="intu-board-scroll">
-        <div class="intu-board" style="width:${u(L.W)};height:${u(L.H)};">${tiles}${labels}</div>
+        <div class="intu-board" style="width:${u(LY.W)};height:${u(LY.H)};">${tiles}${labels}</div>
       </div>
     </div>`;
 }
@@ -1947,14 +3503,17 @@ function intuitiveBoardHtml(spreadId, drawn) {
 function intuitiveLightboxBody(c) {
   const d = c.details || {};
   const more = [];
-  if (!/^本質：/.test(c.core_meaning || '')) more.push(`<div class="osho-dim-row"><strong>🔑 本質：</strong>${esc(d.essence)}</div>`);
-  if (d.theme) more.push(`<div class="osho-dim-row"><strong>✦ 主題：</strong>${esc(d.theme)}</div>`);
-  if (d.suit) more.push(`<div class="osho-dim-row"><strong>🜂 牌組：</strong>${esc(d.suit)}${d.sub && /之/.test(d.sub) ? `；${esc(d.sub)}` : ''}</div>`);
-  if (d.shadow) more.push(`<div class="osho-dim-row"><strong>⚠️ 負面時：</strong>${esc(d.shadow)}</div>`);
-  if (d.image) more.push(`<div class="osho-dim-row"><strong>🖼️ 牌面象徵：</strong>${esc(d.image)}</div>`);
-  if (d.note) more.push(`<div class="osho-dim-row"><strong>📖 講義補充：</strong>${esc(d.note)}</div>`);
+  if (!d.isEssence) more.push(`<div class="osho-dim-row"><strong>${L('🔑 本質：', '🔑 Essence: ')}</strong>${esc(d.essence)}</div>`);
+  if (d.theme) more.push(`<div class="osho-dim-row"><strong>${L('✦ 主題：', '✦ Theme: ')}</strong>${esc(d.theme)}</div>`);
+  if (d.suit) more.push(`<div class="osho-dim-row"><strong>${L('🜂 牌組：', '🜂 Suit: ')}</strong>${esc(d.suit)}${d.sub && d.subIsElement ? `${L('；', '; ')}${esc(d.sub)}` : ''}</div>`);
+  if (d.shadow) more.push(`<div class="osho-dim-row"><strong>${L('⚠️ 負面時：', '⚠️ In the negative: ')}</strong>${esc(d.shadow)}</div>`);
+  if (d.image) more.push(`<div class="osho-dim-row"><strong>${L('🖼️ 牌面象徵：', '🖼️ Imagery: ')}</strong>${esc(d.image)}</div>`);
+  if (d.note) more.push(`<div class="osho-dim-row"><strong>${L('📖 講義補充：', '📖 Class notes: ')}</strong>${esc(d.note)}</div>`);
   return `
     ${d.posHint ? `<div class="lb-pos-hint">📍 ${esc(d.posHint)}</div>` : ''}
     <p class="lb-main">${esc(c.core_meaning)}</p>
-    ${more.length ? `<details class="lb-more"><summary>更多說明：本質・牌面象徵・講義補充</summary><div class="osho-dim-box">${more.join('')}</div></details>` : ''}`;
+    ${more.length ? `<details class="lb-more"><summary>${L('更多說明：本質・牌面象徵・講義補充', 'More: essence・imagery・class notes')}</summary><div class="osho-dim-box">${more.join('')}</div></details>` : ''}`;
 }
+
+// 依目前語言建好牌庫與牌陣（i18n.js 要在這個檔案前面載入）
+intuitiveApplyLang();

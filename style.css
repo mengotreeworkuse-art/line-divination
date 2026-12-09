@@ -1610,3 +1610,33 @@ footer {
 .lb-nav { background: var(--bg-card); box-shadow: 0 -8px 16px rgba(20,25,45,0.95); }
 .card-lightbox-body { padding-bottom: 6px; }
 .reading-card p { white-space: pre-line; }
+
+/* v3.8.5：生命靈數 A～J 改成目錄＋說明視窗 */
+.num-row-btn .num-letter { flex: 0 0 auto; }
+.num-row-btn .tr-key { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.num-row-btn.dim .tr-name { color: var(--text-muted); }
+.num-modal-box { text-align: left; max-width: 460px; }
+.num-modal-title { font-size: 0.98rem; gap: 8px; }
+.num-modal-body { font-size: 0.88rem; color: #dce1f0; }
+#numModalCounter { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+.lb-nav .secondary-btn { min-width: 84px; }
+
+/* ==================== 🌐 中英切換按鈕（v3.9.0） ==================== */
+.lang-btn {
+  flex: 0 0 auto;
+  min-width: 42px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold, #d4af37);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.lang-btn:active { transform: scale(0.95); }
+.auth-card { position: relative; }
+.lang-btn-gate { position: absolute; top: 12px; right: 12px; margin-left: 0; }
+.lang-btn-head { position: absolute; top: 14px; right: 12px; margin-left: 0; }

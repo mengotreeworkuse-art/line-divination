@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.8.4" />
+  <link rel="stylesheet" href="style.css?v=3.9.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -32,6 +32,7 @@
   <!-- ==================== 模式 C：LINE 綁定與通關密語驗證門檻 ==================== -->
   <div id="authGateOverlay" class="auth-gate">
     <div class="auth-card">
+      <button type="button" class="lang-btn lang-btn-gate" onclick="toggleLang()" aria-label="Language">EN</button>
       <img id="authAvatar" src="icons/earth.jpg" alt="星語占卜" class="auth-avatar" onerror="this.onerror=null; this.src='icons/earth.jpg'" />
       <div class="auth-title">✦ 星語占卜 ✦</div>
       <div id="authGateDesc" class="auth-desc">正在連線驗證 LINE 帳號權限...</div>
@@ -115,6 +116,7 @@
     <div class="header-sub-row">
       <div id="userStatus" class="user-badge">驗證 LINE 帳號中...</div>
       <button class="journal-pill-btn" id="tab-journal" onclick="switchTab('journal')">📅 占卜日誌</button>
+      <button type="button" class="lang-btn lang-btn-head" onclick="toggleLang()" aria-label="Language">EN</button>
     </div>
   </header>
 
@@ -467,8 +469,7 @@
         <div class="card-box" id="numSummary"></div>
 
         <div class="num-toolbar">
-          <span class="num-sub">依講義的解盤順序 A → J</span>
-          <button class="secondary-btn" id="numToggleAllBtn" onclick="toggleAllNumSections()">全部展開</button>
+          <span class="num-sub">👆 依講義的解盤順序 A → J，點任一項打開說明</span>
         </div>
         <div id="numSections"></div>
 
@@ -573,6 +574,22 @@
     </div>
   </div>
 
+  <!-- ==================== 🔢 生命靈數說明視窗（v3.8.5） ==================== -->
+  <div id="numModal" class="auth-gate hidden" onclick="if (event.target === this) closeNumModal()">
+    <div class="card-lightbox-box num-modal-box">
+      <div class="section-header" style="margin-bottom:10px;">
+        <div class="section-title num-modal-title" id="numModalTitle"></div>
+        <button class="secondary-btn" onclick="closeNumModal()">關閉 ✕</button>
+      </div>
+      <div id="numModalBody" class="num-modal-body"></div>
+      <div class="lb-nav">
+        <button class="secondary-btn" id="numModalPrev" onclick="stepNumSection(-1)">‹ 上一項</button>
+        <span id="numModalCounter"></span>
+        <button class="secondary-btn" id="numModalNext" onclick="stepNumSection(1)">下一項 ›</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 確認對話框（刪除前確認） ==================== -->
   <div id="confirmModal" class="auth-gate hidden" style="z-index:1001;">
     <div class="auth-card" style="max-width:340px;">
@@ -586,14 +603,14 @@
   </div>
 
   <footer>
-    Official LINE @209opdwb 專屬占卜系統 · v3.8.4
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.9.0
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
-    window.__APP_VERSION__ = 'v3.8.4';
+    window.__APP_VERSION__ = 'v3.9.0';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
@@ -613,9 +630,10 @@
   </script>
 
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面） -->
-  <script src="intuitive.js?v=3.8.4"></script>
+  <script src="i18n.js?v=3.9.0"></script>
+  <script src="intuitive.js?v=3.9.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.8.4" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.9.0" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
