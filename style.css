@@ -1577,3 +1577,8 @@ footer {
 .intu-board-label { position: absolute; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 0.74rem; color: var(--gold); font-weight: 700; line-height: 1.25; }
 .intu-board-label.small { font-size: 0.62rem; gap: 2px; }
 .intu-board-label.small .intu-chakra-dot { width: 8px; height: 8px; }
+
+/* v3.8.2：天使卡、奧修、偉特也依陣型排列 */
+.tb-slot.reversed img { transform: rotate(180deg); }
+.tb-rev { position: absolute; right: 2px; top: 2px; padding: 0 4px; border-radius: 6px; background: rgba(248,113,113,0.9); color: #fff; font-size: 0.6rem; font-weight: 800; line-height: 16px; }
+.intu-slot-fallback.big { font-size: 1.8rem; color: var(--gold); }
