@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.9.2" />
+  <link rel="stylesheet" href="style.css?v=3.9.3" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -30,28 +30,28 @@
 <body>
 
   <!-- ==================== 模式 C：LINE 綁定與通關密語驗證門檻 ==================== -->
-  <div id="authGateOverlay" class="auth-gate">
+  <div id="authGateOverlay" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="auth-card">
       <button type="button" class="lang-btn lang-btn-gate" onclick="toggleLang()" aria-label="Language">EN</button>
       <img id="authAvatar" src="icons/earth.jpg" alt="星語占卜" class="auth-avatar" onerror="this.onerror=null; this.src='icons/earth.jpg'" />
-      <div class="auth-title">✦ 星語占卜 ✦</div>
+      <div id="authGateTitle" class="auth-title">✦ 星語占卜 ✦</div>
       <div id="authGateDesc" class="auth-desc">正在連線驗證 LINE 帳號權限...</div>
 
       <!-- 未登入 LINE 狀態 -->
       <div id="authLoginView" class="hidden">
-        <button class="line-share-btn" style="margin-top:0;" onclick="liff.login()">使用 LINE 帳號登入並綁定</button>
+        <button type="button" class="line-share-btn" style="margin-top:0;" onclick="liff.login()">使用 LINE 帳號登入並綁定</button>
       </div>
 
       <!-- 已登入但尚未綁定：輸入稱呼 + 通關密語 -->
       <div id="authBindView" class="auth-form hidden">
         <label for="bindRealName">您的稱呼（讓版主知道是誰，例：小明）</label>
-        <input type="text" id="bindRealName" placeholder="請輸入您的稱呼或姓名" />
+        <input type="text" id="bindRealName" maxlength="40" placeholder="請輸入您的稱呼或姓名" />
 
         <label for="bindInviteCode">個人綁定碼（6 碼，向版主索取）</label>
-        <input type="text" id="bindInviteCode" placeholder="例如：K7P2QX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <input type="text" id="bindInviteCode" maxlength="16" placeholder="例如：K7P2QX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
 
-        <div id="authErrorMsg" class="auth-error"></div>
-        <button class="primary-btn" id="bindSubmitBtn" onclick="submitLineBinding()">✦ 驗證綁定碼並開通</button>
+        <div id="authErrorMsg" class="auth-error" role="alert"></div>
+        <button type="button" class="primary-btn" id="bindSubmitBtn" onclick="submitLineBinding()">✦ 驗證綁定碼並開通</button>
       </div>
 
       <!-- 帳號被停用狀態 -->
@@ -64,15 +64,15 @@
   </div>
 
   <!-- ==================== 版主隱藏審核介面（連點標題 5 下開啟） ==================== -->
-  <div id="adminModal" class="auth-gate hidden">
+  <div id="adminModal" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="admin-card">
       <div class="section-header">
-        <div class="section-title">🛡️ 版主帳號審核管理</div>
-        <button class="secondary-btn" onclick="closeAdminModal()">關閉</button>
+        <div id="adminModalTitle" class="section-title">🛡️ 版主帳號審核管理</div>
+        <button type="button" class="secondary-btn" onclick="closeAdminModal()">關閉</button>
       </div>
       <div class="sub-tabs" style="margin-bottom:12px;">
-        <button class="sub-tab-btn active" id="adminTabMembers" onclick="setAdminTab('members')">👥 會員名單</button>
-        <button class="sub-tab-btn" id="adminTabInvites" onclick="setAdminTab('invites')">🎟️ 綁定碼</button>
+        <button type="button" class="sub-tab-btn active" id="adminTabMembers" onclick="setAdminTab('members')">👥 會員名單</button>
+        <button type="button" class="sub-tab-btn" id="adminTabInvites" onclick="setAdminTab('invites')">🎟️ 綁定碼</button>
       </div>
 
       <!-- 會員名單 -->
@@ -90,14 +90,14 @@
         <label for="inviteLabelInput">這組綁定碼要給誰？（只有你看得到，例：王小美）</label>
         <div class="profile-bar">
           <input type="text" id="inviteLabelInput" placeholder="輸入對方的名字" maxlength="40" style="margin-bottom:0;" />
-          <button class="secondary-btn" id="createInviteBtn" onclick="createInviteCode()" style="padding:11px 12px;">產生</button>
+          <button type="button" class="secondary-btn" id="createInviteBtn" onclick="createInviteCode()" style="padding:11px 12px;">產生</button>
         </div>
 
         <div id="inviteResultBox" class="hidden" style="margin:12px 0; padding:12px; border-radius:12px; background:rgba(245,208,97,0.1); border:1px solid rgba(245,208,97,0.45);">
           <div style="font-size:0.8rem; color:var(--text-muted);">給 <strong id="inviteResultLabel" style="color:var(--gold);"></strong> 的綁定碼</div>
           <div id="inviteResultCode" style="font-size:1.8rem; font-weight:700; letter-spacing:6px; color:var(--gold); text-align:center; margin:6px 0;"></div>
           <textarea id="inviteResultMessage" class="journal-note" readonly style="min-height:96px; font-size:0.85rem;"></textarea>
-          <button class="primary-btn" onclick="copyInviteMessage()">📋 複製訊息，貼到 LINE 傳給對方</button>
+          <button type="button" class="primary-btn" onclick="copyInviteMessage()">📋 複製訊息，貼到 LINE 傳給對方</button>
         </div>
 
         <div class="section-title" style="margin:14px 0 8px; font-size:0.92rem;">📜 綁定碼紀錄</div>
@@ -115,18 +115,18 @@
     </div>
     <div class="header-sub-row">
       <div id="userStatus" class="user-badge">驗證 LINE 帳號中...</div>
-      <button class="journal-pill-btn" id="tab-journal" onclick="switchTab('journal')">📅 占卜日誌</button>
+      <button type="button" class="journal-pill-btn" id="tab-journal" onclick="switchTab('journal')">📅 占卜日誌</button>
       <button type="button" class="lang-btn lang-btn-head" onclick="toggleLang()" aria-label="Language">EN</button>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tab-astro" onclick="switchTab('astro')">🌟 星盤流年</button>
-    <button class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 戀愛合盤</button>
-    <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
-    <button class="tab-btn" id="tab-tarot" onclick="switchTab('tarot')">🃏 線上塔羅</button>
-    <button class="tab-btn" id="tab-numerology" onclick="switchTab('numerology')">🔢 生命靈數</button>
-    <button class="tab-btn" id="tab-wiki" onclick="switchTab('wiki')">📚 占星百科</button>
+    <button type="button" class="tab-btn active" id="tab-astro" onclick="switchTab('astro')">🌟 星盤流年</button>
+    <button type="button" class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 戀愛合盤</button>
+    <button type="button" class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
+    <button type="button" class="tab-btn" id="tab-tarot" onclick="switchTab('tarot')">🃏 線上塔羅</button>
+    <button type="button" class="tab-btn" id="tab-numerology" onclick="switchTab('numerology')">🔢 生命靈數</button>
+    <button type="button" class="tab-btn" id="tab-wiki" onclick="switchTab('wiki')">📚 占星百科</button>
   </div>
 
   <div class="container">
@@ -137,8 +137,8 @@
         <div class="section-header">
           <div class="section-title">📂 星盤檔案管理</div>
           <div style="display:flex; gap:6px;">
-            <button class="secondary-btn" onclick="toggleAddChartForm()">＋ 新增星盤</button>
-            <button class="secondary-btn danger" id="deleteChartBtn" onclick="deleteCurrentChart()">刪除</button>
+            <button type="button" class="secondary-btn" onclick="toggleAddChartForm()">＋ 新增星盤</button>
+            <button type="button" class="secondary-btn danger" id="deleteChartBtn" onclick="deleteCurrentChart()">刪除</button>
           </div>
         </div>
 
@@ -153,10 +153,10 @@
         <!-- 新增星盤折疊表單 -->
         <div id="addChartForm" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
           <label for="newProfileName">星盤名稱 / 對象（例如：我自己、伴侶、親友）</label>
-          <input type="text" id="newProfileName" placeholder="請輸入名稱" />
+          <input type="text" id="newProfileName" maxlength="40" placeholder="請輸入名稱" />
 
           <label for="newEnName">英文姓名（護照上的英文名字，生命靈數用，選填）</label>
-          <input type="text" id="newEnName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <input type="text" id="newEnName" maxlength="80" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
           <div class="num-hint passport">⚠️ 一定要用<strong>護照上的英文名字</strong>，一個字母都不能差。拼法不同（例如 HSU 和 XU、CHIA 和 JIA），算出來的個性、靈魂驅策力和業的圖表都會不一樣。</div>
 
           <div class="form-grid-2">
@@ -199,12 +199,12 @@
 
           <div class="form-grid-2">
             <div>
-              <label for="newLat">緯度（北緯為正）</label>
-              <input type="number" step="0.0001" id="newLat" value="25.0330" />
+              <label for="newLat">緯度（北緯為正，-90～90）</label>
+              <input type="number" step="0.0001" min="-90" max="90" id="newLat" value="25.0330" />
             </div>
             <div>
-              <label for="newLon">經度（東經為正）</label>
-              <input type="number" step="0.0001" id="newLon" value="121.5654" />
+              <label for="newLon">經度（東經為正，-180～180）</label>
+              <input type="number" step="0.0001" min="-180" max="180" id="newLon" value="121.5654" />
             </div>
           </div>
 
@@ -223,8 +223,8 @@
           <div style="font-size:0.74rem; color:var(--text-muted); margin:-6px 0 12px;">💡 出生時間請填當時「時鐘上顯示的時間」，夏令時間系統會自動換算，不用自己減一小時。</div>
 
           <div style="display:flex; gap:8px;">
-            <button class="primary-btn" onclick="saveNewChartProfile()">💾 儲存並排盤</button>
-            <button class="secondary-btn" onclick="toggleAddChartForm(false)">取消</button>
+            <button type="button" class="primary-btn" onclick="saveNewChartProfile()">💾 儲存並排盤</button>
+            <button type="button" class="secondary-btn" onclick="toggleAddChartForm(false)">取消</button>
           </div>
         </div>
       </div>
@@ -232,8 +232,8 @@
       <!-- 星盤檢視與流年切換 -->
       <div class="card-box">
         <div class="sub-tabs">
-          <button class="sub-tab-btn active" id="sub-natal" onclick="setAstroSubMode('natal')">☉ 本命盤解析</button>
-          <button class="sub-tab-btn" id="sub-transit" onclick="setAstroSubMode('transit')">🌌 流年運勢疊盤</button>
+          <button type="button" class="sub-tab-btn active" id="sub-natal" onclick="setAstroSubMode('natal')">☉ 本命盤解析</button>
+          <button type="button" class="sub-tab-btn" id="sub-transit" onclick="setAstroSubMode('transit')">🌌 流年運勢疊盤</button>
         </div>
 
         <!-- 流年日期選擇器（僅流年模式顯示） -->
@@ -241,10 +241,10 @@
           <label for="transitDateInput" style="color:var(--cyan); font-weight:600;">📅 選擇流年觀察日期</label>
           <input type="date" id="transitDateInput" onchange="renderCurrentAstroView()" />
           <div class="quick-dates">
-            <button class="secondary-btn" onclick="setQuickTransitDate(0)">今天</button>
-            <button class="secondary-btn" onclick="setQuickTransitDate(30)">30天後</button>
-            <button class="secondary-btn" onclick="setQuickTransitDate(180)">半年後</button>
-            <button class="secondary-btn" onclick="setQuickTransitDate(365)">一年後</button>
+            <button type="button" class="secondary-btn" onclick="setQuickTransitDate(0)">今天</button>
+            <button type="button" class="secondary-btn" onclick="setQuickTransitDate(30)">30天後</button>
+            <button type="button" class="secondary-btn" onclick="setQuickTransitDate(180)">半年後</button>
+            <button type="button" class="secondary-btn" onclick="setQuickTransitDate(365)">一年後</button>
           </div>
         </div>
 
@@ -290,7 +290,7 @@
           <div class="planet-list" id="transitPlanetList"></div>
         </div>
 
-        <button class="line-share-btn" onclick="shareToLine('astro')">傳送星盤 / 流年分析至 LINE 聊天室</button>
+        <button type="button" class="line-share-btn" onclick="shareToLine('astro')">傳送星盤 / 流年分析至 LINE 聊天室</button>
       </div>
     </section>
 
@@ -314,7 +314,7 @@
         <label for="partnerChartSelect">選擇比對對象星盤</label>
         <select id="partnerChartSelect" onchange="renderLoveAndSynastry()"></select>
         <div id="synastryResults"></div>
-        <button class="line-share-btn" onclick="shareToLine('love')">傳送星際戀人與合盤分析至 LINE 聊天室</button>
+        <button type="button" class="line-share-btn" onclick="shareToLine('love')">傳送星際戀人與合盤分析至 LINE 聊天室</button>
       </div>
     </section>
 
@@ -322,9 +322,9 @@
     <section id="panel-dice" class="panel">
       <div class="card-box">
         <label for="diceQuestion">心中默念你想占卜的問題（選填）</label>
-        <input type="text" id="diceQuestion" placeholder="例如：如何推進近期的工作專案？" />
+        <input type="text" id="diceQuestion" maxlength="120" placeholder="例如：如何推進近期的工作專案？" />
         <div style="font-size:0.74rem; color:var(--text-muted); margin:-6px 0 12px;">💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？</div>
-        <button class="primary-btn" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
+        <button type="button" class="primary-btn" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
 
         <div class="dice-stage">
           <div class="die-item" id="die-planet">
@@ -358,8 +358,8 @@
           <div class="section-title">✦ 占星骰子解讀</div>
         </div>
         <div id="diceReadings"></div>
-        <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('dice')">💾 儲存至今日占卜日誌</button>
-        <button class="line-share-btn" onclick="shareToLine('dice')">傳送占卜結果至 LINE 聊天室</button>
+        <button type="button" class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('dice')">💾 儲存至今日占卜日誌</button>
+        <button type="button" class="line-share-btn" onclick="shareToLine('dice')">傳送占卜結果至 LINE 聊天室</button>
       </div>
     </section>
 
@@ -378,8 +378,8 @@
 
         <!-- 偉特專屬子模式切換（牌陣占卜 vs 個性＆靈魂牌） -->
         <div id="waiteSubTabs" class="sub-tabs hidden">
-          <button class="sub-tab-btn active" id="sub-waite-spread" onclick="setWaiteSubMode('spread')">🔮 牌陣占卜</button>
-          <button class="sub-tab-btn" id="sub-waite-ps" onclick="setWaiteSubMode('ps')">✨ 個性＆靈魂牌</button>
+          <button type="button" class="sub-tab-btn active" id="sub-waite-spread" onclick="setWaiteSubMode('spread')">🔮 牌陣占卜</button>
+          <button type="button" class="sub-tab-btn" id="sub-waite-ps" onclick="setWaiteSubMode('ps')">✨ 個性＆靈魂牌</button>
         </div>
 
         <!-- 子模式 A：牌陣占卜 -->
@@ -401,8 +401,8 @@
           <div id="intuitiveHintBox" class="angel-hint hidden">✨ 抽牌前先安靜下來、集中精神，讀牌時信任自己的直覺與創造力。心裡默念自己的名字 3 次、生日 1 次；幫別人問時，先念自己再念對方。直覺塔羅只看正位。</div>
 
           <label for="tarotQuestion">心中默念你想詢問的事項（選填）</label>
-          <input type="text" id="tarotQuestion" placeholder="例如：近期工作或關係的內在指引？" />
-          <button class="primary-btn" id="drawTarotBtn" onclick="drawTarotCards()">洗牌並抽出牌卡</button>
+          <input type="text" id="tarotQuestion" maxlength="120" placeholder="例如：近期工作或關係的內在指引？" />
+          <button type="button" class="primary-btn" id="drawTarotBtn" onclick="drawTarotCards()">洗牌並抽出牌卡</button>
 
           <div id="tarotGrid" class="tarot-grid"></div>
         </div>
@@ -415,7 +415,7 @@
           <label for="psBirthDate">或手動輸入西元出生年月日</label>
           <input type="date" id="psBirthDate" value="1988-06-22" />
 
-          <button class="primary-btn" id="calcPsBtn" onclick="calculatePersonalitySoulCards()">✨ 計算個性與靈魂塔羅牌</button>
+          <button type="button" class="primary-btn" id="calcPsBtn" onclick="calculatePersonalitySoulCards()">✨ 計算個性與靈魂塔羅牌</button>
 
           <div id="psFormulaBox" style="margin-top:14px;"></div>
           <div id="psCardGrid" class="tarot-grid"></div>
@@ -429,8 +429,8 @@
         </div>
         <div id="tarotMajorRatioBox"></div>
         <div id="tarotReadings"></div>
-        <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('tarot')">💾 儲存至今日占卜日誌</button>
-        <button class="line-share-btn" onclick="shareToLine('tarot')">傳送占卜結果至 LINE 聊天室</button>
+        <button type="button" class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('tarot')">💾 儲存至今日占卜日誌</button>
+        <button type="button" class="line-share-btn" onclick="shareToLine('tarot')">傳送占卜結果至 LINE 聊天室</button>
       </div>
 
       <!-- 個性＆靈魂塔羅解讀結果框 (v3.2) -->
@@ -439,11 +439,11 @@
           <div class="section-title" id="psResultTitle">✨ 個性與靈魂塔羅深度解讀</div>
         </div>
         <div id="psReadings"></div>
-        <button class="line-share-btn" onclick="shareToLine('ps')">傳送個性＆靈魂塔羅至 LINE 聊天室</button>
+        <button type="button" class="line-share-btn" onclick="shareToLine('ps')">傳送個性＆靈魂塔羅至 LINE 聊天室</button>
       </div>
     </section>
 
-    <!-- ==================== 模組：🔢 生命靈數（v3.6.9） ==================== -->
+    <!-- ==================== 模組：🔢 生命靈數 ==================== -->
     <section id="panel-numerology" class="panel">
       <div class="card-box">
         <div class="section-header">
@@ -458,11 +458,11 @@
         <input type="date" id="numBirthDate" value="1988-06-22" oninput="onNumBirthDateInput()" />
 
         <label for="numName">英文姓名（護照上的英文名字，選填）</label>
-        <input type="text" id="numName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <input type="text" id="numName" maxlength="80" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         <div class="num-hint passport">⚠️ 一定要用<strong>護照上的英文名字</strong>，一個字母都不能差。拼法不同（例如 HSU 和 XU、CHIA 和 JIA），算出來的個性、靈魂驅策力和業的圖表都會不一樣。空格、大小寫沒關係。</div>
         <div class="num-hint" id="numNameLinkHint"></div>
 
-        <button class="primary-btn" id="calcNumBtn" onclick="calculateNumerology()">🔢 計算生命靈數</button>
+        <button type="button" class="primary-btn" id="calcNumBtn" onclick="calculateNumerology()">🔢 計算生命靈數</button>
       </div>
 
       <div id="numResultBox" class="hidden">
@@ -480,15 +480,15 @@
             <label for="numMatchDate">對方的西元出生年月日</label>
             <input type="date" id="numMatchDate" />
             <label for="numMatchName">對方的英文姓名（護照上的英文名字）</label>
-            <input type="text" id="numMatchName" placeholder="例如：LIN MEI HUA" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-            <button class="secondary-btn" style="width:100%; padding:11px;" onclick="calculateNumMatch()">💞 計算速配指數</button>
+            <input type="text" id="numMatchName" maxlength="80" placeholder="例如：LIN MEI HUA" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            <button type="button" class="secondary-btn" style="width:100%; padding:11px;" onclick="calculateNumMatch()">💞 計算速配指數</button>
             <div id="numMatchResult" style="margin-top:12px;"></div>
           </div>
         </details>
 
         <div class="card-box">
-          <button class="secondary-btn" style="width:100%; padding:11px;" onclick="saveDivinationLog('numerology')">💾 儲存至今日占卜日誌</button>
-          <button class="line-share-btn" onclick="shareToLine('numerology')">傳送生命靈數至 LINE 聊天室</button>
+          <button type="button" class="secondary-btn" style="width:100%; padding:11px;" onclick="saveDivinationLog('numerology')">💾 儲存至今日占卜日誌</button>
+          <button type="button" class="line-share-btn" onclick="shareToLine('numerology')">傳送生命靈數至 LINE 聊天室</button>
         </div>
       </div>
     </section>
@@ -501,7 +501,7 @@
           <span id="wikiCountBadge" style="font-size:0.76rem; color:var(--text-muted);"></span>
         </div>
 
-        <input type="text" id="wikiSearchInput" placeholder="搜尋關鍵字、行星、宮位或標籤（例：水逆、合資、T三角）" oninput="onWikiSearchInput(this.value)" />
+        <input type="text" id="wikiSearchInput" maxlength="80" placeholder="搜尋關鍵字、行星、宮位或標籤（例：水逆、合資、T三角）" oninput="onWikiSearchInput(this.value)" />
 
         <div id="wikiCatTabs" class="wiki-cat-tabs"></div>
         <div id="wikiCardList" style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.86rem;">
@@ -514,9 +514,9 @@
     <section id="panel-journal" class="panel">
       <div class="card-box">
         <div class="cal-header">
-          <button class="secondary-btn" onclick="changeJournalMonth(-1)">◀ 上個月</button>
+          <button type="button" class="secondary-btn" onclick="changeJournalMonth(-1)">◀ 上個月</button>
           <div class="cal-month-title" id="calMonthTitle">2026 年 12 月</div>
-          <button class="secondary-btn" onclick="changeJournalMonth(1)">下個月 ▶</button>
+          <button type="button" class="secondary-btn" onclick="changeJournalMonth(1)">下個月 ▶</button>
         </div>
 
         <div class="cal-stats">
@@ -538,16 +538,16 @@
 
         <label>今日心情分數（1–5 分）</label>
         <div class="mood-picker" id="moodPicker">
-          <button class="mood-btn" data-score="1" onclick="pickMoodScore(1)"><span class="emoji">😫</span><span>1分</span></button>
-          <button class="mood-btn" data-score="2" onclick="pickMoodScore(2)"><span class="emoji">😕</span><span>2分</span></button>
-          <button class="mood-btn" data-score="3" onclick="pickMoodScore(3)"><span class="emoji">😐</span><span>3分</span></button>
-          <button class="mood-btn" data-score="4" onclick="pickMoodScore(4)"><span class="emoji">🙂</span><span>4分</span></button>
-          <button class="mood-btn" data-score="5" onclick="pickMoodScore(5)"><span class="emoji">🤩</span><span>5分</span></button>
+          <button type="button" class="mood-btn" data-score="1" onclick="pickMoodScore(1)"><span class="emoji">😫</span><span>1分</span></button>
+          <button type="button" class="mood-btn" data-score="2" onclick="pickMoodScore(2)"><span class="emoji">😕</span><span>2分</span></button>
+          <button type="button" class="mood-btn" data-score="3" onclick="pickMoodScore(3)"><span class="emoji">😐</span><span>3分</span></button>
+          <button type="button" class="mood-btn" data-score="4" onclick="pickMoodScore(4)"><span class="emoji">🙂</span><span>4分</span></button>
+          <button type="button" class="mood-btn" data-score="5" onclick="pickMoodScore(5)"><span class="emoji">🤩</span><span>5分</span></button>
         </div>
 
         <label for="journalNoteInput">心情隨筆 / 覺察紀錄 <span style="color:var(--success); font-size:0.75rem;">（🔒 僅存手機本機，不上傳雲端）</span></label>
-        <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）..."></textarea>
-        <button class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
+        <textarea id="journalNoteInput" class="journal-note" maxlength="2000" placeholder="寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）..."></textarea>
+        <button type="button" class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
 
         <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／牌卡）</div>
         <div id="dayDivinationList" style="font-size:0.84rem; color:var(--text-muted);">尚無紀錄</div>
@@ -555,67 +555,83 @@
     </section>
   </div>
 
-  <!-- ==================== 牌卡高清大圖與完整解讀 Lightbox (v3.2) ==================== -->
-  <div id="cardLightboxModal" class="auth-gate hidden" onclick="if (event.target === this) closeCardLightbox()">
+  <!-- ==================== 牌卡高清大圖與完整解讀 Lightbox ==================== -->
+  <div id="cardLightboxModal" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxPosTitle" onclick="if (event.target === this) closeCardLightbox()">
     <div class="card-lightbox-box">
       <div class="section-header" style="margin-bottom:8px;">
         <div class="section-title" id="lightboxPosTitle" style="font-size:0.92rem;">✦ 牌面詳解</div>
-        <button class="secondary-btn" onclick="closeCardLightbox()">關閉 ✕</button>
+        <button type="button" class="secondary-btn" onclick="closeCardLightbox()">關閉 ✕</button>
       </div>
       <div id="lightboxVisual"></div>
       <div id="lightboxCardName" style="font-size:1.12rem; font-weight:700; color:var(--gold);"></div>
       <div id="lightboxCardSub" style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;"></div>
       <div id="lightboxBody" class="card-lightbox-body"></div>
       <div id="lightboxNav" class="lb-nav hidden">
-        <button class="secondary-btn" id="lbPrev" onclick="stepCardLightbox(-1)">‹ 上一張</button>
+        <button type="button" class="secondary-btn" id="lbPrev" onclick="stepCardLightbox(-1)">‹ 上一張</button>
         <span id="lbCounter"></span>
-        <button class="secondary-btn" id="lbNext" onclick="stepCardLightbox(1)">下一張 ›</button>
+        <button type="button" class="secondary-btn" id="lbNext" onclick="stepCardLightbox(1)">下一張 ›</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 🔢 生命靈數說明視窗（v3.8.5） ==================== -->
-  <div id="numModal" class="auth-gate hidden" onclick="if (event.target === this) closeNumModal()">
+  <!-- ==================== 🔢 生命靈數說明視窗 ==================== -->
+  <div id="numModal" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="numModalTitle" onclick="if (event.target === this) closeNumModal()">
     <div class="card-lightbox-box num-modal-box">
       <div class="section-header" style="margin-bottom:10px;">
         <div class="section-title num-modal-title" id="numModalTitle"></div>
-        <button class="secondary-btn" onclick="closeNumModal()">關閉 ✕</button>
+        <button type="button" class="secondary-btn" onclick="closeNumModal()">關閉 ✕</button>
       </div>
       <div id="numModalBody" class="num-modal-body"></div>
       <div class="lb-nav">
-        <button class="secondary-btn" id="numModalPrev" onclick="stepNumSection(-1)">‹ 上一項</button>
+        <button type="button" class="secondary-btn" id="numModalPrev" onclick="stepNumSection(-1)">‹ 上一項</button>
         <span id="numModalCounter"></span>
-        <button class="secondary-btn" id="numModalNext" onclick="stepNumSection(1)">下一項 ›</button>
+        <button type="button" class="secondary-btn" id="numModalNext" onclick="stepNumSection(1)">下一項 ›</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== 確認對話框（刪除前確認） ==================== -->
-  <div id="confirmModal" class="auth-gate hidden" style="z-index:1001;">
+  <div id="confirmModal" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="z-index:1001;">
     <div class="auth-card" style="max-width:340px;">
       <div class="auth-title" id="confirmTitle" style="font-size:1.05rem;">確認</div>
       <div class="auth-desc" id="confirmMessage" style="color:#dce1f0;"></div>
       <div style="display:flex; gap:8px;">
-        <button class="secondary-btn" id="confirmCancelBtn" style="flex:1; padding:11px;">取消</button>
-        <button class="secondary-btn danger" id="confirmOkBtn" style="flex:1; padding:11px; font-weight:700;">刪除</button>
+        <button type="button" class="secondary-btn" id="confirmCancelBtn" style="flex:1; padding:11px;">取消</button>
+        <button type="button" class="secondary-btn danger" id="confirmOkBtn" style="flex:1; padding:11px; font-weight:700;">刪除</button>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.9.2
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.9.3
   </footer>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
+  <!-- 獨立的錯誤回報與 Esc 快捷鍵：主程式若出錯，直接把原因顯示在驗證畫面上 -->
   <script>
-    window.__APP_VERSION__ = 'v3.9.2';
+    window.__APP_VERSION__ = 'v3.9.3';
     window.addEventListener('error', function (e) {
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
         el.style.color = '#f87171';
         el.textContent = '系統載入錯誤：' + e.message + (e.lineno ? '（第 ' + e.lineno + ' 行）' : '') + '，請截圖給版主。';
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var modalClosers = [
+        ['confirmModal', function () { var b = document.getElementById('confirmCancelBtn'); if (b) b.click(); }],
+        ['cardLightboxModal', function () { if (typeof closeCardLightbox === 'function') closeCardLightbox(); }],
+        ['numModal', function () { if (typeof closeNumModal === 'function') closeNumModal(); }],
+        ['adminModal', function () { if (typeof closeAdminModal === 'function') closeAdminModal(); }]
+      ];
+      for (var i = 0; i < modalClosers.length; i++) {
+        var el = document.getElementById(modalClosers[i][0]);
+        if (el && !el.classList.contains('hidden')) {
+          modalClosers[i][1]();
+          break;
+        }
       }
     });
     setTimeout(function () {
@@ -630,12 +646,12 @@
   </script>
 
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面） -->
-  <script src="i18n.js?v=3.9.2"></script>
-  <script src="intuitive.js?v=3.9.2"></script>
-  <!-- 🌐 英文版資料（奧修、偉特、百科、星盤解讀），v3.9.2 新增 -->
-  <script src="en_data.js?v=3.9.2"></script>
+  <script src="i18n.js?v=3.9.3"></script>
+  <script src="intuitive.js?v=3.9.3"></script>
+  <!-- 🌐 英文版資料（奧修、偉特、百科、星盤解讀） -->
+  <script src="en_data.js?v=3.9.3"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script src="app.js?v=3.9.2" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script src="app.js?v=3.9.3" onerror="window.__APP_LOAD_FAILED__ = true; var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
