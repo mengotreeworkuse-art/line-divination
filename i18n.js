@@ -323,7 +323,30 @@ const I18N_EN = {
   '或把複製的備份文字貼在這裡': 'Or paste the copied backup text here',
   '匯入貼上的文字': 'Import pasted text',
   '匯入會和手機上的紀錄合併，不會覆蓋，重複的會自動略過。': 'Importing merges with what’s on this phone; nothing is overwritten and duplicates are skipped.',
-  '🔮 這天的占卜紀錄': '🔮 Readings on this day'
+  '🔮 這天的占卜紀錄': '🔮 Readings on this day',
+  // v3.11.0 加密同步
+  '☁️ 開啟加密同步': '☁️ Turn on encrypted sync',
+  '🔐 日誌加密同步': '🔐 Encrypted journal sync',
+  '設定一組「日誌密碼」，日誌會先在你的裝置上加密再存到雲端，': 'Set a journal password. Your journal is encrypted on your device before it goes to the cloud, ',
+  '版主也看不到內容': 'so not even the host can read it',
+  '。在電腦或新手機輸入同一組密碼，就能看到同一份日誌。': '. Enter the same password on your computer or a new phone to see the same journal.',
+  '⚠️ 請記好這組密碼：忘記了沒有人能幫你找回（連版主也不行），只能重設。': '⚠️ Keep this password safe: nobody can recover it for you (not even the host); you can only reset it.',
+  '日誌密碼（至少 6 個字）': 'Journal password (at least 6 characters)',
+  '再輸入一次': 'Enter it again',
+  '開啟加密同步': 'Turn on encrypted sync',
+  '這個 LINE 帳號已經在其他裝置開啟加密同步。輸入當時設定的日誌密碼，這台裝置的日誌就會和其他裝置合併。': 'Encrypted sync is already on for this LINE account. Enter the journal password you set, and this device’s journal will merge with your other devices.',
+  '日誌密碼': 'Journal password',
+  '解鎖並同步': 'Unlock and sync',
+  '忘記密碼？': 'Forgot the password?',
+  '✅ 這台裝置已開啟加密同步。儲存或刪除紀錄後會自動同步，打開日誌頁時也會更新。': '✅ Encrypted sync is on for this device. It syncs automatically when you save or delete, and when you open the journal.',
+  '🔄 立即同步': '🔄 Sync now',
+  '🔑 重設日誌密碼': '🔑 Reset journal password',
+  '停用這台裝置的同步': 'Stop syncing on this device',
+  '設定新的日誌密碼。雲端的日誌會換成': 'Set a new journal password. The cloud copy will be replaced with ',
+  '這台裝置上的日誌': 'the journal on this device',
+  '；其他裝置要輸入新密碼後，它們的紀錄才會再合併回來。': '; entries on your other devices merge back after you enter the new password there.',
+  '新的日誌密碼（至少 6 個字）': 'New journal password (at least 6 characters)',
+  '重設密碼': 'Reset password'
 };
 
 function TR(s) {

@@ -1711,3 +1711,17 @@ button:not(:disabled):active { transform: scale(0.97); }
 .jl-more p { margin: 6px 0 0; line-height: 1.55; }
 .jl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .jl-chip { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: #d1fae5; }
+
+/* 日誌牌陣與縮圖列：橫向捲軸改成細的深色款（電腦版不會出現白色捲軸） */
+.jl-card .intu-board-wrap { margin-top: 8px; }
+.jl-thumbs, .intu-board-scroll { scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.45) transparent; }
+.jl-thumbs::-webkit-scrollbar, .intu-board-scroll::-webkit-scrollbar { height: 6px; }
+.jl-thumbs::-webkit-scrollbar-track, .intu-board-scroll::-webkit-scrollbar-track { background: transparent; }
+.jl-thumbs::-webkit-scrollbar-thumb, .intu-board-scroll::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.45); border-radius: 3px; }
+
+/* v3.11.0 日誌加密同步 */
+#vaultModal input[type=password] { width: 100%; margin-bottom: 8px; box-sizing: border-box; }
+.vault-warn { font-size: 0.8rem; color: #fbbf24; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.5; }
+.vault-msg { min-height: 1.2em; margin-top: 10px; font-size: 0.82rem; color: #f87171; text-align: center; }
+.vault-sub-btn { width: 100%; margin-top: 8px; padding: 11px; }
+.link-btn { background: none; border: none; color: var(--text-muted); text-decoration: underline; font-size: 0.8rem; margin-top: 10px; cursor: pointer; width: 100%; }

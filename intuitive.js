@@ -1995,10 +1995,13 @@ function intuitiveLayout(spreadId, drawn) {
   return { pos, labels, W: maxX, H: maxY, caption };
 }
 
-function intuitiveBoardHtml(spreadId, drawn) {
+// opts（v3.11.0，日誌用）：avail 可用寬度、open(i) 點牌時執行的程式、tip 是否顯示說明
+function intuitiveBoardHtml(spreadId, drawn, opts) {
+  opts = opts || {};
+  const open = opts.open || (i => `openCardLightbox(${i})`);
   const LY = intuitiveLayout(spreadId, drawn);
   const host = document.getElementById('tarotGrid');
-  const avail = Math.max(280, ((host && host.clientWidth) || 340) - 6);
+  const avail = opts.avail || Math.max(280, ((host && host.clientWidth) || 340) - 6);
   const minUnit = (spreadId === 'intu_life13' || spreadId === 'intu_chakra') ? 38 : 46;
   const unit = Math.max(minUnit, Math.min(spreadId === 'intu_1' ? 130 : 96, Math.floor(avail / LY.W)));
   const u = v => `${(v * unit).toFixed(1)}px`;
@@ -2013,8 +2016,8 @@ function intuitiveBoardHtml(spreadId, drawn) {
     const c = d.card;
     const cls = ['intu-slot', c.is_major ? 'major' : '', c.is_hard ? 'hard' : '', d.processCard ? 'process' : ''].filter(Boolean).join(' ');
     const b = badge(d, i);
-    return `<button type="button" class="${cls}" style="left:${u(p[0])};top:${u(p[1])};width:${u(1)};height:${u(INTU_CARD_H)};" onclick="openCardLightbox(${i})" title="${esc(d.position)}：${esc(c.name)}">
-        <img src="${c.icon}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${esc(c.name).replace(/'/g, '')}'}))" />
+    return `<button type="button" class="${cls}" style="left:${u(p[0])};top:${u(p[1])};width:${u(1)};height:${u(INTU_CARD_H)};" onclick="${open(i)}" title="${esc(d.position)}：${esc(c.name)}">
+        <img src="${esc(c.icon)}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${esc(c.name).replace(/'/g, '')}'}))" />
         ${b ? `<span class="intu-badge">${b}</span>` : ''}
       </button>` + (LY.caption
         ? `<div class="intu-slot-cap" style="left:${u(p[0] - 0.1)};top:${u(p[1] + INTU_CARD_H + 0.05)};width:${u(1.2)};">${esc(d.position.replace(/^\d+ /, ''))}</div>`
@@ -2025,7 +2028,7 @@ function intuitiveBoardHtml(spreadId, drawn) {
   const scroll = LY.W * unit > avail + 1;
   return `
     <div class="intu-board-wrap" style="grid-column:1/-1;">
-      <div class="intu-board-tip">${L('👆 依講義陣型排列，點牌看大圖與解讀', '👆 Cards are laid out in the class spread shape; tap a card for the image and reading')}${scroll ? L('；可以左右滑動', '; swipe sideways to see more') : ''}</div>
+      ${opts.tip === false ? '' : `<div class="intu-board-tip">${L('👆 依講義陣型排列，點牌看大圖與解讀', '👆 Cards are laid out in the class spread shape; tap a card for the image and reading')}${scroll ? L('；可以左右滑動', '; swipe sideways to see more') : ''}</div>`}
       <div class="intu-board-scroll">
         <div class="intu-board" style="width:${u(LY.W)};height:${u(LY.H)};">${tiles}${labels}</div>
       </div>

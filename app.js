@@ -3406,13 +3406,16 @@ const TAROT_LAYOUTS = {
   waite_8_prob: { slots: [[TB_COL, TB_ROW], [0, TB_ROW], [TB_COL * 2, TB_ROW], [TB_COL, TB_ROW * 2], [TB_COL, 0], [TB_COL * 3.3, 0], [TB_COL * 3.3, TB_ROW], [TB_COL * 3.3, TB_ROW * 2]] }
 };
 
-function tarotBoardHtml(layout, drawn, cfg) {
+// opts（v3.11.0，日誌用）：avail 可用寬度、open(i) 點牌時執行的程式、tip 是否顯示說明
+function tarotBoardHtml(layout, drawn, cfg, opts) {
+  opts = opts || {};
+  const open = opts.open || (i => `openCardLightbox(${i})`);
   const cardH = layout.cardH || 1.6;
   const PAD = 0.14;
   let W = 0, H = 0;
   layout.slots.forEach(([x, y]) => { W = Math.max(W, x + 1 + PAD * 2); H = Math.max(H, y + cardH + 0.62); });
   const host = document.getElementById('tarotGrid');
-  const avail = Math.max(280, ((host && host.clientWidth) || 340) - 6);
+  const avail = opts.avail || Math.max(280, ((host && host.clientWidth) || 340) - 6);
   const unit = Math.max(52, Math.min(96, Math.floor(avail / W)));
   const u = v => `${(v * unit).toFixed(1)}px`;
   const tiles = drawn.map((item, i) => {
@@ -3427,7 +3430,7 @@ function tarotBoardHtml(layout, drawn, cfg) {
       ? `<img src="${esc(iconVal)}" alt="${esc(c.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'intu-slot-fallback',textContent:'${fallback}'}))" />`
       : `<span class="intu-slot-fallback big">${esc(iconVal || cfg.defaultSymbol || '🃏')}</span>`;
     const cls = ['intu-slot', 'tb-slot', c.is_major ? 'major' : '', item.isReversed ? 'reversed' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" style="left:${u(x)};top:${u(p[1])};width:${u(1)};height:${u(cardH)};" onclick="openCardLightbox(${i})" title="${esc(item.position)}：${esc(c.name)}">
+    return `<button type="button" class="${cls}" style="left:${u(x)};top:${u(p[1])};width:${u(1)};height:${u(cardH)};" onclick="${open(i)}" title="${esc(item.position)}：${esc(c.name)}">
         ${face}<span class="intu-badge">${i + 1}</span>${item.isReversed ? `<span class="tb-rev">${L('逆', 'R')}</span>` : ''}
       </button>
       <div class="intu-slot-cap" style="left:${u(x - 0.12)};top:${u(p[1] + cardH + 0.05)};width:${u(1.24)};">${esc(item.position)}</div>`;
@@ -3435,7 +3438,7 @@ function tarotBoardHtml(layout, drawn, cfg) {
   const scroll = W * unit > avail + 1;
   return `
     <div class="intu-board-wrap" style="grid-column:1/-1;">
-      <div class="intu-board-tip">${L('👆 依牌陣陣型排列，點牌看大圖與解讀', '👆 Cards are laid out in the spread shape; tap a card for the image and reading')}${scroll ? L('；可以左右滑動', '; swipe sideways to see more') : ''}</div>
+      ${opts.tip === false ? '' : `<div class="intu-board-tip">${L('👆 依牌陣陣型排列，點牌看大圖與解讀', '👆 Cards are laid out in the spread shape; tap a card for the image and reading')}${scroll ? L('；可以左右滑動', '; swipe sideways to see more') : ''}</div>`}
       <div class="intu-board-scroll">
         <div class="intu-board" style="width:${u(W)};height:${u(H)};">${tiles}</div>
       </div>
@@ -4509,7 +4512,12 @@ async function saveDivinationLog(type) {
           name: d.card.name,
           reversed: Boolean(d.isReversed),
           major: Boolean(d.card.is_major),
-          img: d.card.icon || ''
+          hard: Boolean(d.card.is_hard),
+          img: d.card.icon || '',
+          // 直覺塔羅排陣型要用的資訊
+          group: d.group || undefined,
+          chakra: typeof d.chakra === 'number' ? d.chakra : undefined,
+          process: d.processCard ? true : undefined
         }))
       }
     };
@@ -4537,8 +4545,11 @@ async function saveDivinationLog(type) {
   const localLogs = readLocalLogs();
   localLogs.unshift(savedItem);
   if (!writeLocalJournal(localLogs, null)) return;
+  scheduleJournalSync();
 
-  showToast(L('已儲存至今日占卜日誌 📅（只存在這支手機）', 'Saved to today’s journal 📅 (on this device only)'));
+  showToast(vaultEnabledHere()
+    ? L('已儲存至今日占卜日誌 📅（加密同步中）', 'Saved to today’s journal 📅 (syncing encrypted)')
+    : L('已儲存至今日占卜日誌 📅（只存在這支手機）', 'Saved to today’s journal 📅 (on this device only)'));
 }
 
 function changeJournalMonth(delta) {
@@ -4588,7 +4599,7 @@ function migrateCloudJournalOnce() {
   return journalMigrationPromise;
 }
 
-async function loadJournalMonth() {
+async function loadJournalMonth(opts) {
   const startStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-01`;
   const lastDay = new Date(journalYear, journalMonth + 1, 0).getDate();
   const endStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
@@ -4597,10 +4608,11 @@ async function loadJournalMonth() {
   const syncEl = document.getElementById('calSyncStatus');
 
   await migrateCloudJournalOnce();
+  if (vaultState === 'unknown') await vaultCheckState();
 
   const allLocalMoods = readLocalMoods();
   const allLocalLogs = readLocalLogs();
-  syncEl.textContent = L('📱 日誌只存在這支手機（🔒 版主看不到）', '📱 Journal stays on this device (🔒 private)');
+  updateVaultStatus();
   updateBackupHint();
 
   monthMoodsMap = {};
@@ -4616,6 +4628,7 @@ async function loadJournalMonth() {
 
   renderJournalCalendar();
   selectJournalDate(selectedDateStr);
+  if (!opts || !opts.fromSync) scheduleJournalSync(0);
 }
 
 function renderJournalCalendar() {
@@ -4720,7 +4733,8 @@ function journalLogCardHtml(l) {
     const deck = journalDeckInfo(l);
     const cards = Array.isArray(rd.cards) ? rd.cards : [];
     const canOpen = cards.length && cards.every(c => c && c.id !== undefined && c.id !== null);
-    const body = cards.length
+    const board = canOpen ? journalBoardHtml(l, rd, cards) : '';
+    const body = board ? board + `<div class="jl-hint">${L('👆 點牌卡可以放大看完整解讀', '👆 Tap a card to see the full reading')}</div>` : cards.length
       ? `<div class="jl-thumbs">${cards.map((c, i) => {
           const img = JOURNAL_IMG_RE.test(String(c.img || '')) ? c.img : '';
           const tag = rd.allowReversed ? (c.reversed ? L('逆', 'R') : L('正', 'U')) : (c.major ? '✦' : '');
@@ -4766,6 +4780,33 @@ function journalLogCardHtml(l) {
   return `<div class="jl-card jl-num">${journalHeadHtml(l, L('🔢 生命靈數', '🔢 Numerology'), 'num')}<div class="jl-chips">${chips}</div></div>`;
 }
 
+// v3.11.0：日誌也用牌陣陣型排列（和抽牌時一樣）；沒有陣型的牌陣回傳空字串，改用一排縮圖
+function journalBoardHtml(l, rd, cards) {
+  const cfg = DECK_CONFIGS.find(d => d.id === rd.deck);
+  if (!cfg || !rd.spread) return '';
+  const drawn = cards.map(c => ({
+    position: String(c.position || ''),
+    isReversed: Boolean(c.reversed),
+    group: c.group || '',
+    chakra: c.chakra,
+    processCard: Boolean(c.process),
+    card: { name: String(c.name || ''), icon: JOURNAL_IMG_RE.test(String(c.img || '')) ? c.img : '', is_major: Boolean(c.major), is_hard: Boolean(c.hard) }
+  }));
+  const listEl = document.getElementById('dayDivinationList');
+  const avail = Math.max(260, ((listEl && listEl.clientWidth) || 340) - 30);
+  const open = i => `openJournalCard('${l.id}', ${i})`;
+  try {
+    if (cfg.id === 'intuitive' && typeof intuitiveBoardHtml === 'function') {
+      if (rd.spread === 'intu_chakra' && drawn.some(d => typeof d.chakra !== 'number')) return '';
+      return intuitiveBoardHtml(rd.spread, drawn, { avail, open, tip: false });
+    }
+    if (TAROT_LAYOUTS[rd.spread]) return tarotBoardHtml(TAROT_LAYOUTS[rd.spread], drawn, cfg, { avail, open, tip: false });
+  } catch (e) {
+    console.warn('日誌牌陣排列失敗，改用縮圖:', e);
+  }
+  return '';
+}
+
 // 點日誌裡的牌：把那次的牌重新組回來，用同一個放大檢視顯示
 async function openJournalCard(logId, idx) {
   const l = readLocalLogs().find(x => String(x.id) === String(logId));
@@ -4803,7 +4844,7 @@ function pickMoodScore(score) {
 
 async function saveDailyMood() {
   const note = document.getElementById('journalNoteInput').value.trim();
-  const localRecord = { log_date: selectedDateStr, mood_score: selectedMoodScore, note };
+  const localRecord = { log_date: selectedDateStr, mood_score: selectedMoodScore, note, updated_at: new Date().toISOString() };
 
   const localMoods = readLocalMoods();
   localMoods[selectedDateStr] = localRecord;
@@ -4811,7 +4852,10 @@ async function saveDailyMood() {
 
   monthMoodsMap[selectedDateStr] = localRecord;
   renderJournalCalendar();
-  showToast(L(`已儲存 ${selectedDateStr} 紀錄（只存在這支手機 🔒）`, `Saved ${selectedDateStr} (on this device only 🔒)`));
+  scheduleJournalSync();
+  showToast(vaultEnabledHere()
+    ? L(`已儲存 ${selectedDateStr} 紀錄（🔐 加密同步中）`, `Saved ${selectedDateStr} (🔐 syncing encrypted)`)
+    : L(`已儲存 ${selectedDateStr} 紀錄（只存在這支手機 🔒）`, `Saved ${selectedDateStr} (on this device only 🔒)`));
 }
 
 async function deleteDivinationLog(id) {
@@ -4825,6 +4869,8 @@ async function deleteDivinationLog(id) {
 
   const localLogs = readLocalLogs().filter(l => String(l.id) !== String(id));
   if (!writeLocalJournal(localLogs, null)) return;
+  addJournalTombstone(id);
+  scheduleJournalSync();
 
   if (monthLogsMap[selectedDateStr]) {
     monthLogsMap[selectedDateStr] = monthLogsMap[selectedDateStr].filter(l => String(l.id) !== String(id));
@@ -4960,6 +5006,7 @@ function importJournalText(text) {
   }
   const res = mergeJournalData(data.logs, data.moods || {});
   if (!res) return;
+  scheduleJournalSync();
   closeJournalBackup();
   loadJournalMonth();
   showToast(L(`匯入完成：新增 ${res.logs} 筆占卜紀錄、${res.moods} 天心情（重複的會自動略過）`, `Import done: added ${res.logs} readings and ${res.moods} mood days (duplicates skipped)`));
@@ -5015,6 +5062,386 @@ function mergeJournalData(incomingLogs, incomingMoods) {
   logs.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   if (!writeLocalJournal(logs, moods)) return null;
   return { logs: addedLogs, moods: addedMoods };
+}
+
+// =========================================================================
+// 【v3.11.0 日誌加密同步】
+// 日誌在裝置上用「日誌密碼」加密（PBKDF2 → AES-GCM 256），只把亂碼存到 Supabase 的
+// journal_vault（每人一列）。密碼不會離開裝置，版主看不到內容。
+// ・這台裝置記住金鑰：存在 IndexedDB（不能匯出的 CryptoKey），不用每次輸入密碼。
+// ・同步＝讀雲端 → 解密 → 和手機合併 → 加密 → 寫回（版本號 rev 對不上就重來）。
+// ・合併規則：占卜紀錄取聯集；刪除會留「刪除記號」避免被別台裝置加回來；
+//   同一天的心情以較晚修改的為準（updated_at）。
+// ・忘記密碼：重設後用這台裝置的日誌和新密碼覆蓋雲端；其他裝置要輸入新密碼。
+// =========================================================================
+const VAULT_KDF_ITER = 250000;
+const JOURNAL_DELETED_KEY = 'star_journal_deleted_v1';
+const VAULT_LAST_SYNC_KEY = 'star_vault_last_sync';
+let vaultKeyCache = null;       // { userId, key, salt }
+let vaultSyncTimer = null;
+let vaultSyncing = null;
+let vaultState = 'unknown';     // unknown | off | locked | on | error | unsupported
+
+function vaultSupported() {
+  return Boolean(window.crypto && crypto.subtle && window.indexedDB && window.TextEncoder);
+}
+function vaultEnabledHere() {
+  return Boolean(vaultKeyCache && vaultKeyCache.userId === getJournalUserId());
+}
+
+// ---- 小工具 ----
+function b64(buf) {
+  const bytes = new Uint8Array(buf); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function unb64(str) {
+  const bin = atob(str); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function vaultIdb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('star_vault', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('keys');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction('keys', mode);
+      const out = fn(tx.objectStore('keys'));
+      tx.oncomplete = () => { db.close(); resolve(out && 'result' in out ? out.result : undefined); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+async function vaultLoadKey() {
+  const uid = getJournalUserId();
+  if (vaultKeyCache && vaultKeyCache.userId === uid) return vaultKeyCache;
+  vaultKeyCache = null;
+  if (!vaultSupported() || uid === 'guest_local') return null;
+  try {
+    const rec = await vaultIdb('readonly', st => st.get(uid));
+    if (rec && rec.key && rec.salt) vaultKeyCache = { userId: uid, key: rec.key, salt: rec.salt };
+  } catch (e) { console.warn('讀取日誌金鑰失敗:', e); }
+  return vaultKeyCache;
+}
+async function vaultSaveKey(key, salt) {
+  const uid = getJournalUserId();
+  vaultKeyCache = { userId: uid, key, salt };
+  try { await vaultIdb('readwrite', st => st.put({ key, salt }, uid)); } catch (e) { console.warn('儲存日誌金鑰失敗（這次開啟期間仍可同步）:', e); }
+}
+async function vaultForgetKey() {
+  const uid = getJournalUserId();
+  vaultKeyCache = null;
+  try { await vaultIdb('readwrite', st => st.delete(uid)); } catch (e) {}
+}
+async function vaultDeriveKey(password, saltB64, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: unb64(saltB64), iterations: iter || VAULT_KDF_ITER, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function vaultEncrypt(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ciphertext: b64(ct) };
+}
+async function vaultDecrypt(key, ivB64, ctB64) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB64) }, key, unb64(ctB64));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function vaultFetchRow() {
+  const { data, error } = await supabaseClient.from('journal_vault')
+    .select('salt, iv, ciphertext, kdf_iter, rev, updated_at')
+    .eq('line_user_id', getJournalUserId())
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+async function vaultPut(salt, enc, expectedRev, force) {
+  const { data, error } = await supabaseClient.rpc('journal_vault_put', {
+    p_salt: salt, p_iv: enc.iv, p_ciphertext: enc.ciphertext, p_kdf_iter: VAULT_KDF_ITER,
+    p_expected_rev: expectedRev || 0, p_force: Boolean(force)
+  });
+  if (error) throw error;
+  return data || {};
+}
+
+// ---- 刪除記號 ----
+function readTombstones() {
+  try { const v = JSON.parse(localStorage.getItem(JOURNAL_DELETED_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+}
+function addJournalTombstone(id) {
+  const t = readTombstones();
+  t[String(id)] = new Date().toISOString();
+  try { localStorage.setItem(JOURNAL_DELETED_KEY, JSON.stringify(t)); } catch (e) {}
+}
+
+// ---- 合併（手機＋雲端）----
+function journalSnapshot() {
+  return { v: 1, logs: readLocalLogs(), moods: readLocalMoods(), deleted: readTombstones() };
+}
+function mergeJournalSnapshots(a, b) {
+  const deleted = Object.assign({}, a.deleted || {});
+  Object.entries(b.deleted || {}).forEach(([id, ts]) => { if (!deleted[id] || deleted[id] < ts) deleted[id] = ts; });
+  // 刪除記號保留一年
+  const cutoff = new Date(Date.now() - 366 * 86400000).toISOString();
+  Object.keys(deleted).forEach(id => { if (deleted[id] < cutoff) delete deleted[id]; });
+
+  const byId = new Map();
+  [].concat(a.logs || [], b.logs || []).forEach(l => {
+    if (!l || !l.id || deleted[String(l.id)]) return;
+    if (!byId.has(String(l.id))) byId.set(String(l.id), l);
+  });
+  const logs = [...byId.values()].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+
+  const moods = {};
+  [a.moods || {}, b.moods || {}].forEach(src => Object.values(src).forEach(m => {
+    if (!m || !m.log_date) return;
+    const cur = moods[m.log_date];
+    if (!cur || String(m.updated_at || '') > String(cur.updated_at || '')) moods[m.log_date] = m;
+  }));
+  return { v: 1, logs, moods, deleted };
+}
+function snapshotKey(snap) {
+  const moods = Object.keys(snap.moods || {}).sort().map(k => [k, snap.moods[k].mood_score, snap.moods[k].note, snap.moods[k].updated_at || '']);
+  return JSON.stringify([(snap.logs || []).map(l => l.id).sort(), moods, Object.keys(snap.deleted || {}).sort()]);
+}
+
+// ---- 同步 ----
+function scheduleJournalSync(delay) {
+  if (!vaultEnabledHere()) return;
+  clearTimeout(vaultSyncTimer);
+  vaultSyncTimer = setTimeout(() => { syncJournalVault(); }, delay === undefined ? 1200 : delay);
+}
+
+async function syncJournalVault() {
+  if (vaultSyncing) return vaultSyncing;
+  vaultSyncing = (async () => {
+    const kc = await vaultLoadKey();
+    if (!kc || !canUseCloudJournal()) return false;
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const row = await vaultFetchRow();
+        const local = journalSnapshot();
+        let remote = { v: 1, logs: [], moods: {}, deleted: {} };
+        if (row) {
+          if (row.salt !== kc.salt) { await vaultLostKey(); return false; }
+          try { remote = await vaultDecrypt(kc.key, row.iv, row.ciphertext); }
+          catch (e) { await vaultLostKey(); return false; }
+        }
+        const merged = mergeJournalSnapshots(local, remote);
+        // 先更新手機上的資料
+        if (snapshotKey(merged) !== snapshotKey(local)) {
+          if (!writeLocalJournal(merged.logs, merged.moods)) return false;
+          try { localStorage.setItem(JOURNAL_DELETED_KEY, JSON.stringify(merged.deleted)); } catch (e) {}
+          if (document.getElementById('panel-journal').classList.contains('active')) loadJournalMonth({ fromSync: true });
+        }
+        // 雲端和合併結果一樣就不用寫
+        if (row && snapshotKey(merged) === snapshotKey(remote)) { vaultMarkSynced(); return true; }
+        const enc = await vaultEncrypt(kc.key, merged);
+        const res = await vaultPut(kc.salt, enc, row ? row.rev : 0, false);
+        if (res.status === 'ok') { vaultMarkSynced(); return true; }
+        if (res.status !== 'conflict') throw new Error(res.status || 'unknown');
+        // 別台裝置剛寫過：重新讀取合併
+      }
+      throw new Error('conflict');
+    } catch (e) {
+      console.warn('日誌同步失敗:', e);
+      vaultState = 'error';
+      updateVaultStatus();
+      return false;
+    }
+  })();
+  try { return await vaultSyncing; } finally { vaultSyncing = null; }
+}
+
+function vaultMarkSynced() {
+  vaultState = 'on';
+  try { localStorage.setItem(VAULT_LAST_SYNC_KEY, new Date().toISOString()); } catch (e) {}
+  updateVaultStatus();
+}
+
+// 雲端的密碼在別台裝置重設過：這台的金鑰打不開了
+async function vaultLostKey() {
+  await vaultForgetKey();
+  vaultState = 'locked';
+  updateVaultStatus();
+  showToast(L('日誌密碼已在其他裝置變更，請重新輸入密碼才能繼續同步', 'The journal password was changed on another device. Enter it again to keep syncing.'));
+}
+
+function updateVaultStatus() {
+  const el = document.getElementById('calSyncStatus');
+  const btn = document.getElementById('vaultBtn');
+  if (!el) return;
+  const on = vaultEnabledHere();
+  let last = null;
+  try { last = localStorage.getItem(VAULT_LAST_SYNC_KEY); } catch (e) {}
+  const t = last ? new Date(last) : null;
+  const tText = t ? `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` : '';
+  if (on && vaultState === 'error') el.textContent = L('⚠️ 加密同步暫時失敗，稍後會再試', '⚠️ Encrypted sync failed for now; will retry');
+  else if (on) el.textContent = L(`🔐 已加密同步${tText ? `（${tText}）` : ''}・版主看不到`, `🔐 Encrypted sync on${tText ? ` (${tText})` : ''} · private`);
+  else if (vaultState === 'locked') el.textContent = L('🔐 這個帳號有加密同步，請輸入日誌密碼', '🔐 Encrypted sync is on for this account; enter your journal password');
+  else el.textContent = L('📱 日誌只存在這支手機（🔒 版主看不到）', '📱 Journal stays on this device (🔒 private)');
+  if (btn) btn.textContent = on ? L('🔐 同步設定', '🔐 Sync settings') : L('☁️ 開啟加密同步', '☁️ Turn on encrypted sync');
+}
+
+// 打開日誌頁時：看看這台裝置有沒有金鑰、雲端有沒有資料
+async function vaultCheckState() {
+  if (!vaultSupported()) { vaultState = 'unsupported'; updateVaultStatus(); return; }
+  const kc = await vaultLoadKey();
+  if (kc) { if (vaultState === 'unknown') vaultState = 'on'; updateVaultStatus(); return; }
+  if (!canUseCloudJournal()) { vaultState = 'off'; updateVaultStatus(); return; }
+  try {
+    const row = await vaultFetchRow();
+    vaultState = row ? 'locked' : 'off';
+  } catch (e) { vaultState = 'off'; }
+  updateVaultStatus();
+}
+
+// ---- 設定畫面 ----
+function vaultView(name) {
+  ['vaultViewSetup', 'vaultViewUnlock', 'vaultViewOn', 'vaultViewReset'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== name);
+  });
+  document.querySelectorAll('#vaultModal input[type=password]').forEach(i => { i.value = ''; });
+  document.getElementById('vaultMsg').textContent = '';
+}
+
+async function openVaultModal() {
+  if (!vaultSupported()) {
+    showToast(L('這個瀏覽器不支援加密同步，請更新 LINE 或手機系統', 'This browser doesn’t support encrypted sync. Please update LINE or your phone.'));
+    return;
+  }
+  if (!canUseCloudJournal()) { showToast(L('請先登入後再開啟同步', 'Please log in first')); return; }
+  document.getElementById('vaultModal').classList.remove('hidden');
+  const kc = await vaultLoadKey();
+  if (kc) {
+    let last = null; try { last = localStorage.getItem(VAULT_LAST_SYNC_KEY); } catch (e) {}
+    document.getElementById('vaultLastSync').textContent = last
+      ? L(`上次同步：${getLocalDateStr(new Date(last))} ${new Date(last).toTimeString().slice(0, 5)}`, `Last sync: ${getLocalDateStr(new Date(last))} ${new Date(last).toTimeString().slice(0, 5)}`)
+      : '';
+    vaultView('vaultViewOn');
+    return;
+  }
+  vaultView('vaultViewSetup');
+  document.getElementById('vaultMsg').textContent = L('檢查中…', 'Checking…');
+  try {
+    const row = await vaultFetchRow();
+    vaultView(row ? 'vaultViewUnlock' : 'vaultViewSetup');
+  } catch (e) {
+    document.getElementById('vaultMsg').textContent = L('連不上雲端，請檢查網路後再試', 'Couldn’t reach the cloud. Check your connection.');
+  }
+}
+
+function closeVaultModal() {
+  document.getElementById('vaultModal').classList.add('hidden');
+}
+
+function vaultBusy(on, text) {
+  document.querySelectorAll('#vaultModal button').forEach(b => { b.disabled = on; });
+  document.getElementById('vaultMsg').textContent = text || '';
+}
+
+function readNewPassword(id1, id2) {
+  const pw = document.getElementById(id1).value;
+  const pw2 = document.getElementById(id2).value;
+  if (pw.length < 6) { document.getElementById('vaultMsg').textContent = L('密碼至少 6 個字', 'The password needs at least 6 characters'); return null; }
+  if (pw !== pw2) { document.getElementById('vaultMsg').textContent = L('兩次輸入的密碼不一樣', 'The two passwords don’t match'); return null; }
+  return pw;
+}
+
+// 第一次開啟：設定密碼，把這台裝置的日誌加密上傳
+async function vaultSetup() {
+  const pw = readNewPassword('vaultNewPw', 'vaultNewPw2');
+  if (!pw) return;
+  vaultBusy(true, L('加密中…', 'Encrypting…'));
+  try {
+    const row = await vaultFetchRow();
+    if (row) { vaultBusy(false); vaultView('vaultViewUnlock'); document.getElementById('vaultMsg').textContent = L('這個帳號已經在別的裝置開啟過，請輸入當時設的密碼', 'Sync was already turned on from another device. Enter that password.'); return; }
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await vaultDeriveKey(pw, salt);
+    const enc = await vaultEncrypt(key, journalSnapshot());
+    const res = await vaultPut(salt, enc, 0, false);
+    if (res.status !== 'ok') throw new Error(res.status);
+    await vaultSaveKey(key, salt);
+    vaultMarkSynced();
+    vaultBusy(false);
+    closeVaultModal();
+    showToast(L('🔐 加密同步已開啟！在其他裝置輸入同一組密碼就能看到日誌', '🔐 Encrypted sync is on! Enter the same password on your other devices to see your journal.'));
+  } catch (e) {
+    console.warn(e);
+    vaultBusy(false, L('開啟失敗，請檢查網路後再試', 'Couldn’t turn it on. Check your connection and try again.'));
+  }
+}
+
+// 其他裝置：輸入密碼解開雲端日誌，和這台合併
+async function vaultUnlock() {
+  const pw = document.getElementById('vaultPw').value;
+  if (!pw) return;
+  vaultBusy(true, L('解鎖中…', 'Unlocking…'));
+  try {
+    const row = await vaultFetchRow();
+    if (!row) { vaultBusy(false); vaultView('vaultViewSetup'); return; }
+    const key = await vaultDeriveKey(pw, row.salt, row.kdf_iter);
+    try { await vaultDecrypt(key, row.iv, row.ciphertext); }
+    catch (e) { vaultBusy(false, L('密碼不對，請再試一次', 'Wrong password. Please try again.')); return; }
+    await vaultSaveKey(key, row.salt);
+    const ok = await syncJournalVault();
+    vaultBusy(false);
+    if (!ok) { document.getElementById('vaultMsg').textContent = L('同步失敗，請稍後再試', 'Sync failed. Please try again later.'); return; }
+    closeVaultModal();
+    loadJournalMonth();
+    showToast(L('🔐 已解鎖，日誌已和其他裝置同步', '🔐 Unlocked. Your journal is now synced with your other devices.'));
+  } catch (e) {
+    console.warn(e);
+    vaultBusy(false, L('連不上雲端，請檢查網路後再試', 'Couldn’t reach the cloud. Check your connection.'));
+  }
+}
+
+async function vaultSyncNow() {
+  vaultBusy(true, L('同步中…', 'Syncing…'));
+  const ok = await syncJournalVault();
+  vaultBusy(false, ok ? L('✅ 同步完成', '✅ Synced') : L('同步失敗，請稍後再試', 'Sync failed. Please try again later.'));
+  if (ok) loadJournalMonth();
+}
+
+// 這台裝置不再同步（手機上的日誌留著，雲端那份也留著）
+async function vaultTurnOffHere() {
+  const ok = await appConfirm(L('停用這台裝置的同步', 'Stop syncing on this device'),
+    L('這台裝置會忘記日誌密碼，之後的紀錄只存在這裡。已經同步的日誌不會刪除，其他裝置照常同步。', 'This device will forget the journal password and new entries will stay here only. Nothing is deleted, and your other devices keep syncing.'),
+    L('停用', 'Stop syncing'));
+  if (!ok) return;
+  await vaultForgetKey();
+  vaultState = 'locked';
+  updateVaultStatus();
+  closeVaultModal();
+}
+
+// 忘記密碼：用新密碼和這台裝置的日誌覆蓋雲端
+async function vaultReset() {
+  const pw = readNewPassword('vaultResetPw', 'vaultResetPw2');
+  if (!pw) return;
+  const ok = await appConfirm(L('重設日誌密碼', 'Reset journal password'),
+    L('雲端的加密日誌會換成「這台裝置上的日誌」，只在其他裝置上的紀錄要到那台裝置輸入新密碼後才會合併回來。確定重設嗎？', 'The encrypted journal in the cloud will be replaced with the journal on this device. Entries that exist only on other devices will merge back after you enter the new password there. Reset now?'),
+    L('重設', 'Reset'));
+  if (!ok) return;
+  vaultBusy(true, L('重新加密中…', 'Re-encrypting…'));
+  try {
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await vaultDeriveKey(pw, salt);
+    const enc = await vaultEncrypt(key, journalSnapshot());
+    const res = await vaultPut(salt, enc, 0, true);
+    if (res.status !== 'ok') throw new Error(res.status);
+    await vaultSaveKey(key, salt);
+    vaultMarkSynced();
+    vaultBusy(false);
+    closeVaultModal();
+    showToast(L('🔐 已重設日誌密碼', '🔐 Journal password reset'));
+  } catch (e) {
+    console.warn(e);
+    vaultBusy(false, L('重設失敗，請檢查網路後再試', 'Reset failed. Check your connection and try again.'));
+  }
 }
 
 // =========================================================================

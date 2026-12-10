@@ -550,6 +550,7 @@
           <span id="calAvgMood"></span>
         </div>
         <div class="journal-backup-row">
+          <button class="secondary-btn" id="vaultBtn" onclick="openVaultModal()">☁️ 開啟加密同步</button>
           <button class="secondary-btn" onclick="openJournalBackup()">💾 備份／還原日誌</button>
           <span id="journalBackupHint" class="journal-backup-hint"></span>
         </div>
@@ -629,6 +630,46 @@
         <button class="secondary-btn" id="confirmCancelBtn" style="flex:1; padding:11px;">取消</button>
         <button class="secondary-btn danger" id="confirmOkBtn" style="flex:1; padding:11px; font-weight:700;">刪除</button>
       </div>
+    </div>
+  </div>
+
+  <!-- v3.11.0 日誌加密同步 -->
+  <div id="vaultModal" class="auth-gate hidden" onclick="if (event.target === this) closeVaultModal()">
+    <div class="auth-card journal-backup-card">
+      <div class="auth-title" style="font-size:1.1rem;">🔐 日誌加密同步</div>
+
+      <div id="vaultViewSetup">
+        <div class="auth-desc">設定一組「日誌密碼」，日誌會先在你的裝置上加密再存到雲端，<strong>版主也看不到內容</strong>。在電腦或新手機輸入同一組密碼，就能看到同一份日誌。</div>
+        <div class="vault-warn">⚠️ 請記好這組密碼：忘記了沒有人能幫你找回（連版主也不行），只能重設。</div>
+        <input type="password" id="vaultNewPw" placeholder="日誌密碼（至少 6 個字）" autocomplete="new-password" />
+        <input type="password" id="vaultNewPw2" placeholder="再輸入一次" autocomplete="new-password" />
+        <button class="primary-btn" onclick="vaultSetup()">開啟加密同步</button>
+      </div>
+
+      <div id="vaultViewUnlock" class="hidden">
+        <div class="auth-desc">這個 LINE 帳號已經在其他裝置開啟加密同步。輸入當時設定的日誌密碼，這台裝置的日誌就會和其他裝置合併。</div>
+        <input type="password" id="vaultPw" placeholder="日誌密碼" autocomplete="current-password" />
+        <button class="primary-btn" onclick="vaultUnlock()">解鎖並同步</button>
+        <button class="link-btn" onclick="vaultView('vaultViewReset')">忘記密碼？</button>
+      </div>
+
+      <div id="vaultViewOn" class="hidden">
+        <div class="auth-desc">✅ 這台裝置已開啟加密同步。儲存或刪除紀錄後會自動同步，打開日誌頁時也會更新。</div>
+        <div class="auth-desc" id="vaultLastSync" style="color:var(--gold);"></div>
+        <button class="primary-btn" onclick="vaultSyncNow()">🔄 立即同步</button>
+        <button class="secondary-btn vault-sub-btn" onclick="vaultView('vaultViewReset')">🔑 重設日誌密碼</button>
+        <button class="secondary-btn vault-sub-btn" onclick="vaultTurnOffHere()">停用這台裝置的同步</button>
+      </div>
+
+      <div id="vaultViewReset" class="hidden">
+        <div class="auth-desc">設定新的日誌密碼。雲端的日誌會換成<strong>這台裝置上的日誌</strong>；其他裝置要輸入新密碼後，它們的紀錄才會再合併回來。</div>
+        <input type="password" id="vaultResetPw" placeholder="新的日誌密碼（至少 6 個字）" autocomplete="new-password" />
+        <input type="password" id="vaultResetPw2" placeholder="再輸入一次" autocomplete="new-password" />
+        <button class="primary-btn" onclick="vaultReset()">重設密碼</button>
+      </div>
+
+      <div id="vaultMsg" class="vault-msg"></div>
+      <button class="secondary-btn" style="width:100%; margin-top:12px; padding:11px;" onclick="closeVaultModal()">關閉</button>
     </div>
   </div>
 
