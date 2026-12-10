@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.10.0 主程式（app.js）
+// 星語占卜 v3.11.0 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -2924,7 +2924,8 @@ const ANGEL_TOPIC_LABEL_EN = { work: '💼 Work', love: '💞 Love', health: '�
 let ANGEL_TOPIC_LABEL = LANG === 'en' ? ANGEL_TOPIC_LABEL_EN : ANGEL_TOPIC_LABEL_ZH;
 
 function currentAngelTopic() {
-  return (lastTarotResult && lastTarotResult.angelTopic) || 'all';
+  const r = lightboxResult || lastTarotResult;
+  return (r && r.angelTopic) || 'all';
 }
 
 // 傳到 LINE 時：選了面向就附上該面向的解讀
@@ -3684,6 +3685,8 @@ function cardSignalsHtml(card, isReversed, allowReversed) {
 }
 
 let lightboxIdx = null;
+// v3.11.0：放大檢視可以顯示「目前抽的牌」或「日誌裡的舊紀錄」
+let lightboxResult = null;
 
 // 解牌順序（直覺塔羅會依講義順序設定 readOrder；其他牌組照抽牌順序）
 function tarotReadOrder(r) {
@@ -3745,8 +3748,8 @@ function renderTarotSummaryList() {
 
 function updateLightboxNav() {
   const nav = document.getElementById('lightboxNav');
-  if (!nav || !lastTarotResult) return;
-  const order = tarotReadOrder(lastTarotResult);
+  if (!nav || !lightboxResult) return;
+  const order = tarotReadOrder(lightboxResult);
   const pos = order.indexOf(lightboxIdx);
   nav.classList.toggle('hidden', order.length < 2 || pos < 0);
   document.getElementById('lbCounter').textContent = `${pos + 1} / ${order.length}`;
@@ -3755,21 +3758,23 @@ function updateLightboxNav() {
 }
 
 function stepCardLightbox(delta) {
-  if (!lastTarotResult || lightboxIdx === null) return;
-  const order = tarotReadOrder(lastTarotResult);
+  if (!lightboxResult || lightboxIdx === null) return;
+  const order = tarotReadOrder(lightboxResult);
   const pos = order.indexOf(lightboxIdx) + delta;
   if (pos < 0 || pos >= order.length) return;
-  openCardLightbox(order[pos]);
+  openCardLightbox(order[pos], lightboxResult);
 }
 
-function openCardLightbox(idx) {
-  if (!lastTarotResult || !lastTarotResult.drawn[idx]) return;
+function openCardLightbox(idx, result) {
+  const R = result || lastTarotResult;
+  if (!R || !R.drawn[idx]) return;
+  lightboxResult = R;
   lightboxIdx = idx;
-  const item = lastTarotResult.drawn[idx];
+  const item = R.drawn[idx];
   const c = item.card;
-  const cfg = getCurrentDeckConfig();
+  const cfg = DECK_CONFIGS.find(d => d.id === R.deckId) || getCurrentDeckConfig();
 
-  document.getElementById('lightboxPosTitle').textContent = `【${item.position}】${lastTarotResult.deckLabel}`;
+  document.getElementById('lightboxPosTitle').textContent = `【${item.position}】${R.deckLabel}`;
 
   const iconVal = (c.icon || '').trim();
   const isImagePath = /\.(png|jpe?g|webp|gif|svg)$/i.test(iconVal) || iconVal.startsWith('images/') || iconVal.startsWith('osho/') || iconVal.startsWith('waite/') || iconVal.startsWith('http');
@@ -3783,22 +3788,22 @@ function openCardLightbox(idx) {
     `
     : `<div class="tarot-art" style="font-size:4rem; ${item.isReversed ? 'transform:rotate(180deg);' : ''}">${iconVal || safeFallback}</div>`;
 
-  const orientTag = lastTarotResult.allowReversed
+  const orientTag = R.allowReversed
     ? `（${item.isReversed ? L('逆位', 'Reversed') : L('正位', 'Upright')}${c.is_major ? L('・✦ 主牌', '・✦ Major') : ''}）`
     : (c.is_major ? L('（✦ 主牌）', '（✦ Major）') : (c.category ? `（${c.category}）` : ''));
 
   document.getElementById('lightboxCardName').textContent = `${c.name}${orientTag}`;
   document.getElementById('lightboxCardSub').textContent = c.name_en || '';
 
-  const mainText = (lastTarotResult.allowReversed && item.isReversed)
+  const mainText = (R.allowReversed && item.isReversed)
     ? (c.reversed_meaning || c.core_meaning || '')
     : (c.core_meaning || '');
 
-  const signalHtml = lastTarotResult.deckId === 'waite' ? cardSignalsHtml(c, item.isReversed, lastTarotResult.allowReversed) : '';
-  if (lastTarotResult.deckId === 'intuitive' && typeof intuitiveLightboxBody === 'function') {
+  const signalHtml = R.deckId === 'waite' ? cardSignalsHtml(c, item.isReversed, R.allowReversed) : '';
+  if (R.deckId === 'intuitive' && typeof intuitiveLightboxBody === 'function') {
     document.getElementById('lightboxBody').innerHTML = intuitiveLightboxBody(c);
   } else {
-    document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${signalHtml}${renderCardDetailsHtml(lastTarotResult.deckId, c)}`;
+    document.getElementById('lightboxBody').innerHTML = `<p>${mainText}</p>${signalHtml}${renderCardDetailsHtml(R.deckId, c)}`;
   }
   document.getElementById('cardLightboxModal').classList.remove('hidden');
   const lbBox = document.querySelector('#cardLightboxModal .card-lightbox-box');
@@ -3808,6 +3813,7 @@ function openCardLightbox(idx) {
 
 function closeCardLightbox() {
   document.getElementById('cardLightboxModal').classList.add('hidden');
+  lightboxResult = null;
 }
 
 document.addEventListener('keydown', (e) => {
@@ -4415,7 +4421,7 @@ function renderWikiCards() {
 }
 
 // =========================================================================
-// 【模組六：每日占卜與心情月曆（分數與占卜雲端同步｜隨筆僅存手機本機）】
+// 【模組六：每日占卜與心情月曆（v3.11.0 起全部只存在手機本機，可匯出／匯入備份）】
 // =========================================================================
 const LOCAL_MOODS_KEY = 'star_divination_moods_v1';
 const LOCAL_LOGS_KEY = 'star_divination_logs_v1';
@@ -4439,8 +4445,29 @@ function getJournalUserId() {
   return (lineProfile && lineProfile.userId) ? lineProfile.userId : 'guest_local';
 }
 
+// v3.11.0 起只用來「搬移以前存在雲端的舊日誌」，不會再寫入新資料
 function canUseCloudJournal() {
   return Boolean(supabaseClient && lineProfile && lineProfile.userId);
+}
+
+// v3.11.0：日誌（占卜紀錄、心情分數、隨筆）全部只存在這支手機，不再上傳到版主的資料庫
+function readLocalLogs() {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function readLocalMoods() {
+  try { const v = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+}
+// 寫入失敗（手機空間不足）時回傳 false
+function writeLocalJournal(logs, moods) {
+  try {
+    if (logs) localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(logs));
+    if (moods) localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(moods));
+    return true;
+  } catch (e) {
+    console.warn('日誌寫入手機失敗:', e);
+    showToast(L('手機的儲存空間不足，請先匯出備份並刪除一些舊紀錄', 'Not enough storage on this device. Export a backup and delete some old entries first.'));
+    return false;
+  }
 }
 
 async function saveDivinationLog(type) {
@@ -4448,13 +4475,13 @@ async function saveDivinationLog(type) {
   let record = null;
 
   if (type === 'dice' && lastDiceResult) {
+    const d = lastDiceResult;
     record = {
-      line_user_id: getJournalUserId(),
       log_date: todayStr,
       type: 'dice',
-      question: lastDiceResult.question || '',
-      summary: `${lastDiceResult.planet.symbol}${lastDiceResult.planet.name} ＋ ${lastDiceResult.sign.symbol}${lastDiceResult.sign.name} ＋ ${lastDiceResult.house.name}`,
-      result_data: lastDiceResult
+      question: d.question || '',
+      summary: `${d.planet.symbol}${d.planet.name} ＋ ${d.sign.symbol}${d.sign.name} ＋ ${d.house.name}`,
+      result_data: { planet: d.planet.key, sign: d.sign.key, house: d.house.num }
     };
   } else if (type === 'tarot' && lastTarotResult) {
     const cardsText = lastTarotResult.drawn.map(d => {
@@ -4465,12 +4492,26 @@ async function saveDivinationLog(type) {
     }).join('｜');
     const ratioSuffix = lastTarotResult.majorRatioText ? `｜${lastTarotResult.majorRatioText}` : '';
     record = {
-      line_user_id: getJournalUserId(),
       log_date: todayStr,
       type: 'tarot',
       question: lastTarotResult.question || '',
       summary: `【${lastTarotResult.deckLabel}】${cardsText}${ratioSuffix}`,
-      result_data: lastTarotResult
+      // 只留精簡資料（牌名、位置、正逆位），手機空間才不會被塞滿
+      result_data: {
+        deck: lastTarotResult.deckId,
+        spread: lastTarotResult.spreadId,
+        allowReversed: Boolean(lastTarotResult.allowReversed),
+        angelTopic: lastTarotResult.angelTopic || 'all',
+        readOrder: Array.isArray(lastTarotResult.readOrder) ? lastTarotResult.readOrder : undefined,
+        cards: lastTarotResult.drawn.map(d => ({
+          id: d.card.card_id,
+          position: d.position,
+          name: d.card.name,
+          reversed: Boolean(d.isReversed),
+          major: Boolean(d.card.is_major),
+          img: d.card.icon || ''
+        }))
+      }
     };
   } else if (type === 'numerology' && lastNumResult) {
     const r = lastNumResult;
@@ -4479,7 +4520,6 @@ async function saveDivinationLog(type) {
     if (r.name) parts.push(`${L('個性', 'Personality')} ${r.name.personalityLabel}`, `${L('靈魂', 'Soul')} ${r.name.soulLabel}`, `${L('表現', 'Expression')} ${r.name.expressionLabel}`, `${L('成熟', 'Maturity')} ${r.name.maturity}`);
     parts.push(`${L('制約', 'Conditioning')} ${r.conditioning}`, `${L('個人年', 'Personal Year')} ${py.py}`, `Key ${py.key}`);
     record = {
-      line_user_id: getJournalUserId(),
       log_date: todayStr,
       type: 'numerology',
       question: r.name ? r.name.raw.toUpperCase() : '',
@@ -4489,31 +4529,16 @@ async function saveDivinationLog(type) {
   }
 
   if (!record) {
-    showToast('請先完成占卜再儲存');
+    showToast(L('請先完成占卜再儲存', 'Do a reading first, then save it'));
     return;
   }
 
-  let savedItem = { ...record, id: 'local-' + Date.now(), created_at: new Date().toISOString() };
-
-  if (canUseCloudJournal()) {
-    try {
-      const { data, error } = await supabaseClient
-        .from('divination_logs')
-        .insert([record])
-        .select()
-        .single();
-      if (error) throw error;
-      if (data) savedItem = data;
-    } catch (err) {
-      console.warn('雲端寫入占卜日誌失敗，改存本機:', err);
-    }
-  }
-
-  const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+  const savedItem = { ...record, id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), created_at: new Date().toISOString() };
+  const localLogs = readLocalLogs();
   localLogs.unshift(savedItem);
-  localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+  if (!writeLocalJournal(localLogs, null)) return;
 
-  showToast('已儲存至今日占卜日誌 📅');
+  showToast(L('已儲存至今日占卜日誌 📅（只存在這支手機）', 'Saved to today’s journal 📅 (on this device only)'));
 }
 
 function changeJournalMonth(delta) {
@@ -4528,6 +4553,41 @@ function changeJournalMonth(delta) {
   loadJournalMonth();
 }
 
+// v3.11.0：以前存在雲端的日誌，第一次打開時自動搬到這支手機（每個 LINE 帳號只搬一次）
+// 版主會在 2027-01 左右清空雲端的日誌資料表，之後這段可以拿掉。
+const JOURNAL_MIGRATED_PREFIX = 'star_journal_cloud_migrated_';
+let journalMigrationPromise = null;
+function migrateCloudJournalOnce() {
+  if (journalMigrationPromise) return journalMigrationPromise;
+  journalMigrationPromise = (async () => {
+    if (!canUseCloudJournal()) return;
+    const uid = getJournalUserId();
+    let flag = null;
+    try { flag = localStorage.getItem(JOURNAL_MIGRATED_PREFIX + uid); } catch (e) {}
+    if (flag) return;
+    try {
+      const [lRes, mRes] = await Promise.all([
+        supabaseClient.from('divination_logs').select('id, log_date, type, question, summary, created_at').eq('line_user_id', uid),
+        supabaseClient.from('daily_moods').select('log_date, mood_score').eq('line_user_id', uid)
+      ]);
+      if (lRes.error) throw lRes.error;
+      if (mRes.error) throw mRes.error;
+      const moods = {};
+      (mRes.data || []).forEach(m => { moods[m.log_date] = { log_date: m.log_date, mood_score: m.mood_score, note: '' }; });
+      const res = mergeJournalData(lRes.data || [], moods);
+      if (!res) return;  // 寫入失敗，下次再試
+      try { localStorage.setItem(JOURNAL_MIGRATED_PREFIX + uid, new Date().toISOString()); } catch (e) {}
+      if (res.logs || res.moods) {
+        showToast(L(`已把雲端的 ${res.logs} 筆占卜紀錄、${res.moods} 天心情搬到這支手機`, `Moved ${res.logs} readings and ${res.moods} mood days from the cloud to this device`));
+      }
+    } catch (err) {
+      console.warn('搬移雲端日誌失敗，下次再試:', err);
+      journalMigrationPromise = null;
+    }
+  })();
+  return journalMigrationPromise;
+}
+
 async function loadJournalMonth() {
   const startStr = `${journalYear}-${String(journalMonth + 1).padStart(2, '0')}-01`;
   const lastDay = new Date(journalYear, journalMonth + 1, 0).getDate();
@@ -4536,62 +4596,20 @@ async function loadJournalMonth() {
   document.getElementById('calMonthTitle').textContent = L(`${journalYear} 年 ${journalMonth + 1} 月`, `${['January','February','March','April','May','June','July','August','September','October','November','December'][journalMonth]} ${journalYear}`);
   const syncEl = document.getElementById('calSyncStatus');
 
-  const allLocalMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
-  let moods = [];
-  let logs = [];
+  await migrateCloudJournalOnce();
 
-  if (canUseCloudJournal()) {
-    try {
-      const [mRes, lRes] = await Promise.all([
-        supabaseClient
-          .from('daily_moods')
-          .select('log_date, mood_score')
-          .eq('line_user_id', getJournalUserId())
-          .gte('log_date', startStr)
-          .lte('log_date', endStr),
-        supabaseClient
-          .from('divination_logs')
-          .select('*')
-          .eq('line_user_id', getJournalUserId())
-          .gte('log_date', startStr)
-          .lte('log_date', endStr)
-          .order('created_at', { ascending: false })
-      ]);
-      if (!mRes.error && mRes.data) moods = mRes.data;
-      if (!lRes.error && lRes.data) logs = lRes.data;
-      // 雲端寫入失敗時暫存在本機的紀錄，也一起顯示
-      const pendingLocal = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]')
-        .filter(l => String(l.id).startsWith('local-') && l.log_date >= startStr && l.log_date <= endStr);
-      logs = logs.concat(pendingLocal);
-      syncEl.textContent = '☁️ 占卜與分數雲端同步｜🔒 隨筆僅存本機';
-    } catch (err) {
-      console.warn('載入雲端日誌失敗:', err);
-      syncEl.textContent = '📱 本機暫存模式';
-    }
-  } else {
-    moods = Object.values(allLocalMoods).filter(m => m.log_date >= startStr && m.log_date <= endStr);
-    const allLocalLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
-    logs = allLocalLogs.filter(l => l.log_date >= startStr && l.log_date <= endStr);
-    syncEl.textContent = '📱 本機模式（隨筆僅存本機 🔒）';
-  }
+  const allLocalMoods = readLocalMoods();
+  const allLocalLogs = readLocalLogs();
+  syncEl.textContent = L('📱 日誌只存在這支手機（🔒 版主看不到）', '📱 Journal stays on this device (🔒 private)');
+  updateBackupHint();
 
   monthMoodsMap = {};
-  moods.forEach(m => {
-    const localEntry = allLocalMoods[m.log_date];
-    monthMoodsMap[m.log_date] = {
-      log_date: m.log_date,
-      mood_score: m.mood_score,
-      note: localEntry ? (localEntry.note || '') : ''
-    };
-  });
-  Object.values(allLocalMoods).forEach(lm => {
-    if (lm.log_date >= startStr && lm.log_date <= endStr && !monthMoodsMap[lm.log_date]) {
-      monthMoodsMap[lm.log_date] = lm;
-    }
+  Object.values(allLocalMoods).forEach(m => {
+    if (m && m.log_date >= startStr && m.log_date <= endStr) monthMoodsMap[m.log_date] = m;
   });
 
   monthLogsMap = {};
-  logs.forEach(l => {
+  allLocalLogs.filter(l => l && l.log_date >= startStr && l.log_date <= endStr).forEach(l => {
     if (!monthLogsMap[l.log_date]) monthLogsMap[l.log_date] = [];
     monthLogsMap[l.log_date].push(l);
   });
@@ -4610,7 +4628,7 @@ function renderJournalCalendar() {
   const avgEl = document.getElementById('calAvgMood');
   avgEl.textContent = moodScores.length > 0
     ? L(`本月平均心情：${(moodScores.reduce((a, b) => a + b, 0) / moodScores.length).toFixed(1)} 分`, `Average mood this month: ${(moodScores.reduce((a, b) => a + b, 0) / moodScores.length).toFixed(1)}`)
-    : '本月尚無心情評分';
+    : L('本月尚無心情評分', 'No mood ratings this month');
 
   let html = '';
   for (let i = 0; i < firstWeekday; i++) {
@@ -4660,20 +4678,120 @@ function selectJournalDate(dateStr) {
 
   const logs = monthLogsMap[dateStr] || [];
   const listEl = document.getElementById('dayDivinationList');
-  if (logs.length === 0) {
-    listEl.innerHTML = `<div style="color:var(--text-muted); padding:6px 0;">這天還沒有儲存占卜紀錄。</div>`;
-  } else {
-    listEl.innerHTML = logs.map(l => `
-      <div class="log-item-card">
-        <div class="log-item-head">
-          <strong style="color:var(--gold);">${l.type === 'dice' ? L('🎲 占星骰子', '🎲 Astro Dice') : (l.type === 'numerology' ? L('🔢 生命靈數', '🔢 Numerology') : L('🃏 牌卡占卜', '🃏 Tarot'))}</strong>
-          <button class="log-del-btn" onclick="deleteDivinationLog('${l.id}')">${L('刪除', 'Delete')}</button>
-        </div>
-        ${l.question ? `<div style="color:var(--text-muted); margin-bottom:3px;">${L('問題：', 'Question: ')}${esc(l.question)}</div>` : ''}
-        <div>${esc(l.summary)}</div>
-      </div>
-    `).join('');
+  listEl.innerHTML = logs.length === 0
+    ? `<div class="jl-empty">${L('這天還沒有儲存占卜紀錄。', 'No readings saved for this day.')}</div>`
+    : logs.map(journalLogCardHtml).join('');
+}
+
+// =========================================================================
+// 【v3.11.0 日誌卡片：牌組＋結果，牌卡有縮圖，點了可以放大看完整解讀】
+// =========================================================================
+const JOURNAL_IMG_RE = /^(angel|osho|waite|intuitive)\/[\w-]+\.(jpe?g|png|webp)$/i;
+
+function journalTimeText(l) {
+  const d = new Date(l.created_at);
+  return isNaN(d) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function journalDeckInfo(l) {
+  const rd = l.result_data || {};
+  const cfg = rd.deck ? DECK_CONFIGS.find(d => d.id === rd.deck) : null;
+  if (cfg) return { label: cfg.label, symbol: cfg.defaultSymbol || '🃏', id: cfg.id };
+  // 舊紀錄沒有牌組代號：從摘要開頭的【…】取
+  const m = /^【([^】]+)】/.exec(l.summary || '');
+  return { label: m ? m[1] : L('🃏 牌卡占卜', '🃏 Tarot'), symbol: '🃏', id: '' };
+}
+
+function journalHeadHtml(l, title, cls) {
+  const t = journalTimeText(l);
+  return `
+    <div class="jl-head">
+      <span class="jl-badge ${cls}">${esc(title)}</span>
+      ${t ? `<span class="jl-time">${t}</span>` : ''}
+      <button class="log-del-btn" onclick="event.stopPropagation(); deleteDivinationLog('${l.id}')">${L('刪除', 'Delete')}</button>
+    </div>
+    ${l.question ? `<div class="jl-question">❓ ${esc(l.question)}</div>` : ''}`;
+}
+
+function journalLogCardHtml(l) {
+  const rd = l.result_data || {};
+
+  if (l.type === 'tarot') {
+    const deck = journalDeckInfo(l);
+    const cards = Array.isArray(rd.cards) ? rd.cards : [];
+    const canOpen = cards.length && cards.every(c => c && c.id !== undefined && c.id !== null);
+    const body = cards.length
+      ? `<div class="jl-thumbs">${cards.map((c, i) => {
+          const img = JOURNAL_IMG_RE.test(String(c.img || '')) ? c.img : '';
+          const tag = rd.allowReversed ? (c.reversed ? L('逆', 'R') : L('正', 'U')) : (c.major ? '✦' : '');
+          const inner = img
+            ? `<img src="${img}" alt="${esc(c.name)}" loading="lazy" class="${c.reversed ? 'reversed' : ''}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'jl-thumb-sym',textContent:'${deck.symbol}'}))" />`
+            : `<span class="jl-thumb-sym">${deck.symbol}</span>`;
+          return `
+            <button type="button" class="jl-thumb" ${canOpen ? `onclick="openJournalCard('${l.id}', ${i})"` : 'disabled'}>
+              <span class="jl-thumb-img">${inner}${tag ? `<span class="jl-thumb-tag${c.reversed ? ' warn' : ''}">${esc(tag)}</span>` : ''}</span>
+              <span class="jl-thumb-pos">${esc(String(c.position || '').replace(/^\d+(?:-\d+)?\s*/, ''))}</span>
+              <span class="jl-thumb-name">${esc(c.name)}</span>
+            </button>`;
+        }).join('')}</div>
+        ${canOpen ? `<div class="jl-hint">${L('👆 點牌卡可以放大看完整解讀', '👆 Tap a card to see the full reading')}</div>` : ''}`
+      : `<div class="jl-summary">${esc(String(l.summary || '').replace(/^【[^】]+】/, '').split('｜').join(' ・ '))}</div>`;
+    return `<div class="jl-card jl-tarot">${journalHeadHtml(l, deck.label, 'tarot')}${body}</div>`;
   }
+
+  if (l.type === 'dice') {
+    const p = rd.planet ? DICE_PLANETS.find(x => x.key === rd.planet) : null;
+    const sg = rd.sign ? ZODIAC_SIGNS.find(x => x.key === rd.sign) : null;
+    const h = rd.house ? DICE_HOUSES.find(x => x.num === rd.house) : null;
+    const body = (p && sg && h)
+      ? `<div class="jl-dice">
+          <div class="jl-die">${getIconHtml(p.key, p.symbol, 34)}<span>${esc(p.name)}</span></div>
+          <div class="jl-plus">＋</div>
+          <div class="jl-die">${getIconHtml(sg.key, sg.symbol, 34)}<span>${esc(sg.name)}</span></div>
+          <div class="jl-plus">＋</div>
+          <div class="jl-die"><span class="jl-house-num">${h.num}</span><span>${esc(h.name.replace(/（.*）| \(.*\)/, ''))}</span></div>
+        </div>
+        <details class="jl-more"><summary>${L('看解讀', 'Show reading')}</summary>
+          <p><strong>${esc(p.name)}</strong>${L('：', ': ')}${esc(p.desc)}</p>
+          <p><strong>${esc(sg.name)}</strong>${L(`：以「${sg.trait}」的方式呈現`, `: shows up through ${sg.trait}`)}</p>
+          <p><strong>${esc(h.name)}</strong>${L('：', ': ')}${esc(h.desc)}</p>
+        </details>`
+      : `<div class="jl-summary">${esc(l.summary)}</div>`;
+    return `<div class="jl-card jl-dice-card">${journalHeadHtml(l, L('🎲 占星骰子', '🎲 Astro Dice'), 'dice')}${body}</div>`;
+  }
+
+  // 生命靈數：把摘要拆成小標籤
+  const chips = String(l.summary || '').replace(/^【[^】]+】/, '').split('｜').filter(Boolean)
+    .map(t => `<span class="jl-chip">${esc(t)}</span>`).join('');
+  return `<div class="jl-card jl-num">${journalHeadHtml(l, L('🔢 生命靈數', '🔢 Numerology'), 'num')}<div class="jl-chips">${chips}</div></div>`;
+}
+
+// 點日誌裡的牌：把那次的牌重新組回來，用同一個放大檢視顯示
+async function openJournalCard(logId, idx) {
+  const l = readLocalLogs().find(x => String(x.id) === String(logId));
+  const rd = l && l.result_data;
+  if (!rd || !Array.isArray(rd.cards)) return;
+  const cfg = DECK_CONFIGS.find(d => d.id === rd.deck);
+  if (!cfg) return;
+  let deckCards = [];
+  try { deckCards = await fetchDeckCards(cfg.id); } catch (e) {}
+  const byId = new Map((deckCards || []).map(c => [String(c.card_id), c]));
+  const drawn = rd.cards.map(c => {
+    const card = byId.get(String(c.id));
+    return card ? { position: c.position, card: localizeTarotCard(cfg.id, card), isReversed: Boolean(c.reversed) } : null;
+  });
+  if (drawn.some(d => !d)) {
+    showToast(L('牌庫暫時讀不到，請檢查網路後再試', 'Couldn’t load the deck. Check your connection and try again.'));
+    return;
+  }
+  openCardLightbox(idx, {
+    deckId: cfg.id,
+    deckLabel: cfg.label,
+    allowReversed: Boolean(rd.allowReversed),
+    angelTopic: rd.angelTopic || 'all',
+    readOrder: Array.isArray(rd.readOrder) && rd.readOrder.length === drawn.length ? rd.readOrder : undefined,
+    drawn
+  });
 }
 
 function pickMoodScore(score) {
@@ -4685,65 +4803,218 @@ function pickMoodScore(score) {
 
 async function saveDailyMood() {
   const note = document.getElementById('journalNoteInput').value.trim();
+  const localRecord = { log_date: selectedDateStr, mood_score: selectedMoodScore, note };
 
-  const cloudRecord = {
-    line_user_id: getJournalUserId(),
-    log_date: selectedDateStr,
-    mood_score: selectedMoodScore,
-    note: ''
-  };
-
-  const localRecord = {
-    line_user_id: getJournalUserId(),
-    log_date: selectedDateStr,
-    mood_score: selectedMoodScore,
-    note
-  };
-
-  if (canUseCloudJournal()) {
-    try {
-      const { error } = await supabaseClient
-        .from('daily_moods')
-        .upsert(cloudRecord, { onConflict: 'line_user_id,log_date' });
-      if (error) throw error;
-    } catch (err) {
-      console.warn('雲端儲存心情分數失敗，改存本機:', err);
-    }
-  }
-
-  const localMoods = JSON.parse(localStorage.getItem(LOCAL_MOODS_KEY) || '{}');
+  const localMoods = readLocalMoods();
   localMoods[selectedDateStr] = localRecord;
-  localStorage.setItem(LOCAL_MOODS_KEY, JSON.stringify(localMoods));
+  if (!writeLocalJournal(null, localMoods)) return;
 
   monthMoodsMap[selectedDateStr] = localRecord;
   renderJournalCalendar();
-  showToast(L(`已儲存 ${selectedDateStr} 紀錄（隨筆僅存本機 🔒）`, `Saved ${selectedDateStr} (notes stay on this device 🔒)`));
+  showToast(L(`已儲存 ${selectedDateStr} 紀錄（只存在這支手機 🔒）`, `Saved ${selectedDateStr} (on this device only 🔒)`));
 }
 
 async function deleteDivinationLog(id) {
-  const ok = await appConfirm('刪除占卜紀錄', '確定要刪除這筆占卜紀錄嗎？刪除後無法復原。', '確定刪除');
+  const ok = await appConfirm(L('刪除占卜紀錄', 'Delete reading'), L('確定要刪除這筆占卜紀錄嗎？刪除後無法復原。', 'Delete this reading? This can’t be undone.'), L('確定刪除', 'Delete'));
   if (!ok) return;
 
+  // 以前存在雲端的舊紀錄：順便把雲端那份也刪掉（失敗也沒關係，版主之後會整批清空）
   if (canUseCloudJournal() && !String(id).startsWith('local-')) {
-    try {
-      const { error } = await supabaseClient.from('divination_logs').delete().eq('id', id);
-      if (error) throw error;
-    } catch (err) {
-      console.warn('刪除雲端紀錄失敗:', err);
-      showToast('刪除失敗，請檢查網路後再試');
-      return;
-    }
+    supabaseClient.from('divination_logs').delete().eq('id', id).then(() => {}, () => {});
   }
 
-  const localLogs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]')
-    .filter(l => String(l.id) !== String(id));
-  localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(localLogs));
+  const localLogs = readLocalLogs().filter(l => String(l.id) !== String(id));
+  if (!writeLocalJournal(localLogs, null)) return;
 
   if (monthLogsMap[selectedDateStr]) {
     monthLogsMap[selectedDateStr] = monthLogsMap[selectedDateStr].filter(l => String(l.id) !== String(id));
   }
   selectJournalDate(selectedDateStr);
-  showToast('已刪除該筆占卜紀錄');
+  showToast(L('已刪除該筆占卜紀錄', 'Reading deleted'));
+}
+
+// =========================================================================
+// 【v3.11.0 日誌備份：匯出／匯入】
+// 日誌只存在手機，換手機或清除 LINE 資料前要先匯出。
+// 備份檔是 JSON：{ app, version, exported_at, logs: [...], moods: { 日期: {...} } }
+// =========================================================================
+const JOURNAL_BACKUP_APP = 'star-whispers-journal';
+const LAST_EXPORT_KEY = 'star_journal_last_export';
+
+function buildJournalBackup() {
+  return {
+    app: JOURNAL_BACKUP_APP,
+    version: 1,
+    exported_at: new Date().toISOString(),
+    logs: readLocalLogs(),
+    moods: readLocalMoods()
+  };
+}
+
+function journalBackupFileName() {
+  return `star-journal-backup-${getLocalDateStr(new Date())}.json`;
+}
+
+function markExported() {
+  try { localStorage.setItem(LAST_EXPORT_KEY, new Date().toISOString()); } catch (e) {}
+  updateBackupHint();
+}
+
+function updateBackupHint() {
+  const el = document.getElementById('journalBackupHint');
+  if (!el) return;
+  let last = null;
+  try { last = localStorage.getItem(LAST_EXPORT_KEY); } catch (e) {}
+  const count = readLocalLogs().length + Object.keys(readLocalMoods()).length;
+  if (!count) { el.textContent = ''; return; }
+  el.textContent = last
+    ? L(`上次備份：${getLocalDateStr(new Date(last))}`, `Last backup: ${getLocalDateStr(new Date(last))}`)
+    : L('⚠️ 還沒備份過，換手機前記得先匯出', '⚠️ No backup yet. Export before you change phones.');
+}
+
+function openJournalBackup() {
+  const box = document.getElementById('journalImportText');
+  if (box) box.value = '';
+  const logs = readLocalLogs().length;
+  const moods = Object.keys(readLocalMoods()).length;
+  document.getElementById('journalBackupStats').textContent =
+    L(`這支手機目前有 ${logs} 筆占卜紀錄、${moods} 天心情紀錄。`, `This device has ${logs} readings and ${moods} days of mood entries.`);
+  document.getElementById('journalBackupModal').classList.remove('hidden');
+}
+
+function closeJournalBackup() {
+  document.getElementById('journalBackupModal').classList.add('hidden');
+}
+
+// 匯出成檔案：手機支援就跳出分享選單（可選「儲存到雲端硬碟」），不支援就直接下載
+async function exportJournalFile() {
+  const text = JSON.stringify(buildJournalBackup());
+  const name = journalBackupFileName();
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      markExported();
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;  // 使用者自己取消
+    console.warn('分享檔案失敗，改用下載:', e);
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    markExported();
+    showToast(L('已下載備份檔；如果沒看到檔案，請改用「複製備份文字」', 'Backup downloaded. If you can’t find it, use “Copy backup text” instead.'));
+  } catch (e) {
+    showToast(L('這個瀏覽器不能存檔，請改用「複製備份文字」', 'This browser can’t save files. Use “Copy backup text” instead.'));
+  }
+}
+
+// LINE 內建瀏覽器有時不能存檔：改成複製文字，貼到記事本、Google 文件或傳給自己
+async function copyJournalText() {
+  const text = JSON.stringify(buildJournalBackup());
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  if (ok) {
+    markExported();
+    showToast(L('已複製！請貼到記事本、Google 文件或 LINE 的 Keep 保存', 'Copied! Paste it into Notes, Google Docs or LINE Keep to keep it safe.'));
+  } else {
+    showToast(L('複製失敗，請改用「存成檔案」', 'Copy failed. Use “Save as a file” instead.'));
+  }
+}
+
+function importJournalFromFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { showToast(L('檔案太大，不是日誌備份檔', 'That file is too large to be a journal backup')); return; }
+  const reader = new FileReader();
+  reader.onload = () => importJournalText(String(reader.result || ''));
+  reader.onerror = () => showToast(L('讀取檔案失敗', 'Couldn’t read the file'));
+  reader.readAsText(file);
+}
+
+function importJournalFromPaste() {
+  const text = document.getElementById('journalImportText').value.trim();
+  if (!text) { showToast(L('請先貼上備份文字', 'Paste the backup text first')); return; }
+  importJournalText(text);
+}
+
+function importJournalText(text) {
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) {}
+  if (!data || data.app !== JOURNAL_BACKUP_APP || !Array.isArray(data.logs)) {
+    showToast(L('這不是星語占卜的日誌備份，請確認檔案或文字是否完整', 'This isn’t a Star Whispers journal backup. Check that the file or text is complete.'));
+    return;
+  }
+  const res = mergeJournalData(data.logs, data.moods || {});
+  if (!res) return;
+  closeJournalBackup();
+  loadJournalMonth();
+  showToast(L(`匯入完成：新增 ${res.logs} 筆占卜紀錄、${res.moods} 天心情（重複的會自動略過）`, `Import done: added ${res.logs} readings and ${res.moods} mood days (duplicates skipped)`));
+}
+
+// 把外來的日誌（匯入或雲端搬移）合併進手機：已經有的不覆蓋，只補上沒有的
+const JOURNAL_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function cleanText(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+function mergeJournalData(incomingLogs, incomingMoods) {
+  const logs = readLocalLogs();
+  const moods = readLocalMoods();
+  const seenIds = new Set(logs.map(l => String(l.id)));
+  const seenKeys = new Set(logs.map(l => `${l.created_at}|${l.summary}`));
+  let addedLogs = 0, addedMoods = 0;
+
+  (Array.isArray(incomingLogs) ? incomingLogs : []).forEach(raw => {
+    if (!raw || typeof raw !== 'object') return;
+    const type = ['dice', 'tarot', 'numerology'].includes(raw.type) ? raw.type : null;
+    const logDate = JOURNAL_DATE_RE.test(String(raw.log_date || '')) ? raw.log_date : null;
+    if (!type || !logDate) return;
+    // id 只允許英數與 -_，避免奇怪的內容被放進按鈕裡
+    const id = /^[\w-]{1,80}$/.test(String(raw.id || '')) ? String(raw.id) : 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    const item = {
+      id,
+      log_date: logDate,
+      type,
+      question: cleanText(raw.question, 500),
+      summary: cleanText(raw.summary, 3000),
+      created_at: cleanText(raw.created_at, 40) || `${logDate}T12:00:00.000Z`
+    };
+    if (raw.result_data && typeof raw.result_data === 'object' && JSON.stringify(raw.result_data).length < 4000) item.result_data = raw.result_data;
+    const key = `${item.created_at}|${item.summary}`;
+    if (seenIds.has(item.id) || seenKeys.has(key)) return;
+    seenIds.add(item.id); seenKeys.add(key);
+    logs.push(item);
+    addedLogs++;
+  });
+
+  Object.values(incomingMoods && typeof incomingMoods === 'object' ? incomingMoods : {}).forEach(raw => {
+    if (!raw || !JOURNAL_DATE_RE.test(String(raw.log_date || ''))) return;
+    const score = Math.round(Number(raw.mood_score));
+    if (!(score >= 1 && score <= 5)) return;
+    const note = cleanText(raw.note, 5000);
+    const cur = moods[raw.log_date];
+    if (!cur) {
+      moods[raw.log_date] = { log_date: raw.log_date, mood_score: score, note };
+      addedMoods++;
+    } else if (!cur.note && note) {
+      cur.note = note;  // 手機上這天沒寫隨筆，就補上備份裡的
+    }
+  });
+
+  logs.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  if (!writeLocalJournal(logs, moods)) return null;
+  return { logs: addedLogs, moods: addedMoods };
 }
 
 // =========================================================================
@@ -6586,7 +6857,7 @@ window.addEventListener('langchange', () => {
     const cfg = DECK_CONFIGS.find(d => d.id === 'intuitive');
     const spread = cfg && cfg.spreads.find(sp => sp.id === tr.spreadId);
     const lb = document.getElementById('cardLightboxModal');
-    const lbOpen = lb && !lb.classList.contains('hidden') ? lightboxIdx : null;
+    const lbOpen = lb && !lb.classList.contains('hidden') && lightboxResult === tr ? lightboxIdx : null;
     if (cfg && spread) {
       drawIntuitiveCards(cfg, spread, tr.question, tr.intuDeckIds);
       if (lbOpen !== null && lbOpen !== undefined) openCardLightbox(lbOpen);
@@ -6596,7 +6867,7 @@ window.addEventListener('langchange', () => {
     const cfg = DECK_CONFIGS.find(d => d.id === tr.deckId);
     const spread = cfg && cfg.spreads.find(sp => sp.id === tr.spreadId);
     const lb = document.getElementById('cardLightboxModal');
-    const lbOpen = lb && !lb.classList.contains('hidden') && waiteSubMode !== 'ps' ? lightboxIdx : null;
+    const lbOpen = lb && !lb.classList.contains('hidden') && waiteSubMode !== 'ps' && lightboxResult === tr ? lightboxIdx : null;
     if (cfg && spread) {
       renderStandardTarotResult(cfg, spread, tr.rawDrawn, tr.question, tr.angelTopic || 'all');
       if (lbOpen !== null && lbOpen !== undefined) openCardLightbox(lbOpen);

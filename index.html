@@ -37,7 +37,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.10.0" />
+  <link rel="stylesheet" href="style.css?v=3.11.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -549,6 +549,10 @@
           <span id="calSyncStatus">⏳ 載入日誌中...</span>
           <span id="calAvgMood"></span>
         </div>
+        <div class="journal-backup-row">
+          <button class="secondary-btn" onclick="openJournalBackup()">💾 備份／還原日誌</button>
+          <span id="journalBackupHint" class="journal-backup-hint"></span>
+        </div>
 
         <div class="cal-weekdays">
           <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
@@ -571,12 +575,12 @@
           <button class="mood-btn" data-score="5" onclick="pickMoodScore(5)"><span class="emoji">🤩</span><span>5分</span></button>
         </div>
 
-        <label for="journalNoteInput">心情隨筆 / 覺察紀錄 <span style="color:var(--success); font-size:0.75rem;">（🔒 僅存手機本機，不上傳雲端）</span></label>
+        <label for="journalNoteInput">心情隨筆 / 覺察紀錄 <span style="color:var(--success); font-size:0.75rem;">（🔒 只存在這支手機）</span></label>
         <textarea id="journalNoteInput" class="journal-note" placeholder="寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）..."></textarea>
         <button class="primary-btn" onclick="saveDailyMood()">💾 儲存這天的心情紀錄</button>
 
-        <div class="section-title" style="margin:18px 0 8px;">🔮 當日占卜紀錄（骰子／牌卡）</div>
-        <div id="dayDivinationList" style="font-size:0.84rem; color:var(--text-muted);">尚無紀錄</div>
+        <div class="section-title" style="margin:18px 0 8px;">🔮 這天的占卜紀錄</div>
+        <div id="dayDivinationList"></div>
       </div>
     </section>
   </div>
@@ -628,8 +632,30 @@
     </div>
   </div>
 
+  <!-- v3.11.0 日誌備份／還原 -->
+  <div id="journalBackupModal" class="auth-gate hidden" onclick="if (event.target === this) closeJournalBackup()">
+    <div class="auth-card journal-backup-card">
+      <div class="auth-title" style="font-size:1.1rem;">💾 備份／還原日誌</div>
+      <div class="auth-desc">日誌只存在這支手機，版主也看不到。換手機、刪除 LINE 或清除 LINE 資料前，請先匯出備份。</div>
+      <div class="auth-desc" id="journalBackupStats" style="color:var(--gold);"></div>
+
+      <div class="journal-backup-step">📤 匯出</div>
+      <button class="primary-btn" onclick="exportJournalFile()">存成檔案（可選「儲存到雲端硬碟」）</button>
+      <button class="secondary-btn" style="width:100%; margin-top:8px; padding:11px;" onclick="copyJournalText()">📋 複製備份文字</button>
+      <div class="journal-backup-tip">存不了檔案時用「複製」，再貼到 Google 文件、記事本，或傳給自己的 LINE Keep。</div>
+
+      <div class="journal-backup-step">📥 匯入（新手機用）</div>
+      <label class="secondary-btn journal-file-btn">選擇備份檔<input type="file" accept=".json,application/json,text/plain" onchange="importJournalFromFile(this)" /></label>
+      <textarea id="journalImportText" class="journal-note" style="min-height:70px; margin-top:8px;" placeholder="或把複製的備份文字貼在這裡"></textarea>
+      <button class="secondary-btn" style="width:100%; padding:11px;" onclick="importJournalFromPaste()">匯入貼上的文字</button>
+      <div class="journal-backup-tip">匯入會和手機上的紀錄合併，不會覆蓋，重複的會自動略過。</div>
+
+      <button class="secondary-btn" style="width:100%; margin-top:14px; padding:11px;" onclick="closeJournalBackup()">關閉</button>
+    </div>
+  </div>
+
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.10.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.11.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -637,7 +663,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.10.0';
+    window.__APP_VERSION__ = 'v3.11.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -660,11 +686,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.10.0"></script>
+  <script src="i18n.js?v=3.11.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.10.0"></script>
+  <script defer src="intuitive.js?v=3.11.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.10.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.11.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>

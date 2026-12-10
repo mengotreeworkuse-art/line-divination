@@ -1668,3 +1668,46 @@ button:not(:disabled):active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* v3.11.0 日誌備份／還原 */
+.journal-backup-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+.journal-backup-row .secondary-btn { padding: 8px 12px; font-size: 0.85rem; }
+.journal-backup-hint { font-size: 0.78rem; color: var(--text-muted); }
+.journal-backup-card { max-width: 380px; max-height: 88vh; overflow-y: auto; text-align: left; }
+.journal-backup-step { font-weight: 700; color: var(--gold); margin: 14px 0 8px; }
+.journal-backup-tip { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+.journal-file-btn { display: block; width: 100%; padding: 11px; text-align: center; cursor: pointer; box-sizing: border-box; }
+.journal-file-btn input { display: none; }
+
+/* v3.11.0 占卜日誌卡片 */
+.jl-empty { color: var(--text-muted); padding: 6px 0; }
+.jl-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-left: 3px solid #8b5cf6; border-radius: 14px; padding: 12px 12px 10px; margin-bottom: 12px; }
+.jl-card.jl-dice-card { border-left-color: #38bdf8; }
+.jl-card.jl-num { border-left-color: #34d399; }
+.jl-head { display: flex; align-items: center; gap: 8px; }
+.jl-badge { font-weight: 700; color: var(--gold); font-size: 0.92rem; }
+.jl-time { font-size: 0.75rem; color: var(--text-muted); }
+.jl-head .log-del-btn { margin-left: auto; }
+.jl-question { margin-top: 6px; font-size: 0.84rem; color: #c7cde0; line-height: 1.5; }
+.jl-summary { margin-top: 8px; font-size: 0.86rem; color: #dce1f0; line-height: 1.6; }
+.jl-thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px 4px; -webkit-overflow-scrolling: touch; }
+.jl-thumb { flex: 0 0 auto; width: 74px; background: none; border: none; padding: 0; color: inherit; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.jl-thumb:disabled { cursor: default; }
+.jl-thumb-img { position: relative; width: 74px; height: 116px; border-radius: 8px; overflow: hidden; background: #1a1f35; border: 1px solid rgba(212,175,55,0.35); display: flex; align-items: center; justify-content: center; }
+.jl-thumb-img img { width: 100%; height: 100%; object-fit: cover; }
+.jl-thumb-img img.reversed { transform: rotate(180deg); }
+.jl-thumb-sym { font-size: 1.8rem; }
+.jl-thumb-tag { position: absolute; top: 4px; right: 4px; font-size: 0.62rem; font-weight: 700; padding: 1px 5px; border-radius: 6px; background: rgba(212,175,55,0.9); color: #1a1a2e; }
+.jl-thumb-tag.warn { background: rgba(248,113,113,0.92); color: #fff; }
+.jl-thumb-pos { font-size: 0.66rem; color: var(--text-muted); line-height: 1.3; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jl-thumb-name { font-size: 0.74rem; color: #e8ebf5; line-height: 1.3; max-width: 74px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.jl-hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.jl-dice { display: flex; align-items: center; justify-content: space-around; gap: 4px; margin-top: 10px; }
+.jl-die { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.78rem; color: #e8ebf5; text-align: center; flex: 1; }
+.jl-house-num { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.jl-plus { color: var(--text-muted); }
+.jl-more { margin-top: 8px; font-size: 0.82rem; color: #c7cde0; }
+.jl-more summary { cursor: pointer; color: var(--gold); font-size: 0.78rem; }
+.jl-more p { margin: 6px 0 0; line-height: 1.55; }
+.jl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jl-chip { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: #d1fae5; }

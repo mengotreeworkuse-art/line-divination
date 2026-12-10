@@ -309,7 +309,21 @@ const I18N_EN = {
   '給': 'For',
   '的綁定碼': '— access code',
   '📋 複製訊息，貼到 LINE 傳給對方': '📋 Copy the message and paste it into LINE',
-  '⏳ 載入百科中...': '⏳ Loading the wiki...'
+  '⏳ 載入百科中...': '⏳ Loading the wiki...',
+  // v3.11.0 日誌備份
+  '💾 備份／還原日誌': '💾 Back up / restore journal',
+  '（🔒 只存在這支手機）': '(🔒 stays on this device)',
+  '日誌只存在這支手機，版主也看不到。換手機、刪除 LINE 或清除 LINE 資料前，請先匯出備份。': 'Your journal stays on this device; not even the host can see it. Export a backup before changing phones, deleting LINE or clearing LINE data.',
+  '📤 匯出': '📤 Export',
+  '存成檔案（可選「儲存到雲端硬碟」）': 'Save as a file (you can choose Google Drive)',
+  '📋 複製備份文字': '📋 Copy backup text',
+  '存不了檔案時用「複製」，再貼到 Google 文件、記事本，或傳給自己的 LINE Keep。': 'If saving a file doesn’t work, copy instead and paste it into Google Docs, Notes or your LINE Keep.',
+  '📥 匯入（新手機用）': '📥 Import (on a new phone)',
+  '選擇備份檔': 'Choose a backup file',
+  '或把複製的備份文字貼在這裡': 'Or paste the copied backup text here',
+  '匯入貼上的文字': 'Import pasted text',
+  '匯入會和手機上的紀錄合併，不會覆蓋，重複的會自動略過。': 'Importing merges with what’s on this phone; nothing is overwritten and duplicates are skipped.',
+  '🔮 這天的占卜紀錄': '🔮 Readings on this day'
 };
 
 function TR(s) {
