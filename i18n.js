@@ -1,5 +1,6 @@
 // =========================================================================
 // 星語占卜：中／英文切換（i18n.js）
+// ・v3.10.0：英文大段資料（en_data.js、intuitive_en.js）改成切到英文時才下載（ensureEnData）
 // ・LANG：目前語言（'zh' 或 'en'），存在手機本機，預設中文
 // ・L(中文, English)：程式裡有變數的句子用這個
 // ・I18N_EN：固定文字的對照表；畫面上出現完全相同的中文時自動換成英文
@@ -19,28 +20,27 @@ const I18N_EN = {
   '✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・戀愛合盤・生命靈數・占星百科': '✦ Star Whispers ✦ | Astrology, Astro Dice, Tarot, Synastry, Numerology',
   '星語占卜': 'Star Whispers',
   '✦ 星語占卜 ✦': '✦ Star Whispers ✦',
-
-  // ---------- 管理後台、登入錯誤 ----------
-  '此帳號沒有版主權限': 'This account has no admin rights',
-  '此帳號沒有版主權限。': 'This account has no admin rights.',
-  'Supabase 尚未連線。': 'Supabase is not connected.',
-  '目前尚無任何 LINE 綁定帳號。': 'No LINE accounts are linked yet.',
-  '載入名單失敗，請稍後再試。': 'Couldn’t load the list. Please try again later.',
-  '已停用該帳號 (Blocked)': 'Account blocked',
-  '已恢復開通該帳號': 'Account re-enabled',
-  '不能停用自己的版主帳號': 'You can’t block your own admin account',
-  '狀態更新失敗，請稍後再試': 'Couldn’t update the status. Please try again later.',
-  '已更新備註': 'Note updated',
-  '備註更新失敗，請稍後再試': 'Couldn’t update the note. Please try again later.',
-  '請先輸入這組碼要給誰': 'First enter who this code is for',
-  '產生失敗，請稍後再試': 'Couldn’t create it. Please try again later.',
-  '已複製！到 LINE 貼上傳給對方': 'Copied! Paste it in LINE to send',
-  '請長按上方文字框，選「拷貝」': 'Long-press the text box above and choose Copy',
-  '還沒有產生過綁定碼。': 'No access codes created yet.',
-  '已作廢': 'Revoked',
-  '作廢失敗，請稍後再試': 'Couldn’t revoke it. Please try again later.',
-  '「備註」是你自己看的名字（例如本名），會員看不到。點右側按鈕可停用／恢復帳號。': 'The “note” is a name only you see (e.g. their real name); members can’t see it. Use the buttons on the right to block or re-enable an account.',
-  '輸入對方的名字': 'Enter their name',
+  // ---------- 管理後台、登入錯誤（v3.9.0 補） ----------
+  "此帳號沒有版主權限": "This account has no admin rights",
+  "此帳號沒有版主權限。": "This account has no admin rights.",
+  "Supabase 尚未連線。": "Supabase is not connected.",
+  "目前尚無任何 LINE 綁定帳號。": "No LINE accounts are linked yet.",
+  "載入名單失敗，請稍後再試。": "Couldn’t load the list. Please try again later.",
+  "已停用該帳號 (Blocked)": "Account blocked",
+  "已恢復開通該帳號": "Account re-enabled",
+  "不能停用自己的版主帳號": "You can’t block your own admin account",
+  "狀態更新失敗，請稍後再試": "Couldn’t update the status. Please try again later.",
+  "已更新備註": "Note updated",
+  "備註更新失敗，請稍後再試": "Couldn’t update the note. Please try again later.",
+  "請先輸入這組碼要給誰": "First enter who this code is for",
+  "產生失敗，請稍後再試": "Couldn’t create it. Please try again later.",
+  "已複製！到 LINE 貼上傳給對方": "Copied! Paste it in LINE to send",
+  "請長按上方文字框，選「拷貝」": "Long-press the text box above and choose Copy",
+  "還沒有產生過綁定碼。": "No access codes created yet.",
+  "已作廢": "Revoked",
+  "作廢失敗，請稍後再試": "Couldn’t revoke it. Please try again later.",
+  "「備註」是你自己看的名字（例如本名），會員看不到。點右側按鈕可停用／恢復帳號。": "The “note” is a name only you see (e.g. their real name); members can’t see it. Use the buttons on the right to block or re-enable an account.",
+  "輸入對方的名字": "Enter their name",
   'Official LINE @209opdwb 專屬占卜系統': 'Official LINE @209opdwb divination system',
   '正在連線驗證 LINE 帳號權限...': 'Connecting and verifying your LINE account...',
   '使用 LINE 帳號登入並綁定': 'Log in with LINE and link your account',
@@ -62,6 +62,7 @@ const I18N_EN = {
   '綁定成功！歡迎進入星語占卜 ✦': 'Linked! Welcome to Star Whispers ✦',
   '這組綁定碼已經被其他帳號使用過了，每組碼只能綁定一個人，請向版主索取新的綁定碼。': 'This code has already been used by another account. Each code works for one person only; please ask the host for a new one.',
   '錯誤次數過多，請 1 小時後再試，或聯繫版主。': 'Too many attempts. Please try again in 1 hour or contact the host.',
+  '此帳號目前為停用狀態，如有疑問請於官方 LINE 聯繫版主。': 'This account is disabled. If you have questions, please contact the host on the official LINE account.',
   'LINE 身分驗證失敗，請關閉後重新開啟本系統。': 'LINE verification failed. Please close and reopen this page.',
   '綁定失敗，請稍後再試或聯繫版主。': 'Linking failed. Please try again later or contact the host.',
   '會員': 'Member',
@@ -181,7 +182,7 @@ const I18N_EN = {
   '確定刪除': 'Delete',
   '刪除失敗，請檢查網路後再試': 'Delete failed. Please check your connection and try again.',
 
-  // ---------- 星盤頁 ----------
+  // ---------- 星盤頁（畫面文字；解讀內容在第三批） ----------
   '☉ 本命盤解析': '☉ Natal chart',
   '🌌 流年運勢疊盤': '🌌 Transits',
   '📅 選擇流年觀察日期': '📅 Choose a date for transits',
@@ -207,7 +208,7 @@ const I18N_EN = {
   '選擇比對對象星盤': 'Choose the other person’s chart',
   '傳送星際戀人與合盤分析至 LINE 聊天室': 'Send the love and synastry reading to the LINE chat',
 
-  // ---------- 占星骰子 ----------
+  // ---------- 占星骰子（畫面文字） ----------
   '心中默念你想占卜的問題（選填）': 'Silently hold your question in mind (optional)',
   '例如：如何推進近期的工作專案？': 'e.g. How can I move my work project forward?',
   '💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？': '💡 Ask “how”, not “whether”: How can it be done? How can I get there? How does he feel about me?',
@@ -220,7 +221,7 @@ const I18N_EN = {
   '牡羊座': 'Aries',
   '✦ 占星骰子解讀': '✦ Astro dice reading',
 
-  // ---------- 塔羅 ----------
+  // ---------- 塔羅（畫面文字） ----------
   '🃏 多牌卡占卜室': '🃏 Tarot room',
   '🔮 牌陣占卜': '🔮 Spreads',
   '✨ 個性＆靈魂牌': '✨ Personality & Soul cards',
@@ -245,7 +246,7 @@ const I18N_EN = {
   '傳送個性＆靈魂塔羅至 LINE 聊天室': 'Send Personality & Soul cards to the LINE chat',
   '— 不帶入，手動輸入 —': '— Enter manually —',
 
-  // ---------- 生命靈數 ----------
+  // ---------- 生命靈數（畫面文字） ----------
   '輸入生日，就能算出生命道路、生命四階段和今年的個人年；再填英文姓名，還能看個性、靈魂驅策力、表現數字、業的圖表和性情氣質。': 'Enter a date of birth to get the Life Path, the four life stages and this year’s Personal Year. Add a name in English letters to also see Personality, Soul Urge, Expression, the Karmic Chart and Temperament.',
   '從星盤檔案一鍵帶入生日和英文名字（選填）': 'Fill in birthday and name from a chart profile (optional)',
   '西元出生年月日': 'Date of birth',
@@ -296,85 +297,59 @@ const I18N_EN = {
   '確定要刪除這筆占卜紀錄嗎？刪除後無法復原。': 'Delete this reading? This can’t be undone.',
   '已刪除該筆占卜紀錄': 'Reading deleted',
 
-  // ---------- 版主後台 ----------
+  // ---------- 版主後台（版主多半用中文，這裡只翻固定文字） ----------
   '🛡️ 版主帳號審核管理': '🛡️ Host admin',
   '👥 會員名單': '👥 Members',
   '🎟️ 綁定碼': '🎟️ Access codes',
   '⏳ 載入綁定名單中...': '⏳ Loading members...',
   '產生': 'Create',
-  '📜 綁定碼紀錄': '📜 Code history'
+  '📜 綁定碼紀錄': '📜 Code history',
+  // v3.10.0 補
+  '這組綁定碼要給誰？（只有你看得到，例：王小美）': 'Who is this code for? (only you can see this, e.g. Jane)',
+  '給': 'For',
+  '的綁定碼': '— access code',
+  '📋 複製訊息，貼到 LINE 傳給對方': '📋 Copy the message and paste it into LINE',
+  '⏳ 載入百科中...': '⏳ Loading the wiki...'
 };
 
-function translateExactOrTrimmed(s) {
-  if (typeof s !== 'string') return s;
-  if (Object.prototype.hasOwnProperty.call(I18N_EN, s)) {
-    return I18N_EN[s];
-  }
-  const match = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
-  if (!match) return s;
-  const [, lead, core, trail] = match;
-  if (!core || !Object.prototype.hasOwnProperty.call(I18N_EN, core)) return s;
-  return `${lead}${I18N_EN[core]}${trail}`;
-}
-
 function TR(s) {
-  if (LANG !== 'en') return s;
-  return translateExactOrTrimmed(s);
-}
-
-function TR_forced(s) {
-  return translateExactOrTrimmed(String(s));
+  if (LANG !== 'en' || typeof s !== 'string') return s;
+  const k = s.trim();
+  if (!k || !Object.prototype.hasOwnProperty.call(I18N_EN, k)) return s;
+  return s.replace(k, I18N_EN[k]);
 }
 
 // ---------- 自動翻譯畫面上的文字（包括之後程式產生的文字） ----------
 const I18N_ATTRS = ['placeholder', 'title', 'alt'];
 const i18nZhText = new WeakMap();
-const i18nLastApplied = new WeakMap();
 
 function i18nNode(node) {
   if (node.nodeType === 3) {
     const v = node.nodeValue;
-    const prevZh = i18nZhText.get(node);
-    const prevApp = i18nLastApplied.get(node);
-    if (!v && !prevZh) return;
-    if (!/[一-鿿]/.test(v + (prevZh || ''))) return;
-
-    let zh = prevZh;
-    // 若目前值既不是記錄的中文，也不是上次套用後的結果，代表外部程式更新了這個節點
-    if (zh === undefined || (v !== zh && v !== prevApp && v !== TR_forced(zh))) {
-      zh = v;
-      i18nZhText.set(node, zh);
-    }
-
+    if (!v || !/[一-鿿]/.test(v + (i18nZhText.get(node) || ''))) return;
+    let zh = i18nZhText.get(node);
+    // 文字被程式改過（不是我們翻的英文），就重新記錄中文原文
+    if (zh === undefined || (v !== zh && v !== TR_forced(zh))) { zh = v; i18nZhText.set(node, zh); }
     const want = LANG === 'en' ? TR_forced(zh) : zh;
-    i18nLastApplied.set(node, want);
-    if (node.nodeValue !== want) {
-      node.nodeValue = want;
-    }
+    if (node.nodeValue !== want) node.nodeValue = want;
   } else if (node.nodeType === 1) {
     if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
     I18N_ATTRS.forEach(a => {
       if (!node.hasAttribute(a)) return;
       const key = 'zh' + a;
-      const lastKey = 'last' + a;
       const cur = node.getAttribute(a);
       let zh = node.dataset[key];
-      const prevApp = node.dataset[lastKey];
-
-      if (zh === undefined || (cur !== zh && cur !== prevApp && cur !== TR_forced(zh))) {
-        if (!/[一-鿿]/.test(cur)) return;
-        zh = cur;
-        node.dataset[key] = zh;
-      }
-
+      if (zh === undefined || (cur !== zh && cur !== TR_forced(zh))) { zh = cur; if (/[一-鿿]/.test(zh)) node.dataset[key] = zh; else return; }
       const want = LANG === 'en' ? TR_forced(zh) : zh;
-      node.dataset[lastKey] = want;
-      if (cur !== want) {
-        node.setAttribute(a, want);
-      }
+      if (cur !== want) node.setAttribute(a, want);
     });
     node.childNodes.forEach(i18nNode);
   }
+}
+
+function TR_forced(s) {
+  const k = String(s).trim();
+  return Object.prototype.hasOwnProperty.call(I18N_EN, k) ? String(s).replace(k, I18N_EN[k]) : s;
 }
 
 function i18nApply(root) {
@@ -397,33 +372,59 @@ const i18nObserver = new MutationObserver(muts => {
   i18nBusy = true;
   try {
     muts.forEach(m => {
-      if (m.type === 'characterData') {
-        i18nNode(m.target);
-      } else if (m.type === 'childList') {
-        m.addedNodes.forEach(i18nNode);
-      }
+      if (m.type === 'characterData') i18nNode(m.target);
+      else m.addedNodes.forEach(i18nNode);
     });
-  } finally {
-    i18nBusy = false;
-  }
+  } finally { i18nBusy = false; }
 });
 
-function syncLangButtons() {
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.textContent = LANG === 'en' ? '中文' : 'EN';
+// ---------- v3.10.0：英文資料改成「切到英文才下載」 ----------
+// en_data.js（奧修、偉特、百科、星盤解讀）、intuitive_en.js（直覺塔羅）、astro_en.js（星盤流年、合盤、骰子）合計約 430 KB，
+// 中文使用者完全用不到，所以不再一打開就載入。
+const EN_DATA_FILES = ['en_data.js', 'intuitive_en.js', 'astro_en.js'];
+let enDataPromise = null;
+
+function ensureEnData() {
+  if (enDataPromise) return enDataPromise;
+  const ver = String(window.__APP_VERSION__ || '').replace(/^v/, '');
+  enDataPromise = Promise.all(EN_DATA_FILES.map(f => new Promise(resolve => {
+    const el = document.createElement('script');
+    el.src = f + (ver ? '?v=' + ver : '');
+    el.async = false;
+    el.onload = () => resolve(true);
+    el.onerror = () => { console.warn('英文資料載入失敗：' + f); resolve(false); };
+    document.head.appendChild(el);
+  }))).then(results => {
+    const ok = results.every(Boolean);
+    if (!ok) enDataPromise = null;  // 下次切換時再試一次
+    // 直覺塔羅的牌庫要用剛載入的英文重建
+    if (typeof intuitiveApplyLang === 'function') { try { intuitiveApplyLang(); } catch (e) {} }
+    if (typeof astroApplyLang === 'function') { try { astroApplyLang(); } catch (e) {} }
+    return ok;
   });
+  return enDataPromise;
 }
 
-function setLang(lang) {
-  LANG = lang === 'en' ? 'en' : 'zh';
+// 主程式開通畫面前會等這個；中文模式立刻完成
+window.__enReady = Promise.resolve(true);
+
+let langSwitching = false;
+async function setLang(lang) {
+  const next = lang === 'en' ? 'en' : 'zh';
+  if (next === 'en' && langSwitching) return;
+  if (next === 'en') {
+    langSwitching = true;
+    document.querySelectorAll('.lang-btn').forEach(b => { b.disabled = true; b.textContent = '…'; });
+    const ok = await ensureEnData();
+    document.querySelectorAll('.lang-btn').forEach(b => { b.disabled = false; });
+    langSwitching = false;
+    if (!ok && typeof showToast === 'function') showToast('Some English content couldn’t load; it will show in Chinese for now.');
+  }
+  LANG = next;
   try { localStorage.setItem('star_lang', LANG); } catch (e) {}
   i18nBusy = true;
-  try {
-    i18nApply(document.body);
-  } finally {
-    i18nBusy = false;
-  }
-  syncLangButtons();
+  try { i18nApply(document.body); } finally { i18nBusy = false; }
+  document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = LANG === 'en' ? '中文' : 'EN'; });
   window.dispatchEvent(new Event('langchange'));
 }
 
@@ -431,20 +432,20 @@ function toggleLang() {
   setLang(LANG === 'en' ? 'zh' : 'en');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+// v3.10.0：i18n.js 放在 body 最後面、同步載入，畫面內容已經都在了，
+// 這裡立刻翻譯（不用等其他程式下載完），英文使用者就不會先看到一閃而過的中文。
+let i18nBooted = false;
+function i18nBoot() {
+  if (i18nBooted || !document.body) return;
+  i18nBooted = true;
   i18nZhTitle();
-  syncLangButtons();
+  document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = LANG === 'en' ? '中文' : 'EN'; });
   if (LANG === 'en') {
-    i18nBusy = true;
-    try {
-      i18nApply(document.body);
-    } finally {
-      i18nBusy = false;
-    }
+    i18nBusy = true; try { i18nApply(document.body); } finally { i18nBusy = false; }
+    window.__enReady = ensureEnData();
   }
-  i18nObserver.observe(document.body, {
-    subtree: true,
-    childList: true,
-    characterData: true
-  });
-});
+  i18nObserver.observe(document.body, { subtree: true, childList: true, characterData: true });
+  document.documentElement.classList.remove('i18n-pending');
+}
+i18nBoot();
+document.addEventListener('DOMContentLoaded', i18nBoot);

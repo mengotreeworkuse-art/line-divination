@@ -47,6 +47,10 @@ body {
   overflow-y: auto;
 }
 
+/* v3.10.0：登入畫面淡出 */
+.auth-gate { transition: opacity 0.25s ease; }
+.auth-gate.auth-gate-leaving { opacity: 0; pointer-events: none; }
+
 .auth-card {
   width: 100%;
   max-width: 400px;
@@ -832,6 +836,16 @@ input:focus, select:focus {
   padding-bottom: 8px;
   margin-bottom: 10px;
   -webkit-overflow-scrolling: touch;
+}
+
+/* v3.10.0：手機上牌組按鈕改成兩欄排列，四副牌都看得到，不用左右滑找 */
+@media (max-width: 520px) {
+  .deck-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow-x: visible;
+  }
+  .deck-btn { justify-content: center; text-align: center; padding: 10px 8px; }
 }
 
 .deck-btn {
@@ -1640,3 +1654,17 @@ footer {
 .auth-card { position: relative; }
 .lang-btn-gate { position: absolute; top: 12px; right: 12px; margin-left: 0; }
 .lang-btn-head { position: absolute; top: 14px; right: 12px; margin-left: 0; }
+
+/* =========================================================================
+   v3.10.0 手機體驗
+   ========================================================================= */
+/* 捲到某個區塊時，預留上方固定標題列的高度，內容不會被蓋住 */
+html { scroll-padding-top: calc(var(--header-h, 110px) + 10px); }
+/* 按鈕：取消雙擊放大，點起來更跟手 */
+button, .tab-btn, .deck-btn, .chip, a { touch-action: manipulation; }
+/* 按下時給一點回饋 */
+button:not(:disabled):active { transform: scale(0.97); }
+/* 不喜歡動畫的使用者（手機「減少動態效果」）就關掉動畫 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
