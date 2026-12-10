@@ -346,7 +346,9 @@ const I18N_EN = {
   '這台裝置上的日誌': 'the journal on this device',
   '；其他裝置要輸入新密碼後，它們的紀錄才會再合併回來。': '; entries on your other devices merge back after you enter the new password there.',
   '新的日誌密碼（至少 6 個字）': 'New journal password (at least 6 characters)',
-  '重設密碼': 'Reset password'
+  '重設密碼': 'Reset password',
+  '從星盤檔案或算過的人一鍵帶入（選填）': 'Fill in from a saved chart or someone you’ve calculated (optional)',
+  '從「算過的人」移除': 'Remove from “People you’ve calculated”'
 };
 
 function TR(s) {

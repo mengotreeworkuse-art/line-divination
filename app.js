@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.11.0 主程式（app.js）
+// 星語占卜 v3.11.2 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -4893,7 +4893,8 @@ function buildJournalBackup() {
     version: 1,
     exported_at: new Date().toISOString(),
     logs: readLocalLogs(),
-    moods: readLocalMoods()
+    moods: readLocalMoods(),
+    numPeople: readNumPeople()
   };
 }
 
@@ -5006,6 +5007,19 @@ function importJournalText(text) {
   }
   const res = mergeJournalData(data.logs, data.moods || {});
   if (!res) return;
+  // 生命靈數「算過的人」
+  if (data.numPeople && typeof data.numPeople === 'object') {
+    const obj = readNumPeople();
+    Object.values(data.numPeople).forEach(v => {
+      if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(String(v.date || ''))) return;
+      const name = numNormalizeEnName(String(v.name || '').slice(0, 80));
+      if (!name || !numParseName(name)) return;
+      const k = `${v.date}|${name}`;
+      if (!obj[k]) obj[k] = { date: v.date, name, used_at: String(v.used_at || '').slice(0, 40) };
+    });
+    writeNumPeople(obj);
+    renderNumChartOptions();
+  }
   scheduleJournalSync();
   closeJournalBackup();
   loadJournalMonth();
@@ -5179,7 +5193,7 @@ function addJournalTombstone(id) {
 
 // ---- 合併（手機＋雲端）----
 function journalSnapshot() {
-  return { v: 1, logs: readLocalLogs(), moods: readLocalMoods(), deleted: readTombstones() };
+  return { v: 1, logs: readLocalLogs(), moods: readLocalMoods(), deleted: readTombstones(), numPeople: readNumPeople() };
 }
 function mergeJournalSnapshots(a, b) {
   const deleted = Object.assign({}, a.deleted || {});
@@ -5201,11 +5215,18 @@ function mergeJournalSnapshots(a, b) {
     const cur = moods[m.log_date];
     if (!cur || String(m.updated_at || '') > String(cur.updated_at || '')) moods[m.log_date] = m;
   }));
-  return { v: 1, logs, moods, deleted };
+  // 生命靈數「算過的人」：聯集，刪除記號是 np:<key>，同一人取較晚使用的
+  const numPeople = {};
+  [a.numPeople || {}, b.numPeople || {}].forEach(src => Object.entries(src).forEach(([k, v]) => {
+    if (!v || !v.date || !v.name || deleted['np:' + k]) return;
+    if (!numPeople[k] || String(v.used_at || '') > String(numPeople[k].used_at || '')) numPeople[k] = v;
+  }));
+  return { v: 1, logs, moods, deleted, numPeople };
 }
 function snapshotKey(snap) {
   const moods = Object.keys(snap.moods || {}).sort().map(k => [k, snap.moods[k].mood_score, snap.moods[k].note, snap.moods[k].updated_at || '']);
-  return JSON.stringify([(snap.logs || []).map(l => l.id).sort(), moods, Object.keys(snap.deleted || {}).sort()]);
+  const people = Object.keys(snap.numPeople || {}).sort().map(k => [k, snap.numPeople[k].used_at || '']);
+  return JSON.stringify([(snap.logs || []).map(l => l.id).sort(), moods, Object.keys(snap.deleted || {}).sort(), people]);
 }
 
 // ---- 同步 ----
@@ -5235,6 +5256,8 @@ async function syncJournalVault() {
         if (snapshotKey(merged) !== snapshotKey(local)) {
           if (!writeLocalJournal(merged.logs, merged.moods)) return false;
           try { localStorage.setItem(JOURNAL_DELETED_KEY, JSON.stringify(merged.deleted)); } catch (e) {}
+          writeNumPeople(merged.numPeople || {});
+          if (typeof renderNumChartOptions === 'function') renderNumChartOptions();
           if (document.getElementById('panel-journal').classList.contains('active')) loadJournalMonth({ fromSync: true });
         }
         // 雲端和合併結果一樣就不用寫
@@ -5284,6 +5307,13 @@ function updateVaultStatus() {
   else if (vaultState === 'locked') el.textContent = L('🔐 這個帳號有加密同步，請輸入日誌密碼', '🔐 Encrypted sync is on for this account; enter your journal password');
   else el.textContent = L('📱 日誌只存在這支手機（🔒 版主看不到）', '📱 Journal stays on this device (🔒 private)');
   if (btn) btn.textContent = on ? L('🔐 同步設定', '🔐 Sync settings') : L('☁️ 開啟加密同步', '☁️ Turn on encrypted sync');
+  // 隨筆標題旁的說明跟著同步狀態變
+  const scope = document.getElementById('journalNoteScope');
+  if (scope) scope.textContent = on ? L('（🔐 加密同步，版主看不到）', '(🔐 encrypted sync, private)') : L('（🔒 只存在這支手機）', '(🔒 stays on this device)');
+  const note = document.getElementById('journalNoteInput');
+  if (note) note.placeholder = on
+    ? L('寫下今天的心情、發生的事或占卜後的靈感（加密後同步到你的其他裝置）...', 'Write about your mood, what happened, or insights from a reading (encrypted and synced to your other devices)...')
+    : L('寫下今天的心情、發生的事或占卜後的靈感（只會保存在您自己的裝置上）...', 'Write about your mood, what happened, or insights from a reading (saved on your device only)...');
 }
 
 // 打開日誌頁時：看看這台裝置有沒有金鑰、雲端有沒有資料
@@ -6645,10 +6675,14 @@ function renderNumChartOptions() {
   const sel = document.getElementById('numChartSelect');
   if (!sel) return;
   const prev = sel.value;
+  const people = numPeopleList();
   sel.innerHTML = `<option value="">${L('— 不帶入，手動輸入 —', '— Enter manually —')}</option>` +
+    `<optgroup label="${L('🪐 星盤檔案', '🪐 Saved charts')}">` +
     savedCharts.map((c, idx) =>
       `<option value="${idx}">${esc(c.profile_name)}（${esc(String(c.birth_date || '').slice(0, 10))}${numChartEnName(c) ? '・' + esc(numChartEnName(c)) : ''}）</option>`
-    ).join('');
+    ).join('') + `</optgroup>` +
+    (people.length ? `<optgroup label="${L('📇 算過的人', '📇 People you’ve calculated')}">` +
+      people.map((pp, i) => `<option value="p:${i}">${esc(pp.name)}（${esc(pp.date)}）</option>`).join('') + `</optgroup>` : '');
   if (prev && savedCharts[parseInt(prev, 10)]) sel.value = prev;
 }
 
@@ -6661,6 +6695,68 @@ function numChartEnName(chart) {
   return (chart && chart.chart_data && chart.chart_data.en_name) || '';
 }
 
+// =========================================================================
+// 【v3.11.1 生命靈數「算過的人」】
+// 手動輸入生日＋英文名字計算時自動記下（不需要建星盤），下次從選單一鍵帶入。
+// 存在這支裝置（localStorage），開了日誌加密同步就跟著加密同步到其他裝置；版主看不到。
+// 格式：{ "<生日>|<英文名>": { date, name, used_at } }
+// =========================================================================
+const NUM_PEOPLE_KEY = 'star_num_people_v1';
+const NUM_PEOPLE_MAX = 300;
+function readNumPeople() {
+  try { const v = JSON.parse(localStorage.getItem(NUM_PEOPLE_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+}
+function writeNumPeople(obj) {
+  // 太多時只留最近用過的
+  const keys = Object.keys(obj).sort((a, b) => String(obj[b].used_at || '').localeCompare(String(obj[a].used_at || '')));
+  keys.slice(NUM_PEOPLE_MAX).forEach(k => delete obj[k]);
+  try { localStorage.setItem(NUM_PEOPLE_KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+function numPeopleList() {
+  const obj = readNumPeople();
+  return Object.values(obj).filter(p => p && p.date && p.name)
+    .sort((a, b) => String(b.used_at || '').localeCompare(String(a.used_at || '')));
+}
+function numSelectedPerson() {
+  const sel = document.getElementById('numChartSelect');
+  if (!sel || !String(sel.value).startsWith('p:')) return null;
+  return numPeopleList()[parseInt(sel.value.slice(2), 10)] || null;
+}
+function numRememberPerson(dateStr, nameRaw) {
+  const name = numNormalizeEnName(nameRaw);
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+  // 和某張星盤的生日＋英文名字完全一樣，就不用重複記
+  if (savedCharts.some(c => String(c.birth_date || '').slice(0, 10) === dateStr && numChartEnName(c) === name)) return;
+  const obj = readNumPeople();
+  const key = `${dateStr}|${name}`;
+  const isNew = !obj[key];
+  obj[key] = { date: dateStr, name, used_at: new Date().toISOString() };
+  if (!writeNumPeople(obj)) return;
+  renderNumChartOptions();
+  const idx = numPeopleList().findIndex(p => p.date === dateStr && p.name === name);
+  if (idx >= 0) document.getElementById('numChartSelect').value = 'p:' + idx;
+  numUpdateLinkHint();
+  if (typeof scheduleJournalSync === 'function') scheduleJournalSync();
+  if (isNew) showToast(vaultEnabledHere()
+    ? L(`已記下 ${name}（🔐 加密同步到其他裝置）`, `Saved ${name} (🔐 synced encrypted)`)
+    : L(`已記下 ${name}，下次可從選單帶入`, `Saved ${name}; pick it from the list next time`));
+}
+async function numRemoveSelectedPerson() {
+  const person = numSelectedPerson();
+  if (!person) return;
+  const ok = await appConfirm(L('從清單移除', 'Remove from list'), L(`把 ${person.name}（${person.date}）從「算過的人」移除？`, `Remove ${person.name} (${person.date}) from the list?`), L('移除', 'Remove'));
+  if (!ok) return;
+  const obj = readNumPeople();
+  const key = `${person.date}|${person.name}`;
+  delete obj[key];
+  writeNumPeople(obj);
+  if (typeof addJournalTombstone === 'function') addJournalTombstone('np:' + key);
+  document.getElementById('numChartSelect').value = '';
+  renderNumChartOptions();
+  numUpdateLinkHint();
+  if (typeof scheduleJournalSync === 'function') scheduleJournalSync();
+}
+
 function numSelectedChart() {
   const sel = document.getElementById('numChartSelect');
   if (!sel || sel.value === '') return null;
@@ -6670,6 +6766,13 @@ function numSelectedChart() {
 function numUpdateLinkHint() {
   const hint = document.getElementById('numNameLinkHint');
   if (!hint) return;
+  const rmBtn = document.getElementById('numPersonRemoveBtn');
+  const person = numSelectedPerson();
+  if (rmBtn) rmBtn.classList.toggle('hidden', !person);
+  if (person) {
+    hint.textContent = L('📇 從「算過的人」帶入。', '📇 Filled in from “People you’ve calculated”.');
+    return;
+  }
   const chart = numSelectedChart();
   if (!chart || chart.id === 'default-sample') {
     hint.textContent = '';
@@ -6681,6 +6784,13 @@ function numUpdateLinkHint() {
 }
 
 function onSelectNumChart() {
+  const person = numSelectedPerson();
+  if (person) {
+    document.getElementById('numBirthDate').value = person.date;
+    document.getElementById('numName').value = person.name;
+    numUpdateLinkHint();
+    return;
+  }
   const chart = numSelectedChart();
   if (chart) {
     if (chart.birth_date) document.getElementById('numBirthDate').value = String(chart.birth_date).slice(0, 10);
@@ -6691,6 +6801,7 @@ function onSelectNumChart() {
 
 // 手動改了生日、和選到的星盤對不上，就視為另一個人，不再綁這份星盤
 function onNumBirthDateInput() {
+  if (numSelectedPerson()) { document.getElementById('numChartSelect').value = ''; numUpdateLinkHint(); return; }
   const chart = numSelectedChart();
   if (chart && String(chart.birth_date || '').slice(0, 10) !== document.getElementById('numBirthDate').value) {
     document.getElementById('numChartSelect').value = '';
@@ -7005,7 +7116,11 @@ function calculateNumerology() {
   const r = computeNumerology(dateStr, nameRaw);
   if (!r) return;
   lastNumResult = r;
-  if (!numLangRerendering) numSaveEnNameToChart(dateStr, nameRaw);
+  if (!numLangRerendering) {
+    numSaveEnNameToChart(dateStr, nameRaw);
+    // v3.11.1：手動輸入（沒有選星盤）的英文名字記到「算過的人」
+    if (!numSelectedChart()) numRememberPerson(dateStr, nameRaw);
+  }
 
   document.getElementById('numSummary').innerHTML = buildNumSummaryHtml(r);
   // v3.8.5：A～J 改成目錄，點了跳出說明視窗（可以上一項／下一項）
