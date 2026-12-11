@@ -1,5 +1,5 @@
 // =========================================================================
-// 星語占卜 v3.11.2 主程式（app.js）
+// 星語占卜 v3.12.0 主程式（app.js）
 // 修改後請同步更新 index.html 裡 app.js?v= 後面的版本號，避免 LINE 讀到舊的快取
 // =========================================================================
 
@@ -67,7 +67,7 @@ function getIconHtml(key, fallbackSymbol, size = 26) {
   }
   return `
     <span class="astro-badge-wrap" style="width:${size}px;height:${size}px;">
-      <img src="${src}" alt="${key}" class="astro-badge-img" onerror="handleIconFallback(this, '${fallbackSymbol}', ${size})" />
+      <img src="${src}" alt="${key}" class="astro-badge-img" loading="lazy" decoding="async" onerror="handleIconFallback(this, '${fallbackSymbol}', ${size})" />
     </span>
   `;
 }
@@ -1162,7 +1162,7 @@ async function saveNewChartProfile() {
 
   savedCharts = savedCharts.filter(c => c.id !== 'default-sample');
   savedCharts.push(insertedRow);
-  localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts));
+  try { localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts)); } catch (e) { console.warn('星盤暫存寫入失敗:', e); }
 
   renderChartSelectOptions();
   const newIdx = savedCharts.length - 1;
@@ -1226,7 +1226,7 @@ async function deleteCurrentChart() {
   }
 
   savedCharts = savedCharts.filter(c => c.id !== target.id);
-  localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts));
+  try { localStorage.setItem(LOCAL_CHARTS_KEY, JSON.stringify(savedCharts)); } catch (e) { console.warn('星盤暫存寫入失敗:', e); }
   showToast(L(`已刪除「${targetName}」`, `Deleted “${targetName}”`));
   await loadSavedCharts();
 }
@@ -3267,7 +3267,7 @@ function renderCardVisualHtml(card, defaultSymbol) {
     const safeFallback = (defaultSymbol || '🪷').replace(/'/g, '');
     return `
       <div class="tarot-card-img-wrap">
-        <img src="${iconVal}" alt="${card.name}" class="tarot-card-img" loading="lazy" onerror="handleCardImgFallback(this, '${safeFallback}')" />
+        <img src="${iconVal}" alt="${card.name}" class="tarot-card-img" loading="lazy" decoding="async" onerror="handleCardImgFallback(this, '${safeFallback}')" />
       </div>
     `;
   }
@@ -5094,6 +5094,10 @@ const VAULT_LAST_SYNC_KEY = 'star_vault_last_sync';
 let vaultKeyCache = null;       // { userId, key, salt }
 let vaultSyncTimer = null;
 let vaultSyncing = null;
+let vaultDirty = false;        // 同步進行中又有新變更：做完之後再補同步一次
+let vaultRetryTimer = null;
+let vaultRetryN = 0;
+let vaultLastAuto = 0;
 let vaultState = 'unknown';     // unknown | off | locked | on | error | unsupported
 
 function vaultSupported() {
@@ -5232,6 +5236,7 @@ function snapshotKey(snap) {
 // ---- 同步 ----
 function scheduleJournalSync(delay) {
   if (!vaultEnabledHere()) return;
+  if (vaultSyncing) vaultDirty = true;
   clearTimeout(vaultSyncTimer);
   vaultSyncTimer = setTimeout(() => { syncJournalVault(); }, delay === undefined ? 1200 : delay);
 }
@@ -5273,13 +5278,34 @@ async function syncJournalVault() {
       console.warn('日誌同步失敗:', e);
       vaultState = 'error';
       updateVaultStatus();
+      // 網路暫時不通時自動重試（30 秒、2 分鐘、5 分鐘，共三次）
+      if (vaultRetryN < 3) {
+        const wait = [30000, 120000, 300000][vaultRetryN++];
+        clearTimeout(vaultRetryTimer);
+        vaultRetryTimer = setTimeout(() => { if (vaultEnabledHere()) syncJournalVault(); }, wait);
+      }
       return false;
     }
   })();
-  try { return await vaultSyncing; } finally { vaultSyncing = null; }
+  try { return await vaultSyncing; }
+  finally {
+    vaultSyncing = null;
+    if (vaultDirty) { vaultDirty = false; scheduleJournalSync(300); }
+  }
 }
 
+// 回到畫面、網路恢復時，自動把另一台裝置的變更拉下來（30 秒內不重複）
+function autoPullJournalVault(force) {
+  if (!vaultEnabledHere() || vaultSyncing) return;
+  if (!force && Date.now() - vaultLastAuto < 30000) return;
+  vaultLastAuto = Date.now();
+  scheduleJournalSync(400);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoPullJournalVault(false); });
+window.addEventListener('online', () => { vaultRetryN = 0; autoPullJournalVault(true); });
+
 function vaultMarkSynced() {
+  vaultRetryN = 0;
   vaultState = 'on';
   try { localStorage.setItem(VAULT_LAST_SYNC_KEY, new Date().toISOString()); } catch (e) {}
   updateVaultStatus();
