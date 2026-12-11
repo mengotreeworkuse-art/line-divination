@@ -37,7 +37,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.12.0" />
+  <link rel="stylesheet" href="style.css?v=3.15.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -348,7 +348,7 @@
     <section id="panel-dice" class="panel">
       <div class="card-box">
         <label for="diceQuestion">心中默念你想占卜的問題（選填）</label>
-        <input type="text" id="diceQuestion" placeholder="例如：如何推進近期的工作專案？" />
+        <input type="text" id="diceQuestion" placeholder="預設：今日訊息／提醒／覺察（想問別的可以自己輸入）" />
         <div style="font-size:0.74rem; color:var(--text-muted); margin:-6px 0 12px;">💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？</div>
         <button class="primary-btn" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
 
@@ -549,12 +549,35 @@
         <div class="cal-stats">
           <span id="calSyncStatus">⏳ 載入日誌中...</span>
           <span id="calAvgMood"></span>
+          <span id="calReviewStat"></span>
         </div>
         <div class="journal-backup-row">
           <button class="secondary-btn" id="vaultBtn" onclick="openVaultModal()">☁️ 開啟加密同步</button>
           <button class="secondary-btn" onclick="openJournalBackup()">💾 備份／還原日誌</button>
           <span id="journalBackupHint" class="journal-backup-hint"></span>
         </div>
+
+        <details class="sync-explain">
+          <summary>❓ 日誌存在哪裡？「加密同步」是什麼？</summary>
+          <div class="sync-explain-body">
+            <p class="se-h">📱 預設：只存在這支手機</p>
+            <p>日誌（占卜紀錄、心情、隨筆）、星盤、算過的人，都只存在你現在用的這支手機，版主的資料庫裡沒有副本。</p>
+            <p>所以換手機、清除瀏覽器資料或重灌 LINE 之前，請先按「💾 備份／還原日誌」存一份。</p>
+            <p class="se-h">🔐 加密同步（選用）：讓電腦和手機看到同一份</p>
+            <p>設定一組「日誌密碼」後，資料會先在你的裝置上用這組密碼變成亂碼，再上傳到雲端。別的裝置輸入同一組密碼才打得開；版主和資料庫只看得到亂碼。</p>
+            <ol>
+              <li>在第一台裝置按「☁️ 開啟加密同步」，設定日誌密碼。</li>
+              <li>在另一台裝置用同一個 LINE 帳號登入，打開這一頁，按「☁️ 開啟加密同步」，輸入同一組密碼解鎖。</li>
+              <li>之後新增、修改、刪除都會自動同步，不用再按。</li>
+            </ol>
+            <p class="se-h">⚠️ 要注意</p>
+            <ul>
+              <li>密碼忘記了沒有人能幫你找回（連版主也不行），只能重設；重設後雲端的加密資料會換成你目前這台裝置的內容，其他裝置要用新密碼重新解鎖。</li>
+              <li>加密同步不等於備份：建議偶爾還是匯出一份備份檔。</li>
+              <li>不開同步也沒關係，用備份檔也可以搬家。</li>
+            </ul>
+          </div>
+        </details>
 
         <div class="cal-weekdays">
           <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
@@ -567,6 +590,7 @@
         <div class="section-header">
           <div class="section-title" id="selectedDateTitle">📅 今日心情與占卜紀錄</div>
         </div>
+        <div id="daySky" class="day-sky"></div>
 
         <label>今日心情分數（1–5 分）</label>
         <div class="mood-picker" id="moodPicker">
@@ -640,7 +664,7 @@
       <div class="auth-title" style="font-size:1.1rem;">🔐 日誌加密同步</div>
 
       <div id="vaultViewSetup">
-        <div class="auth-desc">設定一組「日誌密碼」，日誌會先在你的裝置上加密再存到雲端，<strong>版主也看不到內容</strong>。在電腦或新手機輸入同一組密碼，就能看到同一份日誌。</div>
+        <div class="auth-desc">設定一組「日誌密碼」，日誌、星盤和算過的人會先在你的裝置上加密再存到雲端，<strong>版主也看不到內容</strong>。在電腦或新手機輸入同一組密碼，就能看到同一份日誌。</div>
         <div class="vault-warn">⚠️ 請記好這組密碼：忘記了沒有人能幫你找回（連版主也不行），只能重設。</div>
         <input type="password" id="vaultNewPw" placeholder="日誌密碼（至少 6 個字）" autocomplete="new-password" />
         <input type="password" id="vaultNewPw2" placeholder="再輸入一次" autocomplete="new-password" />
@@ -648,7 +672,7 @@
       </div>
 
       <div id="vaultViewUnlock" class="hidden">
-        <div class="auth-desc">這個 LINE 帳號已經在其他裝置開啟加密同步。輸入當時設定的日誌密碼，這台裝置的日誌就會和其他裝置合併。</div>
+        <div class="auth-desc">這個 LINE 帳號已經在其他裝置開啟加密同步。輸入當時設定的日誌密碼，這台裝置的日誌和星盤就會和其他裝置合併。</div>
         <input type="password" id="vaultPw" placeholder="日誌密碼" autocomplete="current-password" />
         <button class="primary-btn" onclick="vaultUnlock()">解鎖並同步</button>
         <button class="link-btn" onclick="vaultView('vaultViewReset')">忘記密碼？</button>
@@ -697,7 +721,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.12.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.15.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -705,14 +729,14 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.12.0';
+    window.__APP_VERSION__ = 'v3.15.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
       var el = document.getElementById('authGateDesc');
       if (el && e && e.message && !window.__APP_LOAD_FAILED__) {
         el.style.color = '#f87171';
-        el.textContent = '系統載入錯誤：' + e.message + (e.lineno ? '（第 ' + e.lineno + ' 行）' : '') + '，請截圖給版主。';
+        el.textContent = '系統載入錯誤：' + e.message + (e.lineno ? '（第 ' + e.lineno + ' 行' + (e.colno ? ' 第 ' + e.colno + ' 欄' : '') + '）' : '') + '，請截圖給版主。';
       }
     });
     // 沒被接住的非同步錯誤：只記錄，不打斷使用者
@@ -732,11 +756,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.12.0"></script>
+  <script src="i18n.js?v=3.15.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.12.0"></script>
+  <script defer src="intuitive.js?v=3.15.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.12.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.15.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
