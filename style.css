@@ -1814,3 +1814,21 @@ img { -webkit-user-drag: none; }
 .jl-review-edit textarea { width: 100%; box-sizing: border-box; min-height: 84px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: var(--bg-input); color: var(--text-main); font-size: 16px; font-family: inherit; line-height: 1.6; resize: vertical; }
 .jl-review-btns { display: flex; gap: 8px; margin-top: 8px; }
 .jl-review-btns .primary-btn, .jl-review-btns .secondary-btn { width: auto; padding: 8px 16px; font-size: 0.84rem; }
+
+/* ===== v3.16.0 當日重要相位 ===== */
+.sky-aspects { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(129,140,248,0.22); }
+.sky-sub { margin: 10px 0 6px; font-size: 0.84rem; font-weight: 700; color: #c7d2fe; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sky-select { width: auto; max-width: 62%; padding: 3px 8px; margin: 0; font-size: 0.8rem; border-radius: 8px; }
+.sky-who { font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+.sky-empty { font-size: 0.82rem; color: var(--text-muted); padding: 4px 2px; }
+.sky-asp { border-radius: 10px; margin-bottom: 5px; background: rgba(255,255,255,0.04); border-left: 3px solid #94a3b8; }
+.sky-asp.soft { border-left-color: #34d399; } .sky-asp.hard { border-left-color: #f87171; } .sky-asp.conj { border-left-color: #facc15; }
+.sky-asp summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; font-size: 0.86rem; color: #eef0fa; list-style: none; }
+.sky-asp summary::-webkit-details-marker { display: none; }
+.sky-asp-main { flex: 1 1 auto; min-width: 0; }
+.sky-asp-main b { margin: 0 2px; color: #f5efd8; font-size: 1rem; }
+.sky-asp-orb { flex: 0 0 auto; font-size: 0.74rem; color: var(--text-muted); }
+.sky-exact { flex: 0 0 auto; font-size: 0.66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(212,175,55,0.18); color: #f3dd8a; border: 1px solid rgba(212,175,55,0.45); }
+.sky-rxmark { color: #fca5a5; font-size: 0.72rem; margin-left: 2px; }
+.sky-asp-note { padding: 0 10px 9px; font-size: 0.8rem; color: #cfd5ea; line-height: 1.6; }
+.sky-more { margin-top: 2px; } .sky-more > summary { cursor: pointer; color: var(--gold); font-size: 0.78rem; padding: 2px 4px 6px; }
