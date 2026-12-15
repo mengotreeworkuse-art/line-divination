@@ -1868,3 +1868,16 @@ img { -webkit-user-drag: none; }
 #big3Explain.hidden { display: none; }
 .big3-grid { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 560px) { .big3-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* v3.19.0 圖上點相位 → 說明面板 */
+.wheel-hi { display: block; padding: 12px 14px; }
+.wheel-hi.hidden { display: none; }
+.whc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.whc-head .whc-main { display: flex; flex-direction: column; flex: 1 1 auto; font-size: 1rem; }
+.whc-head .whc-orb { margin: 2px 0 0; }
+.whc-text { margin: 8px 0 0; font-size: 0.9rem; line-height: 1.6; color: #e6e9f5; }
+.whc-note { margin: 6px 0 0; font-size: 0.85rem; line-height: 1.55; color: #d8b4fe; }
+.wheel-hi .asp-save-btn { margin-top: 10px; }
+.asp-all { margin-top: 8px; }
+.asp-all > summary { cursor: pointer; color: var(--gold); font-size: 0.88rem; font-weight: 700; padding: 8px 2px; }
+.wheel-tip { font-size: 0.76rem; color: var(--text-muted); text-align: center; margin: 4px 0 6px; }
