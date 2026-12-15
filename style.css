@@ -1815,20 +1815,48 @@ img { -webkit-user-drag: none; }
 .jl-review-btns { display: flex; gap: 8px; margin-top: 8px; }
 .jl-review-btns .primary-btn, .jl-review-btns .secondary-btn { width: auto; padding: 8px 16px; font-size: 0.84rem; }
 
-/* ===== v3.16.0 當日重要相位 ===== */
-.sky-aspects { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(129,140,248,0.22); }
-.sky-sub { margin: 10px 0 6px; font-size: 0.84rem; font-weight: 700; color: #c7d2fe; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sky-select { width: auto; max-width: 62%; padding: 3px 8px; margin: 0; font-size: 0.8rem; border-radius: 8px; }
-.sky-who { font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+/* ===== v3.17.0 流年相位「記到日誌」 ===== */
 .sky-empty { font-size: 0.82rem; color: var(--text-muted); padding: 4px 2px; }
-.sky-asp { border-radius: 10px; margin-bottom: 5px; background: rgba(255,255,255,0.04); border-left: 3px solid #94a3b8; }
-.sky-asp.soft { border-left-color: #34d399; } .sky-asp.hard { border-left-color: #f87171; } .sky-asp.conj { border-left-color: #facc15; }
-.sky-asp summary { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; font-size: 0.86rem; color: #eef0fa; list-style: none; }
-.sky-asp summary::-webkit-details-marker { display: none; }
-.sky-asp-main { flex: 1 1 auto; min-width: 0; }
-.sky-asp-main b { margin: 0 2px; color: #f5efd8; font-size: 1rem; }
-.sky-asp-orb { flex: 0 0 auto; font-size: 0.74rem; color: var(--text-muted); }
-.sky-exact { flex: 0 0 auto; font-size: 0.66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(212,175,55,0.18); color: #f3dd8a; border: 1px solid rgba(212,175,55,0.45); }
-.sky-rxmark { color: #fca5a5; font-size: 0.72rem; margin-left: 2px; }
-.sky-asp-note { padding: 0 10px 9px; font-size: 0.8rem; color: #cfd5ea; line-height: 1.6; }
-.sky-more { margin-top: 2px; } .sky-more > summary { cursor: pointer; color: var(--gold); font-size: 0.78rem; padding: 2px 4px 6px; }
+.sky-exact { font-size: 0.66rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(212,175,55,0.18); color: #f3dd8a; border: 1px solid rgba(212,175,55,0.45); margin-left: 6px; }
+.asp-hint { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; margin: 4px 0 8px; }
+.asp-sub { margin: 14px 0 6px; font-size: 0.9rem; font-weight: 700; color: #c7d2fe; }
+.asp-orb { font-size: 0.74rem; color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+.asp-save-btn { margin-top: 10px; background: transparent; border: 1px solid rgba(212,175,55,0.55); color: var(--gold); border-radius: 999px; padding: 6px 14px; font-size: 0.8rem; cursor: pointer; width: auto; }
+.asp-save-btn:hover:not(:disabled) { background: rgba(212,175,55,0.14); }
+.asp-save-btn.saved, .asp-save-btn:disabled { opacity: 0.6; cursor: default; border-color: rgba(52,211,153,0.5); color: #6ee7b7; }
+.jl-ico.aspect { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.5); }
+.jl-asp { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.jl-asp-body { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.82rem; font-weight: 600; min-width: 78px; text-align: center; }
+.jl-asp-sym { font-size: 1.6rem; font-weight: 700; color: #f5efd8; }
+.jl-asp-sym.soft { color: #6ee7b7; } .jl-asp-sym.hard { color: #fca5a5; } .jl-asp-sym.conj { color: #fde68a; }
+
+/* ===== v3.18.0 星盤數據表、相位格、圖上高亮 ===== */
+#astroWheelSvg.has-hi line:not(#wheelHi line) { stroke-opacity: 0.18; }
+.wheel-hi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(129,140,248,0.12); border: 1px solid rgba(129,140,248,0.4); }
+.wheel-hi.hidden { display: none; }
+.whc-main { flex: 1 1 auto; font-size: 0.88rem; color: #eef0fa; }
+.whc-orb { font-size: 0.74rem; color: var(--text-muted); margin-left: 6px; }
+.whc-x { background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; padding: 2px 6px; width: auto; }
+.astro-data { margin: 6px 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.025); }
+.astro-data > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--gold); font-size: 0.92rem; }
+.astro-data > div { padding: 2px 12px 14px; }
+.dt-title { font-size: 0.84rem; font-weight: 700; color: #c7d2fe; margin: 8px 0 6px; }
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.dt-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.dt-table th { text-align: left; padding: 6px 8px; font-size: 0.74rem; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.14); }
+.dt-table td { padding: 6px 8px; border-bottom: 1px dashed rgba(255,255,255,0.08); color: #e6e9f5; white-space: nowrap; }
+.ag-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ag-table { border-collapse: collapse; font-size: 0.78rem; margin: 0 auto; }
+.ag-table th { min-width: 30px; height: 30px; text-align: center; color: #f5d061; font-weight: 700; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+.ag-table td { min-width: 30px; height: 30px; text-align: center; border: 1px solid rgba(255,255,255,0.08); padding: 0; }
+.ag-table td.ag-empty { background: rgba(0,0,0,0.25); }
+.ag-cell { cursor: pointer; line-height: 1; }
+.ag-cell:hover { background: rgba(255,255,255,0.1); }
+.ag-cell.soft { color: #6ee7b7; } .ag-cell.hard { color: #fca5a5; } .ag-cell.conj { color: #fde68a; }
+.ag-sym { display: block; font-size: 0.95rem; font-weight: 700; }
+.ag-orb { display: block; font-size: 0.55rem; opacity: 0.85; margin-top: 1px; }
+.asp-view-btn { margin-top: 10px; margin-right: 8px; background: transparent; border: 1px solid rgba(129,140,248,0.55); color: #c7d2fe; border-radius: 999px; padding: 6px 14px; font-size: 0.8rem; cursor: pointer; width: auto; }
+.asp-view-btn:hover { background: rgba(129,140,248,0.14); }
+.dt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dt-table th, .dt-table td { padding: 6px 6px; }
+@media (max-width: 480px) { .dt-table { font-size: 0.74rem; } .dt-grid { grid-template-columns: 1fr; } }
