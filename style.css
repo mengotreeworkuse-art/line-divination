@@ -1860,3 +1860,9 @@ img { -webkit-user-drag: none; }
 .dt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .dt-table th, .dt-table td { padding: 6px 6px; }
 @media (max-width: 480px) { .dt-table { font-size: 0.74rem; } .dt-grid { grid-template-columns: 1fr; } }
+.big3-item { cursor: pointer; transition: border-color .15s, background .15s; }
+.big3-item:hover { border-color: rgba(245,208,97,0.5); }
+.big3-item.active { border-color: var(--gold); background: rgba(245,208,97,0.1); }
+.big3-hint { font-size: 0.74rem; color: var(--text-muted); text-align: center; margin: -6px 0 10px; }
+#big3Explain { margin-bottom: 14px; }
+#big3Explain.hidden { display: none; }
