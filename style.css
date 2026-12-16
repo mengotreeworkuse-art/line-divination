@@ -1907,3 +1907,17 @@ img { -webkit-user-drag: none; }
 .geo-msg { font-size: 0.82rem; color: var(--text-muted); padding: 6px 2px; }
 .geo-msg.ok { color: #6ee7b7; }
 .geo-dms { font-size: 0.8rem; color: #bae6fd; margin: 4px 0 8px; }
+
+/* ===== v3.23.0 低調的橫向捲軸、行星資料面板 ===== */
+.dt-wrap, .ag-wrap { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent; padding-bottom: 2px; }
+.dt-wrap::-webkit-scrollbar, .ag-wrap::-webkit-scrollbar { height: 3px; background: transparent; }
+.dt-wrap::-webkit-scrollbar-track, .ag-wrap::-webkit-scrollbar-track { background: transparent; }
+.dt-wrap::-webkit-scrollbar-thumb, .ag-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 3px; }
+.whc-facts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 0.86rem; color: #e6e9f5; }
+.whc-facts span { display: inline-block; min-width: 5.5em; color: var(--text-muted); font-size: 0.78rem; }
+.asp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.asp-chip { width: auto; padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #e6e9f5; }
+.asp-chip b { font-size: 0.95rem; } .asp-chip i { font-style: normal; font-size: 0.7rem; opacity: 0.75; margin-left: 2px; }
+.asp-chip.aspect-harmonious { border-color: rgba(52,211,153,0.6); color: #a7f3d0; }
+.asp-chip.aspect-challenging { border-color: rgba(248,113,113,0.6); color: #fecaca; }
+.asp-chip.aspect-conjunction { border-color: rgba(245,208,97,0.6); color: #fde68a; }
