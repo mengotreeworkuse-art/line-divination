@@ -1886,3 +1886,24 @@ img { -webkit-user-drag: none; }
 .planet-chip { width: auto; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd; cursor: pointer; }
 .planet-chip.active { background: rgba(56,189,248,0.25); border-color: #38bdf8; color: #fff; }
 .whc-head > .icon-img, .whc-head > svg, .whc-head > img { flex: 0 0 auto; }
+
+/* ===== v3.21.0 容許度滑桿、出生地搜尋 ===== */
+.orb-box { margin: 10px 0 6px; padding: 10px 14px; border-radius: 12px; background: rgba(245,208,97,0.07); border: 1px solid rgba(245,208,97,0.3); }
+.orb-box.hidden { display: none; }
+.orb-head { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: #f5e3a0; font-weight: 700; }
+.orb-head b { color: var(--gold); font-size: 1rem; }
+.orb-reset { margin-left: auto; width: auto; background: transparent; border: 1px solid rgba(245,208,97,0.45); color: #f5e3a0; border-radius: 999px; padding: 3px 10px; font-size: 0.74rem; cursor: pointer; }
+#orbRange { width: 100%; margin: 8px 0 2px; accent-color: #f5d061; }
+.orb-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); }
+.birth-place > summary small { color: var(--text-muted); font-weight: 400; }
+.geo-row { display: flex; gap: 8px; align-items: center; }
+.geo-row input { flex: 1 1 auto; margin: 0; }
+.geo-row button { width: auto; white-space: nowrap; }
+.geo-results { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.geo-item { width: 100%; text-align: left; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #e6e9f5; cursor: pointer; font-size: 0.86rem; }
+.geo-item:hover { border-color: var(--gold); }
+.geo-item span { color: var(--text-muted); font-size: 0.78rem; }
+.geo-item i { font-style: normal; color: #bae6fd; font-size: 0.76rem; margin-left: auto; }
+.geo-msg { font-size: 0.82rem; color: var(--text-muted); padding: 6px 2px; }
+.geo-msg.ok { color: #6ee7b7; }
+.geo-dms { font-size: 0.8rem; color: #bae6fd; margin: 4px 0 8px; }

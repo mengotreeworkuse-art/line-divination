@@ -37,7 +37,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.20.0" />
+  <link rel="stylesheet" href="style.css?v=3.21.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -176,6 +176,34 @@
           <span id="chartMetaSummary"></span>
         </div>
 
+        <details id="birthPlaceBox" class="astro-data birth-place">
+          <summary>📍 出生地座標：<span id="birthPlaceSummary"></span>　<small>（點此確認／修改）</small></summary>
+          <div>
+            <div class="sky-note">宮位制：Placidus。上升、天頂和宮位會隨出生地經緯度改變；越接近出生的村鎮／醫院所在地，越準。</div>
+            <label for="bpQuery">搜尋出生地（縣市、鄉鎮區、城市，中英文都可以）</label>
+            <div class="geo-row"><input type="text" id="bpQuery" placeholder="例如：台南 東區、竹北、Tainan" onkeydown="if(event.key==='Enter')runGeoSearch('bp')" /><button type="button" class="secondary-btn" onclick="runGeoSearch('bp')">🔍 搜尋</button></div>
+            <div id="bpResults" class="geo-results"></div>
+            <div class="form-grid-2">
+              <div><label for="bpLat">緯度（北緯為正）</label><input type="number" step="0.0001" id="bpLat" oninput="updateDmsHints()" /></div>
+              <div><label for="bpLon">經度（東經為正）</label><input type="number" step="0.0001" id="bpLon" oninput="updateDmsHints()" /></div>
+            </div>
+            <div id="bpDms" class="geo-dms"></div>
+            <label for="bpTz">出生時區（自動判斷當年是否為夏令時間）</label>
+            <select id="bpTz">
+            <option value="Asia/Taipei" selected>台灣（UTC+8，含 1945–1979 夏令時間）</option>
+            <option value="Asia/Hong_Kong">香港（UTC+8，含歷史夏令時間）</option>
+            <option value="Asia/Shanghai">中國大陸（UTC+8，含 1986–1991 夏令時間）</option>
+            <option value="Asia/Singapore">新加坡、馬來西亞（UTC+8）</option>
+            <option value="Asia/Tokyo">日本（UTC+9）</option>
+            <option value="Asia/Seoul">韓國（UTC+9，含歷史夏令時間）</option>
+            <option value="Europe/London">英國（UTC+0，自動含夏令時間）</option>
+            <option value="America/New_York">美東紐約（UTC-5，自動含夏令時間）</option>
+            <option value="America/Los_Angeles">美西洛杉磯（UTC-8，自動含夏令時間）</option>
+          </select>
+            <button class="primary-btn" style="margin-top:10px;" onclick="bpSave()">💾 更新這張星盤的出生地</button>
+          </div>
+        </details>
+
         <!-- 新增星盤折疊表單 -->
         <div id="addChartForm" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
           <label for="newProfileName">星盤名稱 / 對象（例如：我自己、伴侶、親友）</label>
@@ -223,17 +251,22 @@
             <option value="51.5072,-0.1276,Europe/London,倫敦">英國 - 倫敦 (51.51°N, 0.13°W)</option>
           </select>
 
+          <label for="nwQuery">或用地名搜尋更精準的出生地（鄉鎮區、城市）</label>
+          <div class="geo-row"><input type="text" id="nwQuery" placeholder="例如：台南 東區、竹北、Tainan" onkeydown="if(event.key==='Enter')runGeoSearch('nw')" /><button type="button" class="secondary-btn" onclick="runGeoSearch('nw')">🔍 搜尋</button></div>
+          <div id="nwResults" class="geo-results"></div>
+
           <div class="form-grid-2">
             <div>
               <label for="newLat">緯度（北緯為正）</label>
-              <input type="number" step="0.0001" id="newLat" value="25.0330" />
+              <input type="number" step="0.0001" id="newLat" value="25.0330" oninput="updateDmsHints()" />
             </div>
             <div>
               <label for="newLon">經度（東經為正）</label>
-              <input type="number" step="0.0001" id="newLon" value="121.5654" />
+              <input type="number" step="0.0001" id="newLon" value="121.5654" oninput="updateDmsHints()" />
             </div>
           </div>
 
+          <div id="nwDms" class="geo-dms"></div>
           <label for="newTz">出生時區（自動判斷當年是否為夏令時間）</label>
           <select id="newTz">
             <option value="Asia/Taipei" selected>台灣（UTC+8，含 1945–1979 夏令時間）</option>
@@ -280,6 +313,11 @@
           <div class="wheel-legend">
             <span><i class="legend-dot" style="background:var(--gold);"></i>內圈：本命行星</span>
             <span id="transitLegend" class="hidden"><i class="legend-dot" style="background:var(--cyan);"></i>外圈：流年行星</span>
+          </div>
+          <div id="orbBox" class="orb-box">
+            <div class="orb-head"><span>🎚 本命相位容許度</span><b id="orbVal">3.0°</b><button type="button" class="orb-reset" onclick="setNatalOrb(3,true)">回預設 3°</button></div>
+            <input type="range" id="orbRange" min="0.5" max="10" step="0.5" value="3" oninput="setNatalOrb(this.value,false)" onchange="setNatalOrb(this.value,true)" />
+            <div class="orb-scale"><span>精準 0.5°</span><span>標準 3°</span><span>寬鬆 10°</span></div>
           </div>
           <div id="planetChips" class="planet-chips hidden"></div>
           <div id="transitTip" class="wheel-tip hidden">👆 點圖上的彩色虛線，看這個相位的說明</div>
@@ -735,7 +773,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.20.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.21.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -743,7 +781,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.20.0';
+    window.__APP_VERSION__ = 'v3.21.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -770,11 +808,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.20.0"></script>
+  <script src="i18n.js?v=3.21.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.20.0"></script>
+  <script defer src="intuitive.js?v=3.21.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.20.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.21.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
