@@ -2078,3 +2078,8 @@ img { -webkit-user-drag: none; }
   .form-grid-2 > div { min-width: 0; }
   .lc-line { font-size: 0.8rem; line-height: 1.8; }
 }
+
+/* ===== v3.29.4 手機輸入框字級 ≥16px，避免 iPhone 點擊輸入時整頁自動放大 ===== */
+@media (max-width: 820px) {
+  input[type=text], input[type=password], input[type=search], input[type=number], input[type=date], input[type=time], input[type=email], input[type=tel], input:not([type]), textarea, select { font-size: 16px !important; }
+}
