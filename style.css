@@ -2163,3 +2163,8 @@ img { -webkit-user-drag: none; }
 .daily-night small { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
 .daily-night .dc-done, .daily-night .dc-todo { margin: 0; flex: 0 0 auto; }
 #calStreak { color: #f5e3a0; font-weight: 700; }
+
+.pill-ic { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; vertical-align: -5px; margin-right: 6px; }
+.tab-btn.tab-daily .pill-ic { width: 24px; height: 24px; vertical-align: -7px; }
+.dc-label .astro-badge-img, .dc-label img { vertical-align: -6px; border-radius: 50%; }
+.daily-night .dc-ic { display: inline-flex; flex: 0 0 auto; }
