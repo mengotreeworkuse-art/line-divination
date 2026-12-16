@@ -1948,3 +1948,24 @@ img { -webkit-user-drag: none; }
 .lc-item.active .lc-state { background: #f5d061; color: #3b2a00; font-weight: 700; }
 .lc-age { font-size: 0.8rem; color: #bae6fd; margin: 2px 0 4px; }
 .lc-body p { margin: 4px 0 0; font-size: 0.86rem; line-height: 1.65; color: #dfe3f3; }
+
+/* ===== v3.26.0 日期前後鍵、容許度備註、相位格方向、生命週期記事 ===== */
+.date-nav { display: flex; gap: 8px; align-items: center; }
+.date-nav input { flex: 1 1 auto; min-width: 0; margin: 0; }
+.date-nav button { width: auto; white-space: nowrap; padding: 8px 12px; }
+.orb-note { font-size: 0.68rem; color: var(--text-muted); text-align: right; opacity: 0.8; margin: 2px 4px 0; }
+.orb-note.hidden { display: none; }
+.ag-corner { font-size: 0.62rem; line-height: 1.25; color: var(--text-muted) !important; font-weight: 400 !important; }
+.ag-table th.ag-row-t { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.5); }
+.ag-table th.ag-col-n { background: rgba(245,208,97,0.12); border-color: rgba(245,208,97,0.45); }
+.ag-table th img, .ag-table th .icon-img { vertical-align: middle; }
+.dt-table td img { vertical-align: middle; }
+.lc-notes { margin-top: 10px; }
+.lc-add { width: auto; background: transparent; border: 1px dashed rgba(245,208,97,0.55); color: #f5e3a0; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; cursor: pointer; }
+.lc-add small { opacity: 0.7; }
+.lc-entry { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(245,208,97,0.07); border-left: 3px solid #f5d061; }
+.lc-entry-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #f5e3a0; }
+.lc-entry-head button { width: auto; background: none; border: none; color: var(--text-muted); font-size: 0.74rem; cursor: pointer; padding: 2px 6px; }
+.lc-entry-text { margin-top: 4px; font-size: 0.88rem; line-height: 1.6; color: #e6e9f5; white-space: pre-wrap; }
+.lc-edit { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); }
+.lc-edit textarea { width: 100%; min-height: 90px; margin: 6px 0; }
