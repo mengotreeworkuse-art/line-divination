@@ -2098,3 +2098,25 @@ img { -webkit-user-drag: none; }
 .lc-notes-compact .lc-add.lc-add-icon { padding: 0; }
 .form-grid-2.form-stack { grid-template-columns: 1fr !important; gap: 4px; }
 .ymd-sel { margin-bottom: 10px; }
+
+/* v3.32.0 星盤分類快速篩選、自己、逆行標示、紀錄按鈕右上 */
+.chart-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; margin: 4px 0 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chart-chips::-webkit-scrollbar { display: none; }
+.chart-chips.hidden, .chart-search.hidden { display: none; }
+.cc-chip { flex: 0 0 auto; width: auto; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #d9def0; border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+.cc-chip small { margin-left: 5px; opacity: 0.6; font-size: 0.72rem; }
+.cc-chip.on { background: #f5d061; border-color: #f5d061; color: #3b2a00; font-weight: 700; }
+.chart-search { margin: 0 0 8px; }
+.chart-search input { width: 100%; margin: 0; }
+.cm-self { width: auto; background: none; border: 0; font-size: 1.05rem; padding: 0 4px; cursor: pointer; color: var(--text-muted); }
+.cm-self.on { color: #f5d061; }
+.self-check { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 0.84rem; color: #f5e3a0; }
+.self-check input { width: auto; margin: 0; }
+.retro-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 0.78rem; }
+.retro-line .sky-rx { color: #fb7185; font-weight: 700; }
+.retro-line .sky-rx.ok { color: var(--text-muted); font-weight: 400; }
+.retro-line .sky-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.3); color: #fecdd3; }
+.sky-rxmark { color: #fb7185; font-weight: 700; font-size: 0.8em; }
+.lc-top-r { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.lc-top-r .lc-add.lc-add-icon { margin: 0; width: 30px; height: 30px; flex: 0 0 auto; position: relative; }
+.lc-add-icon small { position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px; background: #f5d061; color: #3b2a00; font-size: 0.64rem; font-weight: 700; text-align: center; }

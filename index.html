@@ -37,7 +37,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.31.0" />
+  <link rel="stylesheet" href="style.css?v=3.32.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -169,6 +169,8 @@
           </div>
         </div>
 
+        <div id="chartChips" class="chart-chips hidden"></div>
+        <div id="chartSearchBox" class="chart-search hidden"><input type="search" id="chartSearch" placeholder="🔍 搜尋星盤名稱" autocomplete="off" oninput="chartSearchInput(this.value)" /></div>
         <div class="profile-bar">
           <select id="chartProfileSelect" onchange="onSelectChartProfile()"></select>
         </div>
@@ -187,6 +189,7 @@
               <div><label for="bpDate">出生日期</label><input type="date" id="bpDate" /></div>
               <div><label for="bpTime">出生時間</label><input type="time" id="bpTime" /></div>
             </div>
+            <label class="self-check"><input type="checkbox" id="bpIsSelf" /> ⭐ 這是我自己的星盤（開啟網頁時預設顯示這張）</label>
             <label for="bpEnName">英文姓名（護照上的英文名字，生命靈數用，選填；會統一存成大寫）</label>
             <input type="text" id="bpEnName" maxlength="60" />
             <div class="dt-title" style="margin-top:12px;">📍 出生地</div>
@@ -220,6 +223,7 @@
           <label for="newProfileName">星盤名稱 / 對象（例如：我自己、伴侶、親友）</label>
           <input type="text" id="newProfileName" placeholder="請輸入名稱" />
 
+          <label class="self-check"><input type="checkbox" id="newIsSelf" /> ⭐ 這是我自己的星盤（開啟網頁時預設顯示這張）</label>
           <label for="newEnName">英文姓名（護照上的英文名字，生命靈數用，選填；會統一存成大寫）</label>
           <input type="text" id="newEnName" placeholder="例如：WANG TA MING" autocomplete="off" autocapitalize="characters" spellcheck="false" />
           <div class="num-hint passport">⚠️ 一定要用<strong>護照上的英文名字</strong>，一個字母都不能差。拼法不同（例如 HSU 和 XU、CHIA 和 JIA），算出來的個性、靈魂驅策力和業的圖表都會不一樣。</div>
@@ -338,6 +342,7 @@
           <div id="planetChips" class="planet-chips"></div>
           <div id="transitOrbNote" class="orb-note">流年相位容許度：木星・土星 2°、天王星・海王星・冥王星 4°、其他 2°；月亮不畫線</div>
           <div id="wheelLegend" class="wheel-legend"><span><i class="lg-c g"></i>吉相位（順）</span><span><i class="lg-c r"></i>凶相位（有壓力）</span><span><i class="lg-c y"></i>合相</span></div>
+          <div id="retroLine" class="retro-line"></div>
           <div id="transitTip" class="wheel-tip">👆 點圖上的行星或彩色線，看說明</div>
         </div>
 
@@ -791,7 +796,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.31.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.32.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -799,7 +804,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.31.0';
+    window.__APP_VERSION__ = 'v3.32.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -826,11 +831,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.31.0"></script>
+  <script src="i18n.js?v=3.32.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.31.0"></script>
+  <script defer src="intuitive.js?v=3.32.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.31.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.32.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
