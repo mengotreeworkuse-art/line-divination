@@ -2128,3 +2128,12 @@ img { -webkit-user-drag: none; }
 .retro-line .rx-q { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); font-size: 0.66rem; text-align: center; margin-left: 2px; }
 .whc-retro { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(251,113,133,0.1); border-left: 3px solid #fb7185; font-size: 0.86rem; color: #fecdd3; }
 .whc-retro p { margin: 4px 0 0; line-height: 1.65; color: #ffe4e8; }
+
+/* v3.33.0 日誌：月相圖與天象用自己的圖示 */
+.sky-moon { display: flex; align-items: center; gap: 14px; margin: 8px 0 10px; padding: 10px 12px; border-radius: 14px; background: rgba(8,12,34,0.55); border: 1px solid rgba(245,227,160,0.14); }
+.moon-svg { flex: 0 0 auto; filter: drop-shadow(0 0 10px rgba(245,227,160,0.22)); }
+.sky-moon-name { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 1.35rem; font-weight: 700; color: #f6ecd0; letter-spacing: 0.06em; }
+.sky-moon-date { margin-top: 4px; font-size: 0.8rem; color: #a9b0cc; }
+.sky-moon-sub { margin-top: 6px; font-size: 0.86rem; color: #e6d9b0; }
+.sky-ic { display: inline-flex; vertical-align: middle; margin: 0 3px 0 2px; }
+.sky-chip { display: inline-flex; align-items: center; gap: 3px; }
