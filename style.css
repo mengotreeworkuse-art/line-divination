@@ -2087,3 +2087,14 @@ img { -webkit-user-drag: none; }
 .planet-ruler { padding: 2px 12px 9px 14px; font-size: 0.78rem; color: #f5e3a0; line-height: 1.5; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .planet-ruler b { color: var(--text-main, #fff); font-weight: 600; }
 .planet-ruler .pr-sub { color: var(--text-muted); }
+
+/* v3.31.0 出生日期（年月日）與時間（時分）下拉；事件紀錄小圖示按鈕 */
+.ymd-sel { display: flex; gap: 6px; align-items: center; }
+.ymd-sel select { flex: 1 1 0; min-width: 0; width: auto; margin: 0; padding-left: 10px; padding-right: 22px; }
+.ymd-sel select.ymd-y { flex: 1.35 1 0; }
+.hm-sel .hm-colon { color: var(--text-muted); font-weight: 700; }
+.lc-add.lc-add-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; margin: 6px 0 0 auto; border-radius: 50%; font-size: 1rem; line-height: 1; letter-spacing: 0; }
+.lc-notes-compact { margin-top: 2px; }
+.lc-notes-compact .lc-add.lc-add-icon { padding: 0; }
+.form-grid-2.form-stack { grid-template-columns: 1fr !important; gap: 4px; }
+.ymd-sel { margin-bottom: 10px; }
