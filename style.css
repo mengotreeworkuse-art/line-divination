@@ -2120,3 +2120,11 @@ img { -webkit-user-drag: none; }
 .lc-top-r { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 .lc-top-r .lc-add.lc-add-icon { margin: 0; width: 30px; height: 30px; flex: 0 0 auto; position: relative; }
 .lc-add-icon small { position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; line-height: 15px; border-radius: 999px; background: #f5d061; color: #3b2a00; font-size: 0.64rem; font-weight: 700; text-align: center; }
+
+.retro-line { flex-direction: column; gap: 4px; }
+.retro-line .rx-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.retro-line button { width: auto; font-family: inherit; cursor: pointer; }
+.retro-line .rx-lab { background: none; border: 0; padding: 0; font-size: 0.78rem; }
+.retro-line .rx-q { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); font-size: 0.66rem; text-align: center; margin-left: 2px; }
+.whc-retro { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(251,113,133,0.1); border-left: 3px solid #fb7185; font-size: 0.86rem; color: #fecdd3; }
+.whc-retro p { margin: 4px 0 0; line-height: 1.65; color: #ffe4e8; }
