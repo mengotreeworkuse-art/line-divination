@@ -519,7 +519,7 @@ input:focus, select:focus {
 
 #astroWheelSvg {
   width: 100%;
-  max-width: 480px;
+  max-width: 680px;
   height: auto;
   display: block;
   margin: 0 auto;
