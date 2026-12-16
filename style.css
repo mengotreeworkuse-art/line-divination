@@ -2060,3 +2060,21 @@ img { -webkit-user-drag: none; }
 .cm-move button { width: 28px; padding: 3px 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #dfe3f2; border-radius: 8px; cursor: pointer; } .cm-move button:disabled { opacity: 0.25; cursor: default; }
 .cm-row select { width: auto; max-width: 42%; font-size: 0.8rem; }
 .cm-empty { font-size: 0.76rem; color: var(--text-muted); padding: 6px 2px; }
+
+/* ===== v3.29.3 手機版面調整 ===== */
+.astro-sym-img { vertical-align: middle; object-fit: contain; }
+.section-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.lc-notes-compact { margin-top: 8px; padding: 0; background: none; border: none; box-shadow: none; }
+.lc-notes-compact .lc-add { padding: 7px 12px; font-size: 0.8rem; }
+@media (max-width: 520px) {
+  .section-header:has(.section-actions) { flex-direction: column; align-items: stretch; gap: 8px; }
+  .section-actions .secondary-btn { flex: 1 1 auto; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .date-nav { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; }
+  .date-nav button { padding: 8px 0; font-size: 0; }
+  .date-nav button::before { font-size: 0.95rem; }
+  .date-nav button:first-child::before { content: '◀'; } .date-nav button:last-child::before { content: '▶'; }
+  .date-nav input { width: 100%; min-width: 0; text-align: center; }
+  .form-grid-2 input, #bpDate, #bpTime { min-width: 0; width: 100%; box-sizing: border-box; }
+  .form-grid-2 > div { min-width: 0; }
+  .lc-line { font-size: 0.8rem; line-height: 1.8; }
+}
