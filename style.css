@@ -2137,3 +2137,29 @@ img { -webkit-user-drag: none; }
 .sky-moon-sub { margin-top: 6px; font-size: 0.86rem; color: #e6d9b0; }
 .sky-ic { display: inline-flex; vertical-align: middle; margin: 0 3px 0 2px; }
 .sky-chip { display: inline-flex; align-items: center; gap: 3px; }
+
+/* v3.34.0 晨光指引 */
+.tab-btn.tab-daily { grid-column: 1 / -1; padding: 11px 4px; font-size: 0.86rem; background: linear-gradient(135deg, rgba(245,208,97,0.16), rgba(124,93,250,0.16)); color: #f5e3a0; border-color: rgba(245,208,97,0.45); letter-spacing: 0.06em; }
+.tab-btn.tab-daily.active { box-shadow: 0 4px 18px rgba(245,208,97,0.25); }
+.daily-hello { text-align: center; margin-bottom: 6px; }
+.dh-title { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 1.25rem; font-weight: 700; color: #f6ecd0; letter-spacing: 0.06em; }
+.dh-streak { margin-top: 6px; display: inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(245,208,97,0.14); color: #f5e3a0; font-size: 0.82rem; font-weight: 700; }
+.dh-streak.dim { background: none; color: var(--text-muted); font-weight: 400; }
+.daily-sky { margin: 8px 0 14px; }
+.dc-label { margin: 14px 0 8px; font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.08em; }
+.daily-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.daily-card { width: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px 12px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(245,208,97,0.35); color: #eceffa; cursor: pointer; text-align: center; font-family: inherit; }
+.daily-card:active { transform: scale(0.98); }
+.daily-card .dc-ic { font-size: 2rem; line-height: 1.2; }
+.daily-card b { font-size: 1.02rem; color: #f5e3a0; }
+.daily-card small { font-size: 0.74rem; color: var(--text-muted); }
+.dc-done { margin-top: 4px; font-size: 0.72rem; padding: 2px 10px; border-radius: 999px; background: rgba(52,211,153,0.16); color: #6ee7b7; }
+.dc-todo { margin-top: 4px; font-size: 0.72rem; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); color: var(--text-muted); }
+.daily-night { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14); color: #eceffa; cursor: pointer; text-align: left; font-family: inherit; }
+.daily-night.hot { background: linear-gradient(135deg, rgba(124,93,250,0.22), rgba(245,208,97,0.1)); border-color: rgba(245,208,97,0.5); }
+.daily-night .dc-ic { font-size: 1.8rem; }
+.daily-night .dn-t { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.daily-night b { font-size: 1.02rem; color: #f5e3a0; }
+.daily-night small { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
+.daily-night .dc-done, .daily-night .dc-todo { margin: 0; flex: 0 0 auto; }
+#calStreak { color: #f5e3a0; font-weight: 700; }
