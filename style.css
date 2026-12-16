@@ -2013,3 +2013,6 @@ img { -webkit-user-drag: none; }
 .lc-cancel { background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.2); }
 
 .wheel-legend.natal-only span:nth-child(2) { display: none; }
+
+.wheel-legend span:nth-child(1) { display: none; }
+.wheel-legend.natal-only span:nth-child(1) { display: inline; }
