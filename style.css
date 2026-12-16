@@ -1969,3 +1969,47 @@ img { -webkit-user-drag: none; }
 .lc-entry-text { margin-top: 4px; font-size: 0.88rem; line-height: 1.6; color: #e6e9f5; white-space: pre-wrap; }
 .lc-edit { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); }
 .lc-edit textarea { width: 100%; min-height: 90px; margin: 6px 0; }
+
+/* ===== v3.28.0 ===== */
+#newEnName, #bpEnName, #numName, #numMatchName { text-transform: uppercase; }
+.wheel-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 0.7rem; color: var(--text-muted); margin: 6px 0 2px; }
+.wheel-legend i { display: inline-block; vertical-align: middle; margin-right: 5px; }
+.wheel-legend .lg-solid { width: 18px; border-top: 2px solid #34d399; }
+.wheel-legend .lg-dash { width: 18px; border-top: 2px dashed #f87171; }
+.wheel-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; }
+.wheel-legend .lg-dot.t { background: #38bdf8; } .wheel-legend .lg-dot.n { background: #f5d061; }
+#astroWheelSvg.has-focus .asp-line { opacity: 0.1; transition: opacity .2s; }
+#astroWheelSvg.has-focus .asp-line.on { opacity: 1; stroke-width: 2.4; stroke-opacity: 1; }
+/* 生命週期 */
+.lc-tip { font-size: 0.74rem; color: var(--text-muted); margin: 0 0 10px; line-height: 1.5; }
+.lc-line { margin: 6px 0 2px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 0.84rem; line-height: 1.9; }
+.lc-line b { color: #f5e3a0; font-weight: 600; }
+.lc-side.t { color: #7dd3fc; font-weight: 600; } .lc-side.n { color: #f5d061; font-weight: 600; }
+.lc-asp { font-size: 1.05rem; color: #fff; padding: 0 2px; }
+.lc-line .astro-badge-wrap, .lc-line .astro-glyph { vertical-align: middle; }
+.lc-past { margin: 0 0 10px; }
+.lc-past > summary { cursor: pointer; font-size: 0.82rem; color: var(--text-muted); padding: 4px 0; }
+/* 記錄區 */
+.lc-notes { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(160deg, rgba(245,208,97,0.09), rgba(139,92,246,0.07)); border: 1px solid rgba(245,208,97,0.28); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+.lc-notes-title { font-size: 0.86rem; letter-spacing: 0.08em; color: #f5e3a0; font-weight: 600; margin-bottom: 8px; }
+.lc-notes-title small { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(245,208,97,0.18); font-size: 0.7rem; }
+.lc-notes-empty { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; padding: 4px 2px 10px; }
+.lc-entry { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: rgba(14,18,36,0.55); border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid #f5d061; }
+.lc-entry-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lc-entry-date { font-size: 0.74rem; padding: 2px 10px; border-radius: 999px; background: rgba(245,208,97,0.14); color: #f5e3a0; letter-spacing: 0.04em; }
+.lc-entry-act button { width: auto; background: none; border: none; color: var(--text-muted); font-size: 0.74rem; cursor: pointer; padding: 2px 6px; }
+.lc-entry-act button:hover { color: #f5e3a0; }
+.lc-entry-text { margin-top: 8px; font-size: 0.9rem; line-height: 1.75; color: #eceffa; white-space: pre-wrap; }
+.lc-add { width: 100%; background: rgba(245,208,97,0.08); border: 1px dashed rgba(245,208,97,0.55); color: #f5e3a0; border-radius: 12px; padding: 9px 14px; font-size: 0.86rem; cursor: pointer; letter-spacing: 0.06em; }
+.lc-add:hover { background: rgba(245,208,97,0.16); }
+.lc-edit { margin: 0 0 10px; padding: 14px; border-radius: 14px; background: rgba(10,13,28,0.8); border: 1px solid rgba(245,208,97,0.45); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+.lc-edit-title { font-size: 0.92rem; font-weight: 600; color: #f5e3a0; margin-bottom: 8px; }
+.lc-edit label { display: block; font-size: 0.74rem; color: var(--text-muted); margin: 8px 0 4px; }
+.lc-edit input[type=date] { width: 100%; box-sizing: border-box; }
+.lc-edit textarea { width: 100%; box-sizing: border-box; min-height: 110px; line-height: 1.7; border-radius: 10px; resize: vertical; }
+.lc-edit-btns { display: flex; gap: 10px; margin-top: 12px; }
+.lc-edit-btns button { width: auto; border-radius: 999px; padding: 8px 22px; font-size: 0.86rem; cursor: pointer; }
+.lc-save { background: linear-gradient(135deg, #f5d061, #d9a441); color: #2b2008; border: none; font-weight: 700; }
+.lc-cancel { background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.2); }
+
+.wheel-legend.natal-only span:nth-child(2) { display: none; }
