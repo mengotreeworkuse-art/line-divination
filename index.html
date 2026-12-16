@@ -37,7 +37,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.29.4" />
+  <link rel="stylesheet" href="style.css?v=3.30.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -302,12 +302,12 @@
       <!-- 星盤檢視與流年切換 -->
       <div class="card-box">
         <div class="sub-tabs">
-          <button class="sub-tab-btn active" id="sub-natal" onclick="setAstroSubMode('natal')">☉ 本命盤解析</button>
-          <button class="sub-tab-btn" id="sub-transit" onclick="setAstroSubMode('transit')">🌌 流年運勢疊盤</button>
+          <button class="sub-tab-btn" id="sub-natal" onclick="setAstroSubMode('natal')">☉ 本命盤解析</button>
+          <button class="sub-tab-btn active transit-mode" id="sub-transit" onclick="setAstroSubMode('transit')">🌌 流年運勢疊盤</button>
         </div>
 
         <!-- 流年日期選擇器（僅流年模式顯示） -->
-        <div id="transitControls" class="hidden" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--cyan-dim); border:1px solid rgba(56,189,248,0.3);">
+        <div id="transitControls" style="margin-bottom:12px; padding:12px; border-radius:12px; background:var(--cyan-dim); border:1px solid rgba(56,189,248,0.3);">
           <label for="transitDateInput" style="color:var(--cyan); font-weight:600;">📅 選擇流年觀察日期</label>
           <div class="date-nav">
             <button type="button" class="secondary-btn" onclick="shiftTransitDate(-1)">◀ 前一天</button>
@@ -327,15 +327,15 @@
           <svg id="astroWheelSvg" viewBox="4 4 392 392" xmlns="http://www.w3.org/2000/svg"></svg>
           <div class="wheel-legend">
             <span><i class="legend-dot" style="background:var(--gold);"></i>內圈：本命行星</span>
-            <span id="transitLegend" class="hidden"><i class="legend-dot" style="background:var(--cyan);"></i>外圈：流年行星</span>
+            <span id="transitLegend"><i class="legend-dot" style="background:var(--cyan);"></i>外圈：流年行星</span>
           </div>
-          <div id="orbBox" class="orb-box">
+          <div id="orbBox" class="orb-box hidden">
             <div class="orb-head"><span>🎚 本命相位容許度</span><b id="orbVal">3.0°</b><button type="button" class="orb-reset" onclick="setNatalOrb(3,true)">回預設 3°</button></div>
             <input type="range" id="orbRange" min="0.5" max="10" step="0.5" value="3" oninput="setNatalOrb(this.value,false)" onchange="setNatalOrb(this.value,true)" />
             <div class="orb-scale"><span>精準 0.5°</span><span>標準 3°</span><span>寬鬆 10°</span></div>
           </div>
-          <div id="planetChips" class="planet-chips hidden"></div>
-          <div id="transitOrbNote" class="orb-note hidden">流年相位容許度：木星・土星 2°、天王星・海王星・冥王星 4°、其他 2°；月亮不畫線</div>
+          <div id="planetChips" class="planet-chips"></div>
+          <div id="transitOrbNote" class="orb-note">流年相位容許度：木星・土星 2°、天王星・海王星・冥王星 4°、其他 2°；月亮不畫線</div>
           <div id="wheelLegend" class="wheel-legend"><span><i class="lg-c g"></i>吉相位（順）</span><span><i class="lg-c r"></i>凶相位（有壓力）</span><span><i class="lg-c y"></i>合相</span></div>
           <div id="transitTip" class="wheel-tip">👆 點圖上的行星或彩色線，看說明</div>
         </div>
@@ -348,16 +348,18 @@
         <div id="big3Explain" class="hidden"></div>
 
         <!-- 本命視圖內容 -->
-        <div id="natalDetailSection">
+        <div id="natalDetailSection" class="hidden">
           <details class="astro-data">
-            <summary>📊 完整數據表（進階：行星・宮位・相位格）</summary>
+            <summary>📊 相位格與相位清單（進階）</summary>
             <div id="natalDataTables"></div>
           </details>
-          <div class="section-title" style="margin:12px 0 6px;">🪐 本命行星落點與 12 宮位場域（點擊展開詳解）</div>
-          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:8px;">
-            💡 點擊任一行星列，查看該宮位的講義關鍵字、象徵場域、工作／財帛／健康／戀愛提示
-          </div>
-          <div class="planet-list" id="natalPlanetList"></div>
+          <details class="astro-data" id="natalPlanetDetails">
+            <summary>🪐 行星落點・宮位・宮主星（也可以直接點星盤上的行星）</summary>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin:6px 0 8px;">
+              💡 點任一行星列，查看該宮位的講義關鍵字、宮主星、象徵場域、工作／財帛／健康／戀愛提示
+            </div>
+            <div class="planet-list" id="natalPlanetList"></div>
+          </details>
 
           <div class="section-title" style="margin:16px 0 8px;">📜 核心特質解讀</div>
           <div id="natalReadings"></div>
@@ -370,7 +372,7 @@
         </div>
 
         <!-- 流年視圖內容 -->
-        <div id="transitDetailSection" class="hidden">
+        <div id="transitDetailSection">
           <details class="astro-data">
             <summary>📊 完整數據表（進階：行星位置・相位格）</summary>
             <div id="transitDataTables"></div>
@@ -788,7 +790,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.29.4
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.30.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -796,7 +798,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.29.4';
+    window.__APP_VERSION__ = 'v3.30.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -823,11 +825,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.29.4"></script>
+  <script src="i18n.js?v=3.30.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.29.4"></script>
+  <script defer src="intuitive.js?v=3.30.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.29.4" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.30.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
