@@ -2168,3 +2168,21 @@ img { -webkit-user-drag: none; }
 .tab-btn.tab-daily .pill-ic { width: 24px; height: 24px; vertical-align: -7px; }
 .dc-label .astro-badge-img, .dc-label img { vertical-align: -6px; border-radius: 50%; }
 .daily-night .dc-ic { display: inline-flex; flex: 0 0 auto; }
+
+/* v3.34.2：晨光指引在主程式畫好之前的佔位（高度接近完成後，避免下方內容跳動） */
+.daily-loading { min-height: 600px; display: flex; align-items: flex-start; justify-content: center; padding-top: 28px; color: var(--text-muted, #9aa3c7); font-size: 0.9rem; letter-spacing: .05em; }
+
+/* v3.34.2：開啟時不讓畫面跳動
+   ・標題列：歡迎字樣變長時不換行（太長就用…），月光札記按鈕不會被擠到下一行
+   ・塔羅頁：牌組按鈕、牌組說明、牌陣按鈕在主程式畫好前先留好位置 */
+.header-sub-row { flex-wrap: nowrap; }
+.user-badge { border: 1px solid transparent; min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+#tab-journal { flex-shrink: 0; }
+#deckSwitcher:empty { min-height: 90px; }
+#deckMetaBar:empty { min-height: 84px; }
+select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
+/* 星盤頁：同步說明與「📝 星盤資料」在手機上通常各兩行，先留好高度，星盤算好時下方不會被往下推 */
+@media (max-width: 600px) {
+  #birthPlaceBox:not([open]) { min-height: 92px; } /* 名稱・生日・出生地，手機上通常兩行 */
+  .sync-status { min-height: 62px; align-content: flex-start; } /* 「星盤只存在這支手機…」兩行＋出生資料一行 */
+}

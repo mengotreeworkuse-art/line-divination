@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・戀愛合盤・生命靈數・占星百科</title>
   <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
@@ -20,10 +21,27 @@
         var age = ss && ss.saved_at ? Date.now() - ss.saved_at : -1;
         if (ss && ss.session && age >= 0 && age < 10 * 3600 * 1000) document.documentElement.classList.add('has-session');
       } catch (e) {}
+      // v3.34.2：從 LINE 圖文選單（https://liff.line.me/…?tab=xxx）打開時不再閃跳
+      // ① LINE 會先開「liff.state=…」的網址，liff.init 再轉址一次（整頁重新載入）。
+      //    第一次這頁只是過場，先不畫畫面（只留深色背景＋✦），避免看到畫面出現又消失。
+      // ② 第二次載入時，一開始就顯示要去的頁籤（見 body 最後的小程式），不再先出現星盤頁再跳過去。
+      try {
+        var q = new URLSearchParams(location.search), st = q.get('liff.state'), tab = q.get('tab');
+        if (!tab && st) { try { tab = new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('tab'); } catch (e) {} }
+        if (['daily', 'astro', 'love', 'dice', 'tarot', 'numerology', 'wiki', 'journal'].indexOf(tab) >= 0) window.__startTab = tab;
+        if (st) {
+          document.documentElement.classList.add('liff-redirect');
+          // 保險：萬一沒有轉址（例如在電腦瀏覽器要先登入），3.5 秒後一定顯示畫面
+          setTimeout(function () { document.documentElement.classList.remove('liff-redirect'); }, 3500);
+        }
+      } catch (e) {}
     })();
   </script>
   <style>
+    html { background: #0b0e1a; }
     html.i18n-pending body { visibility: hidden; }
+    html.liff-redirect body { visibility: hidden; }
+    html.liff-redirect::after { content: '✦'; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #f3d27a; opacity: .55; }
     html.has-session #authGateOverlay { opacity: 0; pointer-events: none; }
   </style>
   <!-- 先和資料庫、LINE 伺服器建立連線，登入時少等一點 -->
@@ -37,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.34.1" />
+  <link rel="stylesheet" href="style.css?v=3.34.2" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -159,7 +177,7 @@
   <div class="container">
     <!-- ==================== 模組一：本命盤 + 流年盤 + 多星盤管理 ==================== -->
     <section id="panel-daily" class="panel">
-      <div class="card-box" id="dailyRoot"></div>
+      <div class="card-box" id="dailyRoot"><div class="daily-loading">✦ 正在準備今天的指引…</div></div>
     </section>
 
     <section id="panel-astro" class="panel active">
@@ -690,6 +708,17 @@
       </div>
     </section>
   </div>
+  <script>
+    // v3.34.2：網址有 ?tab= 時，畫面一出來就是那個頁籤（app.js 載入後會再正式切換、畫出內容）
+    (function () {
+      var t = window.__startTab; if (!t) return;
+      ['daily', 'astro', 'love', 'dice', 'tarot', 'numerology', 'wiki', 'journal'].forEach(function (id) {
+        var b = document.getElementById('tab-' + id), p = document.getElementById('panel-' + id);
+        if (b) b.classList.toggle('active', id === t);
+        if (p) p.classList.toggle('active', id === t);
+      });
+    })();
+  </script>
 
   <!-- ==================== 牌卡高清大圖與完整解讀 Lightbox (v3.2) ==================== -->
   <div id="cardLightboxModal" class="auth-gate hidden" onclick="if (event.target === this) closeCardLightbox()">
@@ -801,7 +830,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.34.1
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.34.2
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -809,7 +838,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.34.1';
+    window.__APP_VERSION__ = 'v3.34.2';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -836,11 +865,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.34.1"></script>
+  <script src="i18n.js?v=3.34.2"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.34.1"></script>
+  <script defer src="intuitive.js?v=3.34.2"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.34.1" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.34.2" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
