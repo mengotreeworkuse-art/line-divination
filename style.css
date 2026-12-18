@@ -2277,3 +2277,18 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
   .journal-pill-btn { padding: 4px 9px; font-size: 0.74rem; }
   .journal-pill-btn .pill-ic { width: 18px; height: 18px; margin-right: 4px; }
 }
+
+/* v3.35.2：心情月相、隨筆存好後變純文字、同步備註放最下面 */
+.mood-btn .mood-ic { display: flex; align-items: center; justify-content: center; height: 32px; }
+.mood-btn .mood-moon { display: block; transition: transform .2s ease, filter .2s ease; }
+.mood-btn.selected .mood-moon { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(245,208,97,0.55)); }
+.mood-btn .mood-lb { font-size: 0.72rem; letter-spacing: 0.02em; }
+.cal-day-marks .mood-moon { display: inline-block; vertical-align: middle; }
+.jn-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.jn-btn { border: 1px solid rgba(245,208,97,0.55); background: rgba(245,208,97,0.12); color: var(--gold); border-radius: 999px; padding: 6px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.jn-btn.jn-cancel { border-color: var(--border); background: none; color: var(--text-muted); font-weight: 400; }
+.jn-view { display: flex; align-items: flex-start; gap: 10px; padding: 4px 2px 2px; }
+.jn-text { flex: 1; min-width: 0; font-size: 0.95rem; line-height: 1.8; white-space: pre-wrap; word-break: break-word; color: var(--text-main, #e8e6f0); }
+.jn-text.empty { color: var(--text-muted); font-size: 0.85rem; }
+.jn-view .jn-btn { flex: 0 0 auto; padding: 4px 12px; font-size: 0.78rem; }
+.journal-foot-bottom { margin: 6px 4px 0; padding: 14px 4px 4px; }
