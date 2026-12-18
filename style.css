@@ -2391,3 +2391,21 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .mead-asp { font-size: 1.3rem; font-weight: 700; } .mead-asp.aspect-harmonious { color: #34d399; } .mead-asp.aspect-challenging { color: #f87171; } .mead-asp.aspect-conjunction { color: #f5d061; }
 .mead-sub { text-align: center; font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 .mead-note { font-size: 0.8rem; color: #fcd34d !important; }
+
+/* v3.39.0 雙人合盤圖 */
+.syn-pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; margin-bottom: 12px; }
+.syn-pick-col { min-width: 0; } .syn-pick-col select { width: 100%; margin-bottom: 0; }
+.syn-swap { height: 42px; width: 38px; border-radius: 10px; border: 1px solid rgba(244,114,182,0.5); background: rgba(244,114,182,0.12); color: #f9a8d4; font-size: 1.1rem; cursor: pointer; transform: rotate(90deg); }
+@media (max-width: 480px) { .syn-pick { grid-template-columns: 1fr; } .syn-swap { transform: none; width: 100%; height: 30px; } }
+.syn-wheel-box { margin: 4px 0 14px; }
+.syn-legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+.syn-legend b { color: var(--text-main, #e8e6f0); margin-right: 10px; }
+.syn-lg.a { color: #f5d061; } .syn-lg.b { color: #f9a8d4; }
+.syn-wheel { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.syn-tip { text-align: center; font-size: 0.76rem; color: var(--text-muted); margin: 6px 0; }
+.syn-houses { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.syn-house { flex: 1 1 140px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 0.86rem; display: flex; flex-direction: column; }
+.syn-house small { color: var(--text-muted); font-size: 0.74rem; margin-top: 2px; }
+.syn-who { font-weight: 700; color: #f5e3a0; }
+.syn-card { cursor: pointer; } .syn-card:active { transform: scale(0.99); }
+.syn-same { text-align: center; padding: 18px 10px; color: var(--text-muted); font-size: 0.86rem; }
