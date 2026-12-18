@@ -2308,3 +2308,5 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .echo-tcards { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .echo-tcard { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .echo-tcard .jl-thumb-img img.reversed { transform: rotate(180deg); }
+/* v3.36.2：我分享的迴響裡的刪除說明 */
+.echo-mine-tip { font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; margin: 10px 0 0; }
