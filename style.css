@@ -2310,3 +2310,21 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .echo-tcard .jl-thumb-img img.reversed { transform: rotate(180deg); }
 /* v3.36.2：我分享的迴響裡的刪除說明 */
 .echo-mine-tip { font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; margin: 10px 0 0; }
+
+/* v3.37.0：星河迴響的提醒 */
+#tab-echo { position: relative; }
+.pill-dot { position: absolute; top: -7px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f43f5e; color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #0b0e1a, 0 0 10px rgba(244,63,94,0.6); }
+.pill-dot.admin { background: #f59e0b; box-shadow: 0 0 0 2px #0b0e1a, 0 0 10px rgba(245,158,11,0.6); }
+.daily-echo { margin-top: 4px; }
+.daily-echo:empty { display: none; }
+.de-new { margin-left: 8px; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(244,63,94,0.18); color: #fda4af; font-weight: 700; }
+.daily-echo-card { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(167,139,250,0.4); background: linear-gradient(160deg, rgba(124,93,250,0.16), rgba(56,189,248,0.06)); color: var(--text-main, #e8e6f0); cursor: pointer; }
+.de-topic { font-size: 0.82rem; color: #d9ccff; font-weight: 700; }
+.de-story { font-size: 0.9rem; line-height: 1.7; }
+.de-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.74rem; color: var(--text-muted); }
+.de-go { margin-left: auto; color: #c4b5fd; font-weight: 700; }
+.echo-mine-news { margin: 12px 0 4px; padding: 9px 12px; border-radius: 10px; background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.35); color: #fecdd3; font-size: 0.84rem; line-height: 1.6; }
+.echo-digest-btn { display: block; margin: 0 0 10px auto; }
+/* v3.37.0：沒有訊息時提示框完全隱藏（以前只是移到畫面外，iPhone 回彈時可能露出一小塊） */
+.toast { opacity: 0; visibility: hidden; transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s; }
+.toast.show { opacity: 1; visibility: visible; transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s; }
