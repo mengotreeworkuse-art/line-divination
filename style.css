@@ -2428,3 +2428,6 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .ep-go { flex: 0 0 auto; font-size: 0.76rem; font-weight: 700; color: #c4b5fd; }
 .ep-empty { text-align: center; font-size: 0.86rem; line-height: 1.8; color: var(--text-muted); padding: 14px 6px; }
 .ep-go-btns { display: flex; gap: 8px; } .ep-go-btns .secondary-btn { flex: 1; }
+/* v3.39.2：暱稱建議 */
+.es-nick-sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.es-nick-sugs .echo-chip { font-size: 0.78rem; padding: 5px 10px; }
