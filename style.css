@@ -2294,3 +2294,17 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .journal-foot-bottom { margin: 6px 4px 0; padding: 14px 4px 4px; }
 /* v3.36.0：自己的分享只顯示「N 人有感」 */
 .echo-res-mine { font-size: 0.78rem; color: #d9ccff; }
+
+/* v3.36.1：星河迴響的星象改成圖像（沿用月光札記的圓形徽章、牌卡縮圖） */
+.echo-topic { display: block; padding: 12px 8px 10px; background: radial-gradient(ellipse at 50% 0%, rgba(124,93,250,0.16), rgba(255,255,255,0.03) 70%); }
+.echo-topic .echo-vis { margin-top: 0; }
+.echo-topic .jl-dice .jl-die, .echo-topic .jl-asp-body { font-size: 0.8rem; }
+.echo-vis-one { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.echo-vis-one b { font-size: 1rem; color: #f5e3a0; }
+.echo-orb-emo { font-size: 1.6rem; }
+.echo-orb-txt { font-size: 1rem; font-weight: 700; color: #f5e3a0; }
+.echo-vis-cap { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+.echo-deck { margin: 0 0 8px; color: #f5e3a0; font-weight: 600; }
+.echo-tcards { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.echo-tcard { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.echo-tcard .jl-thumb-img img.reversed { transform: rotate(180deg); }
