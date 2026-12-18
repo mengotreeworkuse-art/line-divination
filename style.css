@@ -2186,3 +2186,13 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
   #birthPlaceBox:not([open]) { min-height: 92px; } /* 名稱・生日・出生地，手機上通常兩行 */
   .sync-status { min-height: 62px; align-content: flex-start; } /* 「星盤只存在這支手機…」兩行＋出生資料一行 */
 }
+
+/* v3.34.5：人生週期卡「流年…□ 本命…」不在中間亂斷行：兩半各自不拆，放不下時第二半整個換到下一行 */
+.lc-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 0; }
+.lc-half { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+
+/* v3.34.5：日誌頁的同步、備份、說明移到月曆下方，當作備註 */
+.journal-foot { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(212,175,55,0.25); }
+.journal-sync-line { font-size: 0.8rem; color: var(--text-muted, #9aa3c7); margin-bottom: 8px; }
+.journal-foot .journal-backup-row { margin: 0 0 10px; }
+.journal-foot .sync-explain { margin: 0; }
