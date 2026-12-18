@@ -2409,3 +2409,22 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .syn-who { font-weight: 700; color: #f5e3a0; }
 .syn-card { cursor: pointer; } .syn-card:active { transform: scale(0.99); }
 .syn-same { text-align: center; padding: 18px 10px; color: var(--text-muted); font-size: 0.86rem; }
+
+/* v3.39.1 分享入口：日誌每則右上角「✨ 分享」、星河頁大按鈕與挑選視窗 */
+.jl-share-btn { margin-left: auto; border: 1px solid rgba(167,139,250,0.6); background: rgba(124,93,250,0.2); color: #e9e1ff; border-radius: 999px; padding: 3px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.jl-share-done { margin-left: auto; font-size: 0.72rem; color: #c4b5fd; white-space: nowrap; }
+.jl-head .jl-share-btn + .log-del-btn, .jl-head .jl-share-done + .log-del-btn { margin-left: 6px; }
+.echo-share-cta { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 14px; padding: 12px; border-radius: 14px; border: 1px solid rgba(167,139,250,0.7); background: linear-gradient(135deg, rgba(124,93,250,0.45), rgba(56,189,248,0.22)); color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: 0.05em; cursor: pointer; box-shadow: 0 4px 18px rgba(124,93,250,0.3); }
+.echo-share-cta small { font-size: 0.74rem; font-weight: 400; color: #e9e1ff; letter-spacing: 0; }
+.ep-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; margin-top: 4px; }
+.ep-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--text-main, #e8e6f0); cursor: pointer; }
+.ep-row.done { opacity: 0.5; cursor: default; }
+.ep-ic { font-size: 1.3rem; flex: 0 0 auto; }
+.ep-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ep-top { display: flex; justify-content: space-between; gap: 6px; font-size: 0.74rem; color: var(--text-muted); }
+.ep-top b { color: #e9e1ff; }
+.ep-title { font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-note { font-size: 0.76rem; color: #f5e3a0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-go { flex: 0 0 auto; font-size: 0.76rem; font-weight: 700; color: #c4b5fd; }
+.ep-empty { text-align: center; font-size: 0.86rem; line-height: 1.8; color: var(--text-muted); padding: 14px 6px; }
+.ep-go-btns { display: flex; gap: 8px; } .ep-go-btns .secondary-btn { flex: 1; }
