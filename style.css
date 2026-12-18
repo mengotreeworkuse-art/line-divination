@@ -2292,3 +2292,5 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .jn-text.empty { color: var(--text-muted); font-size: 0.85rem; }
 .jn-view .jn-btn { flex: 0 0 auto; padding: 4px 12px; font-size: 0.78rem; }
 .journal-foot-bottom { margin: 6px 4px 0; padding: 14px 4px 4px; }
+/* v3.36.0：自己的分享只顯示「N 人有感」 */
+.echo-res-mine { font-size: 0.78rem; color: #d9ccff; }
