@@ -2266,3 +2266,14 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .es-warn { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(245,158,11,0.1); color: #fcd34d; font-size: 0.78rem; line-height: 1.6; }
 .es-msg { min-height: 1.2em; margin: 10px 0 6px; font-size: 0.82rem; color: #fca5a5; }
 #esStory { min-height: 96px; }
+
+/* v3.35.1：星河迴響改成標題列的按鈕，和月光札記並排 */
+.echo-pill-btn { border-color: #a78bfa; background: rgba(124,93,250,0.18); color: #d9ccff; }
+.echo-pill-btn.active { background: linear-gradient(135deg, #a78bfa, #7c5dfa); color: #fff; box-shadow: 0 2px 12px rgba(124,93,250,0.4); }
+.echo-pill-btn .pill-emo { font-size: 1rem; margin-right: 4px; line-height: 1; }
+#tab-echo { flex-shrink: 0; }
+.header-sub-row { gap: 6px; }
+@media (max-width: 400px) {
+  .journal-pill-btn { padding: 4px 9px; font-size: 0.74rem; }
+  .journal-pill-btn .pill-ic { width: 18px; height: 18px; margin-right: 4px; }
+}
