@@ -2540,3 +2540,9 @@ select.finder-hidden-select { display: none !important; }
 .fam-hdesc b { font-size: 0.86rem; }
 .fam-hdesc small { font-size: 0.75rem; color: var(--text-muted); }
 .fam-hrow.hot .fam-hdesc small { color: #f5d061; }
+
+/* v3.44.0 合盤預設 */
+.syn-mode-toggle { margin-bottom: 6px; }
+.syn-default { text-align: right; margin: 0 4px 12px; font-size: 0.78rem; color: var(--text-muted); min-height: 1.2em; }
+.syn-default button { width: auto; margin: 0; padding: 2px 4px; border: 0; background: none; color: #c4b5fd; font-size: 0.78rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.syn-default .is-def { color: #f5d061; }
