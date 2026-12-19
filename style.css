@@ -2473,3 +2473,12 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .ls-chip small { margin-left: 4px; opacity: 0.7; }
 .ls-chip.on { background: rgba(244,114,182,0.3); border-color: #f9a8d4; color: #fff; font-weight: 700; }
 .ls-group { padding: 8px 10px 3px; font-size: 0.72rem; font-weight: 700; color: #c4b5fd; letter-spacing: 0.04em; }
+
+/* v3.41.1 只留搜尋框、已帶入提示；最高分戀人只用皇冠標示，亮框只給點開的那顆 */
+select.finder-hidden-select { display: none !important; }
+.finder-picked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: -4px 0 10px; padding: 7px 12px; border-radius: 10px; background: rgba(245,208,97,0.08); border: 1px solid rgba(245,208,97,0.3); font-size: 0.84rem; color: var(--text-muted); }
+.finder-picked b { color: var(--gold, #f5d061); }
+.finder-picked button { width: auto; margin: 0; border: 0; background: none; color: #f9a8d4; font-size: 0.8rem; cursor: pointer; padding: 2px 4px; }
+#loverScoreGrid .lover-box.top-lover { border-color: rgba(244,114,182,0.25); background: rgba(255,255,255,0.03); }
+#loverScoreGrid .lover-box.top-lover:not(.open) .lover-name { color: #f5e3a0; }
+#loverScoreGrid .lover-box.open { border-color: #f9a8d4; background: rgba(244,114,182,0.22); }
