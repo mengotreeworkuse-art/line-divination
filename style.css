@@ -2401,7 +2401,8 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .syn-legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
 .syn-legend b { color: var(--text-main, #e8e6f0); margin-right: 10px; }
 .syn-lg.a { color: #f5d061; } .syn-lg.b { color: #f9a8d4; }
-.syn-wheel { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.syn-wheel { width: 100%; max-width: 680px; display: block; margin: 0 auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5)); }
+@media (max-width: 600px) { .syn-wheel { width: calc(100% + 32px); max-width: none; margin: 0 -16px; } }
 .syn-tip { text-align: center; font-size: 0.76rem; color: var(--text-muted); margin: 6px 0; }
 .syn-houses { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .syn-house { flex: 1 1 140px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 0.86rem; display: flex; flex-direction: column; }
@@ -2431,3 +2432,21 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 /* v3.39.2：暱稱建議 */
 .es-nick-sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .es-nick-sugs .echo-chip { font-size: 0.78rem; padding: 5px 10px; }
+
+/* v3.40.0 星際戀人搜尋星盤、合盤相位清單收合 */
+.love-search { position: relative; margin: 2px 0 10px; }
+.love-search input { width: 100%; margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(244,114,182,0.45); background: rgba(15,20,40,0.85); color: var(--text-main, #e8e6f0); font-size: 0.95rem; }
+.love-search input:focus { outline: none; border-color: #f9a8d4; box-shadow: 0 0 0 3px rgba(244,114,182,0.18); }
+.love-search-results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; max-height: 300px; overflow-y: auto; padding: 6px; border-radius: 12px; border: 1px solid rgba(244,114,182,0.4); background: #151a30; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }
+.ls-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--text-main, #e8e6f0); font-size: 0.9rem; cursor: pointer; }
+.ls-row:hover, .ls-row.first { background: rgba(244,114,182,0.14); }
+.ls-row.cur { color: var(--gold, #f5d061); }
+.ls-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-meta { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
+.ls-meta i { font-style: normal; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(167,139,250,0.18); color: #d8ccff; }
+.ls-cur { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(245,208,97,0.6); color: #f5d061; white-space: nowrap; }
+.ls-empty, .ls-more { padding: 10px; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+.syn-asp-details { margin-top: 10px; }
+.syn-asp-details > summary { color: #f9a8d4; }
+.syn-asp-details[open] > summary { margin-bottom: 8px; }
+.syn-asp-details > div.reading-card { padding: 12px 14px; margin: 0 10px 10px; }
