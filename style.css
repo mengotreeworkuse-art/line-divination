@@ -2515,3 +2515,28 @@ select.finder-hidden-select { display: none !important; }
 .fam-asp-body .whc-orb { margin-left: 6px; font-size: 0.75rem; color: var(--text-muted); }
 .fam-asp-list { padding: 0 8px 8px; }
 .fam-asp-names b { white-space: nowrap; }
+
+/* v3.43.0 合盤圖宮位切換、家庭宮位新版 */
+.syn-hside { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; font-size: 0.8rem; color: var(--text-muted); }
+.syn-hside button { width: auto; margin: 0; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: var(--text-muted); font-size: 0.8rem; cursor: pointer; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syn-hside button.a.on { border-color: #f5d061; color: #f5d061; background: rgba(245,208,97,0.14); font-weight: 700; }
+.syn-hside button.b.on { border-color: #f9a8d4; color: #f9a8d4; background: rgba(249,168,212,0.14); font-weight: 700; }
+.syn-tip b { color: #fff; }
+.fam-tip-top { margin: 2px 0 10px; }
+.fam-tip-top b { color: #f5e3a0; }
+.fam-hgroup { margin-top: 10px; }
+.fam-hhead { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 6px; }
+.fam-hgroup.from-a .fam-hhead b:first-child { color: #f5d061; }
+.fam-hgroup.from-a .fam-hhead b:last-child { color: #f9a8d4; }
+.fam-hgroup.from-b .fam-hhead b:first-child { color: #f9a8d4; }
+.fam-hgroup.from-b .fam-hhead b:last-child { color: #f5d061; }
+.fam-hrow { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 5px; padding: 7px 10px; border-radius: 10px; border: 1px solid transparent; background: rgba(255,255,255,0.04); color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.88rem; }
+.fam-hrow.hot { background: rgba(245,208,97,0.1); border-color: rgba(245,208,97,0.38); }
+.fam-hpl { display: flex; align-items: center; gap: 5px; flex: 0 0 4.8em; font-weight: 600; }
+.fam-harrow { color: var(--text-muted); flex: 0 0 auto; }
+.fam-hno { flex: 0 0 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; background: rgba(255,255,255,0.08); }
+.fam-hrow.hot .fam-hno { background: #f5d061; color: #1a1530; }
+.fam-hdesc { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.fam-hdesc b { font-size: 0.86rem; }
+.fam-hdesc small { font-size: 0.75rem; color: var(--text-muted); }
+.fam-hrow.hot .fam-hdesc small { color: #f5d061; }
