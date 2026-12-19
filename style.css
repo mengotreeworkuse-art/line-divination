@@ -2498,3 +2498,20 @@ select.finder-hidden-select { display: none !important; }
 .fam-counts .fam-badge { margin: 0 4px 4px 0; }
 .fam-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 10px 8px; line-height: 1.6; }
 .fam-note b { color: #f5e3a0; margin-right: 6px; }
+
+/* v3.42.1 親子相位：一行一組，點了才打開說明 */
+.fam-asp { border-radius: 10px; margin-top: 6px; background: rgba(255,255,255,0.035); border: 1px solid transparent; }
+.fam-asp.open { border-color: rgba(245,208,97,0.4); background: rgba(245,208,97,0.07); }
+.fam-asp-row { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 9px 10px; border: 0; background: none; color: var(--text-main); font-size: 0.86rem; text-align: left; cursor: pointer; }
+.fam-asp-row .aspect-badge { flex: 0 0 auto; margin: 0; }
+.fam-asp-names { flex: 1; min-width: 0; line-height: 1.4; }
+.fam-asp-names .pa { color: #f5d061; font-weight: 600; }
+.fam-asp-names .pb { color: #f9a8d4; font-weight: 600; }
+.fam-asp-names .sym { color: var(--text-muted); }
+.fam-asp-cat { flex: 0 0 auto; font-size: 0.9rem; }
+.fam-asp-arrow { flex: 0 0 auto; color: var(--text-muted); transition: transform .15s; }
+.fam-asp.open .fam-asp-arrow { transform: rotate(180deg); }
+.fam-asp-body { padding: 0 12px 10px; font-size: 0.88rem; line-height: 1.65; }
+.fam-asp-body .whc-orb { margin-left: 6px; font-size: 0.75rem; color: var(--text-muted); }
+.fam-asp-list { padding: 0 8px 8px; }
+.fam-asp-names b { white-space: nowrap; }
