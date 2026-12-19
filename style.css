@@ -2450,3 +2450,26 @@ select#tarotSpread:empty { min-height: 134px; visibility: hidden; }
 .syn-asp-details > summary { color: #f9a8d4; }
 .syn-asp-details[open] > summary { margin-bottom: 8px; }
 .syn-asp-details > div.reading-card { padding: 12px 14px; margin: 0 10px 10px; }
+
+/* v3.41.0 五大星際戀人：五顆行星一排，點了才打開說明；搜尋框的分類標籤與分組 */
+#loverScoreGrid.lover-score-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 8px; }
+#loverScoreGrid .lover-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px 8px; color: inherit; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
+#loverScoreGrid .lover-box:active { transform: scale(0.96); }
+#loverScoreGrid .lover-box.open { border-color: #f9a8d4; background: rgba(244,114,182,0.22); box-shadow: 0 0 0 2px rgba(244,114,182,0.25); }
+#loverScoreGrid .lover-ic { display: block; line-height: 0; }
+#loverScoreGrid .lover-name { font-size: 0.74rem; line-height: 1.25; margin-top: 4px; word-break: keep-all; }
+#loverScoreGrid .lover-pts { font-size: 0.9rem; }
+.lover-crown { position: absolute; top: -9px; right: 50%; transform: translateX(50%); font-size: 0.85rem; line-height: 1; }
+.lover-hint { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 2px 0 8px; }
+.lover-detail h4 { display: flex; align-items: center; gap: 8px; }
+.lover-detail h4 .whc-x { margin-left: auto; }
+.lover-why { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; font-size: 0.76rem; color: var(--text-muted); }
+.lover-why b { color: #f9a8d4; margin-right: 2px; }
+.lover-why span { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+@media (max-width: 400px) { #loverScoreGrid .lover-name { font-size: 0.68rem; } }
+.ls-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.08); scrollbar-width: none; }
+.ls-chips::-webkit-scrollbar { display: none; }
+.ls-chip { flex: 0 0 auto; border: 1px solid rgba(167,139,250,0.45); background: rgba(167,139,250,0.1); color: #ddd3ff; border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+.ls-chip small { margin-left: 4px; opacity: 0.7; }
+.ls-chip.on { background: rgba(244,114,182,0.3); border-color: #f9a8d4; color: #fff; font-weight: 700; }
+.ls-group { padding: 8px 10px 3px; font-size: 0.72rem; font-weight: 700; color: #c4b5fd; letter-spacing: 0.04em; }

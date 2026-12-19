@@ -55,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.40.0" />
+  <link rel="stylesheet" href="style.css?v=3.41.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -425,7 +425,7 @@
           <div class="section-title" style="color:var(--pink);">💞 五大星際戀人計分（木／土／天／海／冥）</div>
         </div>
         <div class="love-search">
-          <input type="search" id="loveSearchInput" placeholder="🔍 搜尋星盤：輸入名字或生日" autocomplete="off" enterkeyhint="search" oninput="loveSearchRender()" onfocus="loveSearchRender()" onkeydown="loveSearchKey(event)" onblur="loveSearchHide()" />
+          <input type="search" id="loveSearchInput" placeholder="🔍 搜尋星盤：輸入名字或生日" autocomplete="off" enterkeyhint="search" oninput="finderRender('love')" onfocus="finderRender('love')" onkeydown="finderKey('love', event)" onblur="finderHide('love')" />
           <div id="loveSearchResults" class="love-search-results hidden" onpointerdown="event.preventDefault()"></div>
         </div>
         <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
@@ -541,6 +541,10 @@
         <!-- 子模式 B：個性＆靈魂塔羅牌計算器 (v3.2) -->
         <div id="waitePsSection" class="hidden">
           <label for="psChartSelect">從星盤檔案一鍵帶入生日（選填）</label>
+          <div class="love-search">
+            <input type="search" id="psSearchInput" placeholder="🔍 搜尋星盤：輸入名字或生日" autocomplete="off" enterkeyhint="search" oninput="finderRender('ps')" onfocus="finderRender('ps')" onkeydown="finderKey('ps', event)" onblur="finderHide('ps')" />
+            <div id="psSearchResults" class="love-search-results hidden" onpointerdown="event.preventDefault()"></div>
+          </div>
           <select id="psChartSelect" onchange="onSelectPsChart()"></select>
 
           <label for="psBirthDate">或手動輸入西元出生年月日</label>
@@ -583,6 +587,10 @@
         <p class="num-intro">輸入生日，就能算出生命道路、生命四階段和今年的個人年；再填英文姓名，還能看個性、靈魂驅策力、表現數字、業的圖表和性情氣質。</p>
 
         <label for="numChartSelect">從星盤檔案或算過的人一鍵帶入（選填）</label>
+        <div class="love-search">
+          <input type="search" id="numSearchInput" placeholder="🔍 搜尋星盤或算過的人：名字或生日" autocomplete="off" enterkeyhint="search" oninput="finderRender('num')" onfocus="finderRender('num')" onkeydown="finderKey('num', event)" onblur="finderHide('num')" />
+          <div id="numSearchResults" class="love-search-results hidden" onpointerdown="event.preventDefault()"></div>
+        </div>
         <select id="numChartSelect" onchange="onSelectNumChart()"></select>
         <button type="button" id="numPersonRemoveBtn" class="link-btn hidden" style="text-align:right; margin:-4px 0 8px;" onclick="numRemoveSelectedPerson()">從「算過的人」移除</button>
 
@@ -853,7 +861,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.40.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.41.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -861,7 +869,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.40.0';
+    window.__APP_VERSION__ = 'v3.41.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -888,11 +896,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.40.0"></script>
+  <script src="i18n.js?v=3.41.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.40.0"></script>
+  <script defer src="intuitive.js?v=3.41.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.40.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.41.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
