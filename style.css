@@ -2704,3 +2704,8 @@ select.finder-hidden-select { display: none !important; }
 
 /* v3.60.0 LINE Pay 在前、綠色主按鈕 */
 .si-linepay .si-copy-lp.primary-btn { background: #06c755 !important; color: #fff !important; border: none !important; }
+
+/* v3.61.0 點燈：街口支付 */
+.si-jko { border-color: rgba(230,0,18,0.5); }
+.si-jko .si-title { color: #ff6b6b; }
+.si-jko .si-copy-jko.primary-btn { background: #e60012 !important; color: #fff !important; border: none !important; }
