@@ -2658,6 +2658,14 @@ select.finder-hidden-select { display: none !important; }
 .jl-note-toggle input { width: 18px; height: 18px; margin: 0; accent-color: #f5d061; }
 .jl-note-hint { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 6px; }
 
-/* v3.53.0 離開前提醒 */
-.leave-card .auth-desc small { color: var(--text-muted); font-size: 0.78rem; }
-.leave-go { display: block; width: 100%; margin: 10px 0 0; padding: 6px; background: none; border: none; color: var(--text-muted); font-size: 0.82rem; text-decoration: underline; cursor: pointer; font-family: inherit; }
+
+/* v3.54.0 抽完就問要不要存 */
+.save-ask { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 900; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(22,20,44,0.97); border: 1px solid rgba(245,208,97,0.6); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateY(140%); opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease; pointer-events: none; }
+.save-ask.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.sa-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sa-text b { font-size: 0.9rem; color: #fff; }
+.sa-text small { font-size: 0.72rem; color: var(--text-muted); }
+.sa-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.sa-btns button { width: auto; margin: 0; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.sa-save { border: none; background: var(--gold, #f5d061); color: #1a1530; }
+.sa-no { border: 1px solid rgba(255,255,255,0.2); background: none; color: var(--text-muted); }
