@@ -2651,3 +2651,9 @@ select.finder-hidden-select { display: none !important; }
 .jl-line-btn { width: auto; margin: 0; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(6,199,85,0.55); background: rgba(6,199,85,0.1); color: #4ade80; font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
 .jl-share-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .jl-share-actions button { width: 100%; margin: 0; }
+
+/* v3.52.0 札記分享：附牌卡圖、心得自己勾選 */
+.jl-share-preview summary { cursor: pointer; color: var(--cyan, #67e8f9); font-size: 0.82rem; margin: 6px 0; }
+.jl-note-toggle { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; font-size: 0.9rem; font-weight: 700; color: var(--gold, #f5d061); cursor: pointer; }
+.jl-note-toggle input { width: 18px; height: 18px; margin: 0; accent-color: #f5d061; }
+.jl-note-hint { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 6px; }
