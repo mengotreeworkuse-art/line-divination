@@ -2688,3 +2688,9 @@ select.finder-hidden-select { display: none !important; }
 .support-note { margin: 10px 0 0; font-size: 0.85rem; color: #fcd34d; line-height: 1.6; white-space: pre-wrap; }
 .support-tell { margin: 12px 0 6px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
 .support-tell-btn { display: block; text-decoration: none; text-align: center; }
+
+/* v3.58.0 點燈：兩個帳號 */
+.si-pick { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; text-align: left; }
+.si-title { font-weight: 700; color: #fcd34d; font-size: 0.88rem; margin-bottom: 4px; }
+.support-info .si-copy { width: 100%; margin: 8px 0 0; }
+.sup-second-head { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.15); font-weight: 700; color: #fcd34d; font-size: 0.88rem; }
