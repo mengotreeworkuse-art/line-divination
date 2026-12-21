@@ -2645,3 +2645,9 @@ select.finder-hidden-select { display: none !important; }
 .rd-x { border: none; background: none; color: var(--text-muted); padding: 2px 6px !important; }
 .ep-sec { font-size: 0.8rem; font-weight: 700; color: var(--gold, #f5d061); margin: 10px 0 4px; text-align: left; }
 .ep-unsaved { display: block; font-size: 0.7rem; color: #fbbf24; margin-top: 2px; }
+
+/* v3.51.0 札記：傳給 LINE 好友 */
+.jl-line-share { margin-top: 8px; text-align: right; }
+.jl-line-btn { width: auto; margin: 0; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(6,199,85,0.55); background: rgba(6,199,85,0.1); color: #4ade80; font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+.jl-share-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.jl-share-actions button { width: 100%; margin: 0; }
