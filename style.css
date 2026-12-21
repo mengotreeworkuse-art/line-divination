@@ -2604,3 +2604,11 @@ select.finder-hidden-select { display: none !important; }
 .newbie-reopen { text-align: center; margin-top: 14px; }
 .newbie-reopen:empty { display: none; }
 .nb-reopen-btn { width: auto; margin: 0; padding: 6px 14px; border-radius: 999px; border: 1px dashed rgba(245,208,97,0.45); background: none; color: var(--gold, #f5d061); font-size: 0.8rem; cursor: pointer; }
+
+/* v3.48.0 專屬綁定連結、推薦給朋友 */
+.bind-help { margin-top: 8px; font-size: 0.85rem; line-height: 1.6; color: var(--text-main, #e8e6f0); }
+.bind-help:empty { display: none; }
+.bind-help-btn { display: inline-block; margin-top: 8px; padding: 7px 16px; border-radius: 999px; background: #06c755; color: #fff; font-weight: 700; text-decoration: none; }
+.inv-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.recommend-row { text-align: center; margin-top: 12px; }
+.recommend-btn { width: auto; margin: 0; padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(245,208,97,0.55); background: rgba(245,208,97,0.1); color: var(--gold, #f5d061); font-size: 0.88rem; font-weight: 700; cursor: pointer; }
