@@ -2694,3 +2694,10 @@ select.finder-hidden-select { display: none !important; }
 .si-title { font-weight: 700; color: #fcd34d; font-size: 0.88rem; margin-bottom: 4px; }
 .support-info .si-copy { width: 100%; margin: 8px 0 0; }
 .sup-second-head { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.15); font-weight: 700; color: #fcd34d; font-size: 0.88rem; }
+
+/* v3.59.0 點燈：LINE Pay 轉帳代碼 */
+.si-title small { display: block; font-weight: 400; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.si-linepay { border-color: rgba(6,199,85,0.5); }
+.si-linepay .si-title { color: #4ade80; }
+.si-copy-lp { border-color: rgba(6,199,85,0.6) !important; color: #4ade80 !important; }
+.si-how { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
