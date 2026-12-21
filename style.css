@@ -2792,3 +2792,13 @@ select.finder-hidden-select { display: none !important; }
 .nm2-chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: inherit; }
 .nm2-chip.on { background: rgba(251,191,36,0.25); border-color: #fbbf24; }
 .jl-wish { font-size: 0.82rem; line-height: 1.6; }
+/* v3.65.0 我分享的迴響移到上方，收合成按鈕 */
+.echo-mine-box { margin: 10px 0 4px; border: 1px solid rgba(196,181,253,0.3); border-radius: 12px; background: rgba(255,255,255,0.04); padding: 0 12px; }
+.echo-mine-box > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+.echo-mine-box > summary::-webkit-details-marker { display: none; }
+.echo-mine-box > summary small { font-weight: 400; font-size: 0.75rem; color: var(--text-muted); }
+.echo-mine-box > summary small::after { content: ' ▾'; }
+.echo-mine-box[open] > summary small::after { content: ' ▴'; }
+.echo-mine-box[open] { padding-bottom: 10px; }
+.echo-mine-close { width: 100%; margin-top: 10px; }
+#echoMineNews .echo-mine-news { margin-top: 10px; }
