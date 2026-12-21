@@ -2773,3 +2773,22 @@ select.finder-hidden-select { display: none !important; }
 .nm-ttl { font-weight: 700; font-size: 0.88rem; margin-bottom: 2px; }
 .nm-imp { color: #fbbf24; font-size: 0.75rem; letter-spacing: 1px; }
 .nm-note { font-size: 0.72rem; opacity: 0.65; margin-top: 6px; }
+/* v3.64.0 新月許願 */
+.nm2-nav { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+.nm2-nav .secondary-btn { flex: 1; padding: 6px 4px; font-size: 0.8rem; }
+.nm2-hero { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(30,27,75,0.9), rgba(76,29,149,0.55)); margin-bottom: 8px; }
+.nm2-sym { font-size: 2.4rem; line-height: 1; color: #fde68a; }
+.nm2-title { font-size: 1.05rem; font-weight: 700; }
+.nm2-sub { font-size: 0.8rem; opacity: 0.8; }
+.nm2-status { font-size: 0.8rem; color: #fde68a; margin-top: 2px; }
+.nm2-line { font-size: 0.85rem; line-height: 1.65; margin: 3px 0; }
+.nm2-tag { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(196,181,253,0.18); color: #ddd6fe; }
+.nm2-tag.good, .nm2-tag.conj { background: rgba(52,211,153,0.18); color: #a7f3d0; }
+.nm2-tag.hard { background: rgba(248,113,113,0.18); color: #fecaca; }
+.nm2-warn { font-size: 0.82rem; line-height: 1.6; padding: 8px 10px; border-radius: 10px; background: rgba(251,191,36,0.12); color: #fde68a; margin-bottom: 6px; }
+.nm2-wish { width: 100%; box-sizing: border-box; margin: 3px 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: inherit; font-size: 0.88rem; }
+.nm2-wish-row { padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); font-size: 0.85rem; }
+.nm2-chips { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.nm2-chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: inherit; }
+.nm2-chip.on { background: rgba(251,191,36,0.25); border-color: #fbbf24; }
+.jl-wish { font-size: 0.82rem; line-height: 1.6; }
