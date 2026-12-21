@@ -2612,3 +2612,18 @@ select.finder-hidden-select { display: none !important; }
 .inv-btns { display: flex; gap: 6px; flex-shrink: 0; }
 .recommend-row { text-align: center; margin-top: 12px; }
 .recommend-btn { width: auto; margin: 0; padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(245,208,97,0.55); background: rgba(245,208,97,0.1); color: var(--gold, #f5d061); font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+
+/* v3.49.0 申請加入 */
+.bind-help-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.bind-help-btn.join { border: none; background: var(--gold, #f5d061); color: #1a1530; font-family: inherit; font-size: 0.88rem; cursor: pointer; width: auto; }
+.bind-alt { text-align: center; margin-top: 10px; }
+.bind-alt-btn { width: auto; margin: 0; padding: 4px 6px; background: none; border: none; color: var(--cyan, #67e8f9); font-size: 0.85rem; text-decoration: underline; cursor: pointer; font-family: inherit; }
+.join-intro { font-size: 0.88rem; line-height: 1.6; margin-bottom: 10px; color: var(--text-main, #e8e6f0); }
+.join-intro small { color: var(--text-muted); }
+.join-pending-title { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--gold, #f5d061); margin-bottom: 8px; }
+.join-pending-info { margin: 10px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); font-size: 0.88rem; line-height: 1.7; }
+.join-pending-info small { color: var(--text-muted); }
+.join-admin:empty { display: none; }
+.join-admin { margin-bottom: 14px; padding: 10px; border-radius: 12px; border: 1px solid rgba(245,208,97,0.5); background: rgba(245,208,97,0.08); text-align: left; }
+.join-admin-head { font-weight: 700; color: var(--gold, #f5d061); margin-bottom: 6px; }
+.join-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 0.7rem; line-height: 18px; text-align: center; }
