@@ -55,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.54.0" />
+  <link rel="stylesheet" href="style.css?v=3.55.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -140,6 +140,7 @@
         <button class="sub-tab-btn active" id="adminTabMembers" onclick="setAdminTab('members')">👥 會員名單</button>
         <button class="sub-tab-btn" id="adminTabInvites" onclick="setAdminTab('invites')">🎟️ 綁定碼</button>
         <button class="sub-tab-btn" id="adminTabUsage" onclick="setAdminTab('usage')">📊 使用統計</button>
+        <button class="sub-tab-btn" id="adminTabSupport" onclick="setAdminTab('support')">🕯️ 點燈</button>
       </div>
 
       <!-- 會員名單 -->
@@ -164,6 +165,12 @@
           <button type="button" data-days="30" onclick="setUsageDays(30)">30 天</button>
         </div>
         <div id="adminUsageList" class="usage-list"></div>
+      </div>
+
+      <!-- v3.55.0 🕯️ 點燈（贊助轉帳資訊） -->
+      <div id="adminSupportSection" class="hidden">
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">「🕯️ 為星語點一盞燈」的轉帳資訊。開放後，會員會在晨光指引和月光札記最下面看到「點一盞燈」。</div>
+        <div id="adminSupportForm" class="auth-form" style="text-align:left;"></div>
       </div>
 
       <!-- 綁定碼管理 -->
@@ -749,6 +756,7 @@
       </div>
 
       <!-- v3.35.2：同步、備份與說明放在月光札記整頁的最下面 -->
+        <div id="journalSupportSlot" class="journal-support"></div>
         <div class="journal-foot journal-foot-bottom">
           <div class="journal-sync-line" id="calSyncStatus">⏳ 載入日誌中...</div>
           <div class="journal-backup-row">
@@ -908,7 +916,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.54.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.55.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -916,7 +924,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.54.0';
+    window.__APP_VERSION__ = 'v3.55.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -943,11 +951,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.54.0"></script>
+  <script src="i18n.js?v=3.55.0"></script>
   <!-- ✨ 直覺塔羅牌庫（要放在 app.js 前面）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
-  <script defer src="intuitive.js?v=3.54.0"></script>
+  <script defer src="intuitive.js?v=3.55.0"></script>
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.54.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.55.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>
