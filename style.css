@@ -2802,3 +2802,8 @@ select.finder-hidden-select { display: none !important; }
 .echo-mine-box[open] { padding-bottom: 10px; }
 .echo-mine-close { width: 100%; margin-top: 10px; }
 #echoMineNews .echo-mine-news { margin-top: 10px; }
+
+/* v3.66.0 申請後通知守燈人 */
+.join-tell-btn { display: block; text-align: center; text-decoration: none; box-sizing: border-box; width: 100%; animation: joinTellPulse 2.2s ease-in-out infinite; }
+@keyframes joinTellPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.0); } 50% { box-shadow: 0 0 0 6px rgba(251,191,36,0.25); } }
+.join-tell-note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; margin: 6px 2px 0; text-align: center; }
