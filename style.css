@@ -2818,3 +2818,17 @@ select.finder-hidden-select { display: none !important; }
 .quota-sub { font-size: 0.85rem; }
 .quota-times { margin-top: 8px; font-size: 1rem; }
 .quota-times b { color: var(--gold, #f5d061); font-size: 1.3rem; }
+
+/* v3.68.0 姓名學：出生年與流年 */
+.nm-blabel { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+.nm-birth { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.nm-birth select { width: 100%; min-width: 0; margin: 0; }
+.nm-rel { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+.nm-rel.good { background: rgba(74,222,128,0.18); color: #86efac; }
+.nm-rel.care { background: rgba(251,146,60,0.2); color: #fdba74; }
+.nm-rel.mid { background: rgba(196,181,253,0.18); color: #ddd6fe; }
+.nm-now { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; background: var(--gold, #f5d061); color: #1a1530; }
+.nm-yrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: center; color: #fff; }
+.nm-yrow small { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+.nm-yrow button { width: 38px; height: 38px; flex: none; margin: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+.nm-yrow button:disabled { opacity: 0.3; }
