@@ -2845,3 +2845,11 @@ select.finder-hidden-select { display: none !important; }
 .nm-mrow small { display: block; font-size: 0.7rem; color: var(--text-muted); }
 .nm-mrow.cur { background: rgba(245,208,97,0.1); border-radius: 8px; }
 .nm-mrow .nm-rel { margin: 2px 2px 2px 0; }
+
+/* v3.70.0 姓名學：姓名合盤 */
+.nm-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 6px; }
+.nm-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 0.78rem; }
+.nm-mini b { grid-column: 1 / -1; color: var(--gold, #f5d061); font-size: 0.95rem; }
+.nm-mini i { font-style: normal; font-weight: 700; margin-left: 4px; }
+#nmPStrokes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#nmPStrokes .nm-stroke { min-width: 0; padding: 6px 2px; }
