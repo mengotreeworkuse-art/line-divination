@@ -55,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.66.1" />
+  <link rel="stylesheet" href="style.css?v=3.67.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -145,6 +145,7 @@
         <button class="sub-tab-btn" id="adminTabSupport" onclick="setAdminTab('support')">🕯️ 點燈</button>
         <button class="sub-tab-btn" id="adminTabName" onclick="setAdminTab('name')">✍️ 姓名學</button>
         <button class="sub-tab-btn" id="adminTabNewMoon" onclick="setAdminTab('newmoon')">🌑 新月</button>
+        <button class="sub-tab-btn" id="adminTabQuota" onclick="setAdminTab('quota')">📣 推播額度</button>
       </div>
 
       <!-- 會員名單 -->
@@ -171,16 +172,21 @@
         <div id="adminUsageList" class="usage-list"></div>
       </div>
 
-      <!-- v3.66.0 ✍️ 姓名學（版主預覽） -->
+      <!-- v3.62.0 ✍️ 姓名學（版主預覽） -->
       <div id="adminNameSection" class="hidden">
         <div style="font-size:0.85rem; line-height:1.7; margin-bottom:12px;">依《很準姓名學》講義做的姓名盤，<b>目前只有版主看得到</b>，會員看不到也用不到。<br>試用沒問題、也問過老師之後，再決定要不要開放給大家。</div>
         <button type="button" class="primary-btn" onclick="openNameAdmin()">✍️ 打開姓名學預覽</button>
       </div>
 
-      <!-- v3.66.0 🌑 新月許願（版主預覽） -->
+      <!-- v3.64.0 🌑 新月許願（版主預覽） -->
       <div id="adminNewMoonSection" class="hidden">
         <div style="font-size:0.85rem; line-height:1.7; margin-bottom:12px;">每次新月的時間、星座、許願時間、相位和宮位由網站自動算，<b>目前只有版主看得到</b>。<br>看過說明文字沒問題後，再決定要不要放到晨光指引給大家。</div>
         <button type="button" class="primary-btn" onclick="openNewMoonAdmin()">🌑 打開新月許願預覽</button>
+      </div>
+
+      <!-- v3.67.0 📣 推播額度 -->
+      <div id="adminQuotaSection" class="hidden">
+        <div id="adminQuotaBox" class="usage-list"></div>
       </div>
 
       <!-- v3.55.0 🕯️ 點燈（贊助轉帳資訊） -->
@@ -932,7 +938,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.66.1
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.67.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -940,7 +946,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.66.1';
+    window.__APP_VERSION__ = 'v3.67.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -967,10 +973,10 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.66.1"></script>
+  <script src="i18n.js?v=3.67.0"></script>
   <!-- ✨ 直覺塔羅牌庫 intuitive.js：v3.57.0 起改成用到才載入（app.js 的 ensureIntuitive）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.66.1" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.67.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
 </body>
 </html>

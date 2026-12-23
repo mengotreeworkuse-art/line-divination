@@ -2807,3 +2807,14 @@ select.finder-hidden-select { display: none !important; }
 .join-tell-btn { display: block; text-align: center; text-decoration: none; box-sizing: border-box; width: 100%; animation: joinTellPulse 2.2s ease-in-out infinite; }
 @keyframes joinTellPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.0); } 50% { box-shadow: 0 0 0 6px rgba(251,191,36,0.25); } }
 .join-tell-note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.6; margin: 6px 2px 0; text-align: center; }
+
+/* v3.67.0 📣 推播額度 */
+.quota-card { text-align: center; padding: 16px 14px; border-radius: 14px; background: rgba(245,208,97,0.08); border: 1px solid rgba(245,208,97,0.35); margin-bottom: 12px; }
+.quota-label { color: var(--text-muted); }
+.quota-num { font-size: 2.8rem; font-weight: 800; line-height: 1.25; color: var(--gold, #f5d061); }
+.quota-num small { font-size: 1rem; margin-left: 6px; font-weight: 600; }
+.quota-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 8px 0; }
+.quota-bar i { display: block; height: 100%; background: var(--gold, #f5d061); }
+.quota-sub { font-size: 0.85rem; }
+.quota-times { margin-top: 8px; font-size: 1rem; }
+.quota-times b { color: var(--gold, #f5d061); font-size: 1.3rem; }
