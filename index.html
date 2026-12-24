@@ -55,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.72.0" />
+  <link rel="stylesheet" href="style.css?v=3.73.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -522,36 +522,25 @@
 
     <!-- ==================== 模組二：占星骰子 ==================== -->
     <section id="panel-dice" class="panel">
-      <div class="card-box">
-        <label for="diceQuestion">心中默念你想占卜的問題（選填）</label>
-        <input type="text" id="diceQuestion" placeholder="預設：今日訊息／提醒／覺察（想問別的可以自己輸入）" />
-        <div style="font-size:0.74rem; color:var(--text-muted); margin:-6px 0 12px;">💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？</div>
-        <button class="primary-btn" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
-
-        <div class="dice-stage">
-          <div class="die-item" id="die-planet">
-            <div class="die-label">行星（能量）</div>
-            <div class="die-symbol" id="sym-planet">
-              <span class="astro-badge-wrap" style="width:46px;height:46px;">
-                <img src="icons/sun.jpg" alt="太陽" class="astro-badge-img" onerror="handleIconFallback(this, '☉', 46)" />
-              </span>
-            </div>
-            <div class="die-name" id="name-planet">等待擲骰</div>
-          </div>
-          <div class="die-item" id="die-sign">
-            <div class="die-label">星座（表現）</div>
-            <div class="die-symbol" id="sym-sign">
-              <span class="astro-badge-wrap" style="width:46px;height:46px;">
-                <img src="icons/aries.jpg" alt="牡羊座" class="astro-badge-img" onerror="handleIconFallback(this, '♈', 46)" />
-              </span>
-            </div>
-            <div class="die-name" id="name-sign">等待擲骰</div>
-          </div>
-          <div class="die-item" id="die-house">
-            <div class="die-label">宮位（領域）</div>
-            <div class="die-symbol" id="sym-house"><span class="astro-badge-wrap" style="width:46px;height:46px;"><img src="icons/house_1.jpg" alt="Ⅰ" class="astro-badge-img" onerror="handleIconFallback(this, 'Ⅰ', 46)" /></span></div>
-            <div class="die-name" id="name-house">等待擲骰</div>
-          </div>
+      <div class="dice-sky">
+        <svg class="dice-stars" id="diceStars" viewBox="0 0 400 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+        <h2 class="dice-title">占星骰子</h2>
+        <p class="dice-sub">默念你的問題，點一下骰子，讓星星為你落下三個答案。</p>
+        <input type="text" id="diceQuestion" aria-label="心中默念你想占卜的問題（選填）" placeholder="預設：今日訊息，也可以寫下你的問題" />
+        <div class="dice-tip">💡 問「如何」，不問「是否」：如何被完成？如何才能做到？他對我感覺如何？</div>
+        <div class="dice-wheel" id="diceWheel">
+          <svg class="dice-ring" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+          <svg class="dice-tri" viewBox="-200 -200 400 400" aria-hidden="true"><path d="M0-86L-76 46L76 46Z" fill="none" stroke="#fcda96" stroke-opacity=".5"/><circle r="106" fill="none" stroke="#fcda96" stroke-opacity=".35"/></svg>
+          <button type="button" class="dice-hit" id="diceHit" aria-label="擲出占星骰子" onclick="rollAstroDice()">
+            <span class="dice-die" id="die-planet"><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><span class="dice-name" id="name-planet">行星（能量）</span></span>
+            <span class="dice-die" id="die-sign"><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><span class="dice-name" id="name-sign">星座（表現）</span></span>
+            <span class="dice-die" id="die-house"><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><span class="dice-name" id="name-house">宮位（領域）</span></span>
+          </button>
+        </div>
+        <div class="dice-poem" id="dicePoem" aria-live="polite"></div>
+        <div class="dice-go">
+          <button type="button" class="dice-pill gold" id="rollBtn" onclick="rollAstroDice()">擲出占星骰子</button>
+          <button type="button" class="dice-pill gold hidden" id="diceSaveBtn" onclick="saveDivinationLog('dice')">存進月光札記</button>
         </div>
       </div>
 
@@ -560,7 +549,6 @@
           <div class="section-title">✦ 占星骰子解讀</div>
         </div>
         <div id="diceReadings"></div>
-        <button class="secondary-btn" style="width:100%; margin-top:10px; padding:11px;" onclick="saveDivinationLog('dice')">💾 儲存至今日月光札記</button>
         <button class="line-share-btn" onclick="shareToLine('dice')">傳送占卜結果至 LINE 聊天室</button>
       </div>
     </section>
@@ -941,7 +929,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.72.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.73.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -949,7 +937,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.72.0';
+    window.__APP_VERSION__ = 'v3.73.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -976,11 +964,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.72.0"></script>
+  <script src="i18n.js?v=3.73.0"></script>
   <!-- ✨ 直覺塔羅牌庫 intuitive.js：v3.57.0 起改成用到才載入（app.js 的 ensureIntuitive）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.72.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.73.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
   <!-- 聖誕祝福天使卡：從天使卡頁面一鍵存進月光札記 -->
   <script defer src="gift.js?v=1"></script>
 </body>
