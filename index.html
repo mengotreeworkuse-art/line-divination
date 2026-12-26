@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>✦ 星語占卜 ✦ | 占星命盤・占星骰子・多牌卡占卜・關係合盤・生命靈數・占星百科</title>
-  <link rel="icon" type="image/jpeg" href="icons/earth.jpg" />
+  <link rel="icon" type="image/jpeg" href="icons/earth.jpg?r=3" />
   <script>
     // 選了英文的人：翻譯完成前先不顯示畫面，避免先閃一下中文（最多 2.5 秒保險）
     (function () {
@@ -55,7 +55,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <!-- Astronomy Engine（MIT 授權）：精準計算日月行星位置，誤差 < 1 角分；載入失敗時自動改用內建公式 -->
   <script defer src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=3.76.0" />
+  <link rel="stylesheet" href="style.css?v=3.77.0" />
   <script>
     // 圖示載入失敗時改顯示符號（放在這裡，主程式還沒載入完也能運作）
     function handleIconFallback(imgEl, fallbackSymbol, size) {
@@ -77,7 +77,7 @@
   <div id="authGateOverlay" class="auth-gate">
     <div class="auth-card">
       <button type="button" class="lang-btn lang-btn-gate" onclick="toggleLang()" aria-label="Language">EN</button>
-      <img id="authAvatar" src="icons/earth.jpg" alt="星語占卜" class="auth-avatar" onerror="this.onerror=null; this.src='icons/earth.jpg'" />
+      <img id="authAvatar" src="icons/earth.jpg?r=3" alt="星語占卜" class="auth-avatar" onerror="this.onerror=null; this.src='icons/earth.jpg?r=3'" />
       <div class="auth-title">✦ 星語占卜 ✦</div>
       <div id="authGateDesc" class="auth-desc">正在連線驗證 LINE 帳號權限...</div>
 
@@ -219,20 +219,20 @@
   <header>
     <div class="brand-row">
       <span class="astro-badge-wrap" style="width:30px;height:30px;">
-        <img src="icons/earth.jpg" alt="星語占卜" class="astro-badge-img" onerror="this.parentElement.style.display='none'" />
+        <img src="icons/earth.jpg?r=3" alt="星語占卜" class="astro-badge-img" onerror="this.parentElement.style.display='none'" />
       </span>
       <h1 onclick="onBrandTitleTap()" style="cursor:pointer; user-select:none;">✦ 星語占卜 ✦</h1>
     </div>
     <div class="header-sub-row">
       <div id="userStatus" class="user-badge">驗證 LINE 帳號中...</div>
-      <button class="journal-pill-btn" id="tab-journal" onclick="togglePillTab('journal')"><img class="pill-ic" src="icons/moon.jpg" alt="" onerror="this.replaceWith(document.createTextNode('🌙'))" />月光札記</button>
+      <button class="journal-pill-btn" id="tab-journal" onclick="togglePillTab('journal')"><img class="pill-ic" src="icons/moon.jpg?r=3" alt="" onerror="this.replaceWith(document.createTextNode('🌙'))" />月光札記</button>
       <button class="journal-pill-btn echo-pill-btn" id="tab-echo" onclick="togglePillTab('echo')"><span class="pill-emo">🌌</span>星河迴響<span class="pill-dot hidden" id="echoDot"></span></button>
       <button type="button" class="lang-btn lang-btn-head" onclick="toggleLang()" aria-label="Language">EN</button>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn tab-daily" id="tab-daily" onclick="switchTab('daily')"><img class="pill-ic" src="icons/sun.jpg" alt="" onerror="this.replaceWith(document.createTextNode('☀'))" />晨光指引・今日提醒</button>
+    <button class="tab-btn tab-daily" id="tab-daily" onclick="switchTab('daily')"><img class="pill-ic" src="icons/sun.jpg?r=3" alt="" onerror="this.replaceWith(document.createTextNode('☀'))" />晨光指引・今日提醒</button>
     <button class="tab-btn active" id="tab-astro" onclick="switchTab('astro')">🌟 星盤流年</button>
     <button class="tab-btn" id="tab-love" onclick="switchTab('love')">💞 關係合盤</button>
     <button class="tab-btn" id="tab-dice" onclick="switchTab('dice')">🎲 占星骰子</button>
@@ -945,7 +945,7 @@
   </div>
 
   <footer>
-    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.76.0
+    <span>Official LINE @209opdwb 專屬占卜系統</span> · v3.77.0
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -953,7 +953,7 @@
   <!-- 獨立的錯誤回報：主程式若出錯，直接把原因顯示在驗證畫面上，而不是卡住 -->
   <script>
     // 版本號：改版時這裡、頁尾、以及所有 ?v= 一起改（英文資料檔會自動跟著這個版本號）
-    window.__APP_VERSION__ = 'v3.76.0';
+    window.__APP_VERSION__ = 'v3.77.0';
     window.addEventListener('error', function (e) {
       // 出錯時一定要讓登入畫面顯示出來，錯誤訊息才看得到
       if (!window.__APP_READY__) document.documentElement.classList.remove('has-session');
@@ -980,11 +980,11 @@
   </script>
 
   <!-- 中英切換：同步載入、最先執行（很小），畫面一出來就是對的語言 -->
-  <script src="i18n.js?v=3.76.0"></script>
+  <script src="i18n.js?v=3.77.0"></script>
   <!-- ✨ 直覺塔羅牌庫 intuitive.js：v3.57.0 起改成用到才載入（app.js 的 ensureIntuitive）；英文牌義 intuitive_en.js 和 en_data.js 切到英文才載入 -->
 
   <!-- 主程式（更新檔案後，請把 ?v= 後面的版本號加 1，手機才會讀到新版） -->
-  <script defer src="app.js?v=3.76.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
+  <script defer src="app.js?v=3.77.0" onerror="window.__APP_LOAD_FAILED__ = true; document.documentElement.classList.remove('has-session'); var el = document.getElementById('authGateDesc'); if (el) { el.style.color = '#f87171'; el.textContent = '主程式 app.js 沒有載入成功（檔案不存在或沒有上傳），請截圖給版主。'; }"></script>
   <!-- 聖誕祝福天使卡：從天使卡頁面一鍵存進月光札記 -->
   <script defer src="gift.js?v=1"></script>
 </body>
